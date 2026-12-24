@@ -12,12 +12,14 @@ MARKS.json, the pixels being the video's own (look.py --ruler shows them along t
                 {"count": "1", "t": 35.36, "lands": ["L.L", "F.R"], "marks": {"A": {...}, "B": {...}}}, ...]}
 
 heel and toe: the back end and the tip of the shoe where it meets the floor. head: the top of the head. Leave out what cannot be
-seen; add "?" as a last value when you are not sure ([412, 330, 431, 341, "?"]). "lands": the feet that come down on this count
+seen; one end alone is fine ([null, null, 431, 341]: the toe, the heel is hidden); add "?" as a last value when you are not sure
+([412, 330, 431, 341, "?"]). "lands": the feet that come down on this count
 (steps, touches); every other foot is taken to stay where it was (it may turn on the spot, and "?" or a missing mark does no
 harm to it). A foot in the air (a kick) has no place on the floor: name it in "air": ["L.L"] and leave its mark out.
 "floor.NAME": [x, y] is a point of the floor that never moves (the end of a plank, the foot of a column, where the curtain's corner
 touches the floor), "room.NAME": [x, y] one higher up (a corner of the mirror, a lamp): the same name in every still where you see it.
-Three or four of them, near the couple if possible, tie the stills to one another: the result is about twice as exact.
+Four to seven of them, near the couple if possible, tie the stills to one another. They are not optional: the phone moves in the hand
+that holds it, and without them everything drifts, on pretend clips by 20 to 30 cm; with them half of the shoes come out within 2 to 5 cm.
 Two views (A, B) of the same instant are used together. "t" is the event's time (view A's clock).
 
 Result: centimetres in the couple's own frame at the start (x to the leader's right, y to his front, headings clockwise), with how
@@ -44,6 +46,11 @@ WALK = 8.0                                       # how far the one who films mov
 SLIP, PIVOT = 2.5, 14.0                          # a standing foot from one count to the next: cm, degrees
 
 
+def nums(p):
+    """a mark's numbers without its "?"; None where an end of the shoe is hidden"""
+    return [None if x is None else float(x) for x in p if x != '?']
+
+
 def rot(p, a):
     """clockwise by a radians, as headings go"""
     c, s = math.cos(a), math.sin(a); return np.array([p[0] * c + p[1] * s, -p[0] * s + p[1] * c])
@@ -58,14 +65,15 @@ class Fit:
         for k, c in enumerate(self.counts):
             for v, ms in c['marks'].items():
                 s0 = MARK * max(self.size[v])
-                if sum(key in FEET for key in ms) < 2: continue      # one shoe does not say where the camera is
+                if sum(key in FEET for key in ms) < 2 and sum(key.startswith(('floor.', 'room.')) for key in ms) < 3: continue      # one shoe does not say where the camera is
                 for key, p in ms.items():
                     if key.startswith('_'): continue
-                    unsure = 3.0 if p[-1] == '?' else 1.0; q = [float(x) for x in p if x != '?']
+                    unsure = 3.0 if p[-1] == '?' else 1.0; q = nums(p)
                     if key.startswith(('floor.', 'room.')): self.marks.append((k, v, key, 'fixed', q[0], q[1], s0 * unsure))
                     elif key.endswith('.head'): self.marks.append((k, v, key[0], 'head', q[0], q[1], 2.5 * s0 * unsure))
                     elif key in FEET and len(q) == 4:
-                        self.marks.append((k, v, key, 'heel', q[0], q[1], 1.3 * s0 * unsure)); self.marks.append((k, v, key, 'toe', q[2], q[3], s0 * unsure))
+                        if q[0] is not None: self.marks.append((k, v, key, 'heel', q[0], q[1], 1.3 * s0 * unsure))
+                        if q[2] is not None: self.marks.append((k, v, key, 'toe', q[2], q[3], s0 * unsure))
                     else: sys.exit(f'count {c["count"]}, view {v}: {key} {p}: a shoe is [heel_x, heel_y, toe_x, toe_y], a head or a fixed point [x, y]')
         self.seen = {(k, key) for k, _, key, e, *_ in self.marks if e in ('heel', 'toe')}
         self.fixed = sorted({key for _, _, key, e, *_ in self.marks if e == 'fixed'}); once = {f for f in self.fixed if sum(m[2] == f for m in self.marks) < 2}
@@ -120,9 +128,9 @@ class Fit:
         F = np.full((self.n, 4, 3), np.nan); was_cam, spot = {}, {}      # spot: the floor's own points, as soon as a still has placed them
         home = HOME(self.m['start_state'])
         for k, v in sorted(self.cams, key=lambda kv: (kv[0], kv[1] != first, kv[1])):
-            ms = {key: [float(x) for x in q if x != '?'] for key, q in self.counts[k]['marks'][v].items() if not key.startswith('_')}; f, H = math.exp(X[self.i_view[v]]), height; cen = [s / 2 for s in self.size[v]]; s0 = MARK * max(self.size[v]); tilts = []
+            ms = {key: nums(q) for key, q in self.counts[k]['marks'][v].items() if not key.startswith('_')}; f, H = math.exp(X[self.i_view[v]]), height; cen = [s / 2 for s in self.size[v]]; s0 = MARK * max(self.size[v]); tilts = []
             for d in 'LF':
-                ys = [q[i] for key, q in ms.items() if key in FEET and key[0] == d for i in (1, 3)]
+                ys = [q[i] for key, q in ms.items() if key in FEET and key[0] == d for i in (1, 3) if q[i] is not None]
                 if f'{d}.head' in ms and ys:
                     lo = sum(ys) / len(ys); hi = ms[f'{d}.head'][1]; tilts.append(math.atan((cen[1] - (lo - (lo - hi) * H / TALL[d][0])) / f))
             tilt = sum(tilts) / len(tilts) if tilts else (was_cam[v][3] if v in was_cam else 0.12)
@@ -130,8 +138,11 @@ class Fit:
                 loc = {}
                 for key, q in ms.items():
                     if key in FEET:
-                        heel, toe = (rot(self.back(q[i], q[i + 1], f, H, cam[3], cen), cam[2]) + cam[:2] for i in (0, 2)); a = toe - heel; h = math.atan2(a[0], a[1])
-                        loc[key] = np.array([*((heel + toe) / 2 + BALL * np.array([math.sin(h), math.cos(h)])), h])
+                        heel, toe = (None if q[i] is None else rot(self.back(q[i], q[i + 1], f, H, cam[3], cen), cam[2]) + cam[:2] for i in (0, 2)); half = SHOE[key[0]][0] / 2
+                        if heel is None or toe is None:      # one end is hidden: it points where it pointed before
+                            i = FEET.index(key); h = F[k - 1, i, 2] if k and not np.isnan(F[k - 1, i, 2]) else home[i][2]; fw = np.array([math.sin(h), math.cos(h)])
+                            loc[key] = np.array([*((heel + (half + BALL) * fw) if toe is None else (toe - (half - BALL) * fw)), h]); continue
+                        a = toe - heel; h = math.atan2(a[0], a[1]); loc[key] = np.array([*((heel + toe) / 2 + BALL * np.array([math.sin(h), math.cos(h)])), h])
                     elif key.startswith('floor.'):
                         p = self.back(*q, f, H, cam[3], cen); loc[key] = rot(p * min(1.0, 1200 / max(1.0, np.hypot(*p))), cam[2]) + cam[:2]
                 return loc
@@ -148,7 +159,8 @@ class Fit:
                 pts, uv = [], []
                 for key, w in known.items():
                     L = SHOE[key[0]][0]; fw = np.array([math.sin(w[2]), math.cos(w[2])])
-                    for i, along in ((0, -L / 2 - BALL), (2, L / 2 - BALL)): pts.append(w[:2] + along * fw); uv.append(ms[key][i:i + 2])
+                    for i, along in ((0, -L / 2 - BALL), (2, L / 2 - BALL)):
+                        if ms[key][i] is not None: pts.append(w[:2] + along * fw); uv.append(ms[key][i:i + 2])
                 for key in ms:
                     if key in spot: pts += [spot[key]] * 2; uv += [ms[key]] * 2
                 old = was_cam[v]; cam = old.copy(); cam[3] = tilt
@@ -291,7 +303,11 @@ def stills(fit, rows, out, draft):
                 for key, q in theirs.items():
                     for p in q: d.line([at(a) for a in p] + [at(p[0])], fill=(255, 220, 0) if key[0] == 'L' else (120, 255, 120), width=3)
                 for key, p in fit.counts[k]['marks'][v].items():
-                    if key in FEET: a, b = at(p[:2]), at(p[2:4]); d.ellipse([a[0] - 4, a[1] - 4, a[0] + 4, a[1] + 4], outline=(255, 255, 255), width=2); d.line([b[0] - 6, b[1], b[0] + 6, b[1]], fill=(255, 255, 255), width=2); d.line([b[0], b[1] - 6, b[0], b[1] + 6], fill=(255, 255, 255), width=2); d.text((b[0] + 6, b[1] - 24), key, fill=(255, 255, 255), font=font, stroke_width=2, stroke_fill=(0, 0, 0))
+                    if key not in FEET: continue
+                    a, b = (None if p[i] is None else at(p[i:i + 2]) for i in (0, 2)); kw = dict(fill=(255, 255, 255), width=2)
+                    if a: d.ellipse([a[0] - 4, a[1] - 4, a[0] + 4, a[1] + 4], outline=(255, 255, 255), width=2)
+                    if b: d.line([b[0] - 6, b[1], b[0] + 6, b[1]], **kw); d.line([b[0], b[1] - 6, b[0], b[1] + 6], **kw)
+                    c = b or a; d.text((c[0] + 6, c[1] - 24), key, fill=(255, 255, 255), font=font, stroke_width=2, stroke_fill=(0, 0, 0))
                 c = Image.new('RGB', (990, 690), (20, 20, 20)); c.paste(t, (0, 30)); ImageDraw.Draw(c).text((5, 4), f"count {rows[k]['count']}  view {v}  {fit.counts[k]['t']:.2f} s   blue/pink: measured" + ('   yellow/green: the draft' if draft else ''), fill=(255, 235, 120), font=font); tiles.append(c)
             if not tiles: continue
             sh = Image.new('RGB', (1000 * min(2, len(tiles)), 700 * ((len(tiles) + 1) // 2)))

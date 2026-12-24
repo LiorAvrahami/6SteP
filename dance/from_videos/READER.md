@@ -1,43 +1,86 @@
-# Reading footwork from a video: what every reader needs
+# Reading footwork from a class video
 
-You turn a piece of video in which a couple dances into **footwork**: for each count, which foot of which dancer lands, where on
-the floor, and where its toe points. Seen from above, in centimetres.
+You turn one figure that a couple dances in a video into **footwork**: for each count, which foot of which dancer moves, where it lands on
+the floor and where its toe points. Someone else has already found out what is danced when; you read the feet.
 
-**Do not look the answer up.** Read only the video you are given, this file, the tools below and what other readers wrote for you.
-Never open `dance/skeletons/`, `dance/old_elements/`, `dance/compositions.json`, `app/`, `web/`, `shared/`, `handover*`, `git` history, or
-any folder called `private`: they hold footwork made by hand, and a reading that has seen it is worthless as a test.
-Do not write image-recognition code and do not train anything: look at the stills yourself (the Read tool shows you a JPEG).
+**Do not look the answer up.** Read only the event you are given, this file, `KIT/examples/` and the tools in `KIT/dance/from_videos/`. Never open the
+repository (`dance/skeletons/`, `dance/old_elements/`, `dance/compositions.json`, `app/`, `web/`, `shared/`, `handover*`, its history), nor any folder called
+`private`, `truth` or `olddance`: they hold footwork made by hand, and a reading that has seen it is worthless as a test.
+**Look with your own eyes** (the Read tool shows you a picture). No image-recognition code of any kind, no colour or edge detection, no training.
 
 ## The floor
 
-- x to the leader's right, y to his front, both **as he stands at the element's start**; his left foot is then at (0, 0).
+- x to the leader's right, y to his front, both **as he stands when the figure starts**; his left foot is then at (0, 0). Centimetres.
 - A heading is in degrees, clockwise seen from above: 0 = where the leader faces at the start, 90 = his right, 180 = back towards him, 270 = his left.
-  Headings keep their winding: a foot that turns clockwise from 0 past the back to his left goes 0 → 180 → 270, anticlockwise 0 → -90. Each foot
-  turns from its previous heading by the plain difference, so choose the number that turns the way the dancer turned.
-- A placement is the middle of the shoe. A shoe is **26 cm long and 10 cm wide**: the best ruler there is in the picture, with floor boards or tiles.
-- Standing, a dancer's feet are 20 cm apart (middle to middle). Never more than 70.
+  Headings keep their winding: a foot that turns clockwise from 0 past the back to his left goes 0 → 180 → 270, anticlockwise 0 → -90. A foot turns from
+  its last heading by the plain difference, so choose the number that turns the way the dancer turned.
+- A placement is the middle of the shoe. A shoe is about 27 cm long and 10 cm wide. Standing, a dancer's feet are 20 cm apart (middle to middle), never more than 70.
 
-The couple starts and ends an element in one of these positions (middle of each shoe, heading):
+A figure starts and ends in one of these positions (middle of each shoe, heading):
 
-| state | leader's L | leader's R | follower's L | follower's R | |
+| position | leader's L | leader's R | follower's L | follower's R | |
 |---|---|---|---|---|---|
 | `side` | 0, 0, 0 | 20, 0, 0 | 34, 0, 0 | 54, 0, 0 | side by side, both facing the same way, she on his right |
 | `facing` | 0, 0, 0 | 20, 0, 0 | 20, 31, 180 | 0, 31, 180 | face to face, toes almost touching |
 | `reversed_side` | 0, 0, 0 | 20, 0, 0 | -34, 0, 0 | -14, 0, 0 | side by side, she on his left |
 
-Real dancers stand further apart than this and are never exact. The start is written exactly as in the table; what you read is the
-**movement from there**: scale distances sensibly, so that the element also ends exactly in its end state (measured from where the leader ends).
+At the end of the figure the table is read from the leader's last stand: his last foot and its heading say where his left foot would be and where he faces, and her
+feet are then where the table puts them from there.
 
-## The rhythm
+## What a foot does
 
-Swing, six or eight counts. A step lands on its count. Usual six: 1, 2 (rock step: walk, walk), 3 3& 4 (triple step), 5 5& 6 (triple step); eight counts add
-a pair of walks. `3&` lands two thirds of the way from 3 to 4. The **feet alternate**: a dancer never steps twice on the same foot. The leader
-usually begins with his left foot, the follower at the same moment with her right: they mirror each other. In a rock step the free foot steps back about 30 cm and
-the other foot then steps in its place. A step on the spot is still a step: write it with the foot's place.
+- A **step** lands and takes the weight. The feet alternate: the other foot is free now and moves next. A step on the spot is still a step.
+- A **touch** (`"kind": "touch"`) puts the free foot on the floor without weight, a **kick** (`"kind": "kick"`) swings it through the air (its place is the point of the floor
+  under it at the count). The same foot stays free and moves again next.
+- A count on which a dancer moves nothing has no row for that dancer.
+- `3&` lands two thirds of the way from 3 to 4. Triple step = three steps in two counts (3 3& 4). Rock step = the free foot steps back on 1, the other in its place on 2.
+
+## How to do it
+
+`KIT` is the folder given to you; run the tools with `python3 KIT/dance/from_videos/NAME.py`; their first lines explain every option. Work in the folder you are told to write in.
+Read `KIT/examples/pass/README.md` first: one figure from the stills to the finished footwork.
+
+1. **The seconds.** Start from the count times you are given. For every count choose the still just after the foot has landed (0.03 to 0.12 s after), flat on the floor. If a count
+   time is wrong, look at stills 0.07 s apart around it and correct it. Add `start`: the last moment before the first foot of count 1 leaves.
+2. **Stills with a ruler.** Two sets, of every count, for each view that shows the feet (both, when there are two: the second phone settles what one leaves open):
+   - wide, for the points of the room: `look.py EVENT --times 49.35,49.73,… --names start,1,… --view A --box 0.4,0.8,0.8,0.32 --px 1990 --cols 1 --rows 3 --ruler --out DIR --name wide`
+   - near, for the shoes: `… --box "49.3:0.35,0.8,0.27,0.2 52:0.55,0.8,0.27,0.2" --px 990 --cols 2 --rows 3 --ruler --out DIR --name near` (the box glides along with the couple).
+   The magenta numbers along the edges are **the video's own pixels**: every mark is in them. Read between the ticks; one pixel is about half a centimetre to one centimetre.
+3. **Fixed points.** Choose 4 to 7 points that never move and that you see in nearly all the stills: the ends of planks near the couple (the short dark lines across the boards), the foot
+   of a column, the end of the skirting board, the corner of a mat. `floor.NAME` when it lies on the floor, `room.NAME` higher up. They carry the measurement: the phone moves in the
+   student's hand, and without them everything drifts by 20 to 30 cm. Never a reflection, a shadow or a person.
+4. **Shoes.** In every still, for every shoe you can see: the back end and the tip of the sole where it meets the floor, on the shoe's middle line (one or two pixels above
+   its lower edge). A heel that is lifted: mark where it would come down, with `"?"`. One end hidden: `null, null` for that end. Quite hidden: leave the shoe out. Be careful which
+   shoe is whose and which is left or right: follow each foot from count to count, do not guess from one still. The mirror on the wall shows the couple from behind, left and right swapped.
+5. **Measure**: write MARKS.json (`measure.py` explains it) with `lands` for every count (every foot that steps or touches), and run `measure.py MARKS.json --out DIR`. Look at the
+   pictures it makes (`on_*.jpg`): the outlines must lie on the shoes. Where they do not, or where it lists marks that do not fit, look at the still again and correct the mark. Two or three rounds
+   are enough: marks within a pixel or two, not perfection. `top.png` shows the floor from above; it must tell the same story as the video.
+6. **Draft**: write the footwork in the house style below, as DRAFT.json, and run `review.py DRAFT.json --top draft_top.png`. A broken rule means that something was read wrong or that
+   the draft is not yet in the house style. Compare draft_top.png with top.png count by count, then with the stills: the same foot, going the same way, on the same side of the partner,
+   pointing the same way?
+
+If the figure is danced more than once, read the clearest time, and look at another one for what it hides. Say what you could not see. A guess marked as a guess is worth more than a
+confident mistake.
+
+## The house style
+
+The finished footwork is not a measurement. It is the figure as a teacher would draw it: clean, on a small floor. The measured floor says **which foot, which way, on which side of
+the partner, how far round, who travels and who stays**. Then write it like this:
+
+- Start exactly in the start position and end exactly in the end position.
+- **He is the reference.** What the couple drifts across the room is left out. A dancer who only keeps time (goes nowhere in the end and faces the same way) steps on the spot,
+  each foot in its own place: his L (0, 0), R (20, 0), heading 0.
+- Rock step: the free foot 30 cm straight back, then the other foot in its place. Side by side: his L (0, -30), her R (54, -30), then R (20, 0), L (34, 0). Face to face both go back from
+  each other: his L (0, -30), her R (0, 61), then R (20, 0), L (20, 31). Where the other foot also goes back and closes beside the first (it happens when the couple is about to
+  turn together), write it there: R (21, -31), L (35, -29).
+- **Shrink the distance between the two, keep the direction.** Real couples dance up to a metre apart; here they stay close: about 40 cm between the middles of the two dancers when they
+  pass, 31 when they face each other. Their shoes never come nearer than 4 cm (review.py says so), their middles never nearer than 20.
+- A step is 15 to 45 cm. The middle step of a triple closes: it lands near the other foot.
+- Round to whole centimetres and to 5 degrees. At the end of a turn the feet are parallel and straight (0, 90, 180 …); in the middle they point where they really pointed. The two feet of
+  a dancer are rarely more than 90 degrees apart.
+- A foot that goes round something (round the other foot, round the partner) has its way as `"via": [[x, y], …]`, one or two points it passes through.
 
 ## The draft
-
-One JSON file:
 
 ```json
 {"name": "your best name for it", "start_state": "side", "end_state": "facing", "beats": 6, "leader_free_start": "L", "winding": true, "hands": [],
@@ -45,23 +88,4 @@ One JSON file:
            {"count": "1", "dancer": "F", "foot": "R", "x": 54, "y": -30, "heading": 0}]}
 ```
 
-`dancer` L = leader, F = follower. Both dancers' steps for every count, in order.
-
-## The tools (run them from the repository's root)
-
-- `python3 dance/from_videos/sheets.py VIDEO OUT_DIR --from 12 --to 16 --fps 6` lays stills on sheets with their times; `--times 12.30,12.71 --names 1,2`
-  picks moments; `--crop 0.2,0.5,0.6,0.5` (x, y, width, height as fractions) enlarges the feet: do that, feet are small. Then Read the sheets.
-- `python3 dance/from_videos/review.py DRAFT.json --top TOP.png` says which rules a draft breaks and draws it from above.
-- `python3 dance/from_videos/review.py DRAFT.json --video VIDEO --times start=6.4,1=6.9,2=7.3,... --side OUT_DIR --az 25` puts, count by count, the video's still
-  beside your draft drawn from the same side. `--az`: where the camera stands, seen from the leader at the element's start: 0 in front of him, 90 on his right, 180 behind,
-  270 on his left; also `--dist`, `--height` in cm. Get the start picture right first, then compare the counts. This is how you find your mistakes.
-
-## How to read
-
-1. Find the beat (a list of beats found in the sound may be there) and count 1: the rock step's step back is the easiest landmark. Write down the second of every count.
-2. At each count look a moment **after** it (0.05 to 0.15 s): the foot that has just landed is flat and carries the weight; the other is about to leave.
-3. For each step ask: which foot, where relative to the **other foot of the same dancer**, where relative to the **partner's feet**, where does the toe point. A camera near the floor
-   squeezes distances away from it: a shoe pointing at the camera looks short, so measure depth with floor boards, or with the feet's height in the picture.
-4. If the element is danced more than once, read every repetition: what one hides, another may show. Between counts, look at the way a foot travels and the way the body turns.
-5. A broken rule (feet that do not alternate, shoes that overlap, an end that does not fit the end state) means something was read wrong. Go back to the stills; do not just nudge numbers.
-6. Say what you could not see. A guess marked as a guess is worth more than a confident mistake.
+`dancer` L = leader, F = follower; rows in the order of the counts, the leader's before the follower's; `leader_free_start` = the foot he moves first; `beats` = the figure's length in counts.
