@@ -46,12 +46,30 @@ ELEMENTS = [
     # the same foot after a change: she takes one step more than he does
     element('test her change', [('1', 'L', 0, -20, None), ('2', 'R', 20, 0, None), ('3', 'L', 0, 0, None)]),
 ]
+def turning(name, start, end, rows):
+    """rows: count, his foot, x, y, heading, kind; she does the same mirrored between the two"""
+    m = 54 if start == 'side' else -14; steps = []
+    for c, f, x, y, h, kind in rows:
+        for who, foot, px, ph in (('L', f, x, h), ('F', model.OTHER[f], m - x, -h)):
+            steps.append({'count': c, 'dancer': who, 'foot': foot, 'x': px, 'y': y, 'heading': ph, **({'kind': kind} if kind else {})})
+    return {'name': name, 'start_state': start, 'end_state': end, 'beats': 4, 'leader_free_start': 'L', 'hands': [], 'steps': steps, 'winding': True}
+# half a turn on the spot, heel to heel, away from each other and back: the free foot is left behind, pointing the other way
+TURNS = [turning('test turn out', 'side', 'reversed_side', [('1', 'L', 0, 40, 0, 'kick'), ('2', 'L', 0, 22, 0, None), ('3', 'R', 0, 57, -25, 'kick'), ('4', 'R', 0, -4, 180, None)]),
+         turning('test turn in', 'reversed_side', 'side', [('1', 'L', 20, 35, 25, 'kick'), ('2', 'L', 20, -26, -180, None), ('3', 'R', 0, -66, -180, 'kick'), ('4', 'R', 0, -26, -180, None)])]
 del ELEMENTS[-1]['steps'][-1]   # her last step: he ends with his right foot free, she with her right too
 for s in ELEMENTS[-2]['steps']:   # her right foot in front, to the side, behind and in front, a kick among them; the left one stands
     if s['dancer'] == 'F': s.update(foot='R', kind='kick' if s['count'] == '3' else 'touch', x={'1': 48, '2': 74, '3': 54, '4': 48}[s['count']], y={'1': 28, '2': 4, '3': -32, '4': 28}[s['count']])
 
+# right side to right side, facing opposite ways, both on the same foot: three kicks, half a turn on the spot, three kicks, and back
+HAND = {'desc': 'made up', 'feet': {'L.L': [0, 0, 0], 'L.R': [20, 0, 0], 'F.L': [54, -26, 180], 'F.R': [34, -26, 180]}, 'leader_free': 'R', 'hands': []}
+HANDS = [('1', 'R', 20, -32, 0, 'kick'), ('2', 'R', 20, 40, 0, 'kick'), ('3', 'R', 20, -32, 0, 'kick'), ('4', 'R', 0, -26, 180, None),
+         ('5', 'L', 20, 6, 180, 'kick'), ('6', 'L', 20, -66, 180, 'kick'), ('7', 'L', 20, 6, 180, 'kick'), ('8', 'L', 0, 0, 0, None)]
+TURNS += [{'name': 'test hand to hand', 'start_state': 'test_hand_to_hand', 'end_state': 'test_hand_to_hand', 'beats': 8, 'leader_free_start': 'R', 'follower_free_start': 'R', 'hands': [], 'winding': True,
+           'steps': [{'count': c, 'dancer': who, 'foot': f, 'x': px, 'y': py, 'heading': ph, **({'kind': kind} if kind else {})} for c, f, x, y, h, kind in HANDS for who, px, py, ph in (('L', x, y, h), ('F', 54 - x, -26 - y, h + 180))]}]
+ELEMENTS += TURNS
+
 def main():
-    states = model.load()['states']; data = {'states': states, 'elements': ELEMENTS}
+    states = {**model.load()['states'], 'test_hand_to_hand': HAND}; data = {'states': states, 'elements': ELEMENTS}
     for e in ELEMENTS:
         errs, notes = check.check_element(e, states, [])
         assert not errs, (e['name'], errs)
@@ -59,12 +77,20 @@ def main():
     seqs = [['test kicks', 'test kicks'], ['test touches', 'test kicks', 'test touches', 'test touches'], ['test same foot', 'test same foot'],
             ['test her change', 'test same foot'], ['test jumps', 'test kicks', 'test jumps', 'test same foot', 'test jumps'],
             ['test both feet', 'test jumps', 'test both feet', 'test kicks', 'test both feet'],
-            ['test mess around', 'test only taps', 'test mess around', 'test jumps', 'test only taps']]
+            ['test mess around', 'test only taps', 'test mess around', 'test jumps', 'test only taps'],
+            ['test turn out', 'test turn in', 'test turn out', 'test turn in', 'test kicks'], ['test hand to hand'] * 3]
     out = {'swing': SWING, 'states': states, 'elements': ELEMENTS, 'sequences': []}
     r = lambda v: round(v, 6) + 0.0
     r4 = lambda v: round(v, 4) + 0.0   # the moments: compared to 1/10000
     for seq in seqs:
-        c = model.compose(data, seq, 'side', swing=SWING); assert not c['errors'], c['errors']
+        begin = 'test_hand_to_hand' if 'hand to hand' in seq[0] else 'side'
+        c = model.compose(data, seq, begin, swing=SWING); assert not c['errors'], c['errors']
+        if 'turn' in seq[0] or 'hand' in seq[0]:   # half turns on the spot leave the couple where it is, and no foot goes round the wrong way
+            last = {}
+            for s in c['steps']:
+                k = s['dancer'] + s['foot']
+                if not s['kind'] or 'kicks' in c['elements'][s['element']]['name']: assert min(abs(model.norm_angle(s['heading'] - q)) for q in (0, 180)) < 1e-6, s
+                assert abs(s['heading'] - last.get(k, s['heading'])) <= 205, (s, last.get(k)); last[k] = s['heading']
         T = render.build_tracks(c, SWING); frames = []
         for k in range(int((c['length'] + 1.5) * 8)):
             t = -1 + k / 8 + 0.01; f = {'b': r(t)}
@@ -74,7 +100,7 @@ def main():
                     tr = T[d]['tracks'][foot]; a = tr.act_at(t)
                     f[f'{d}.{foot}'] = [r4(v) for v in tr.placement_at(t)] + [r4(w[foot]), a['act'] or '', r4(a.get('lift') or 0), r4(a.get('touch') or 0), -1 if a.get('ring') is None else r4(a['ring']), r4(a.get('line') or 0)]
             frames.append(f)
-        out['sequences'].append({'elements': seq, 'length': c['length'], **{k: c[k] for k in ('start_free', 'start_free_f', 'end_free', 'end_free_f', 'closes')}, 'steps': [[r(s['t']), s['count'], s['dancer'], s['foot'], r(s['x']), r(s['y']), r(s['heading']), s['kind'] or ''] for s in c['steps']],
+        out['sequences'].append({'elements': seq, 'start_state': begin, 'length': c['length'], **{k: c[k] for k in ('start_free', 'start_free_f', 'end_free', 'end_free_f', 'closes')}, 'steps': [[r(s['t']), s['count'], s['dancer'], s['foot'], r(s['x']), r(s['y']), r(s['heading']), s['kind'] or ''] for s in c['steps']],
                                  'composed': {k: c[k] for k in ('steps', 'elements', 'start', 'start_hands', 'end_state', 'length')}, 'frames': frames})
     with open(os.path.join(HERE, 'acts_ref.json'), 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False); f.write('\n')

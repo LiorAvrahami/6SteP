@@ -1,0 +1,190 @@
+"""A class video beside the footwork that was read from it, moving in step with each other, to judge the drafts by eye.
+
+    python dance/from_videos/beside.py EVENT ROUTINE.json --out OUT.mp4 [--slow 0.5] [--fps 25]
+    python dance/from_videos/beside.py EVENT ROUTINE.json --still 7.1,8.4 --out DIR       (pictures of single moments instead)
+
+EVENT is the folder with the videos of one dance (A.mp4 ..., event.json: how many seconds each phone started after the first).
+ROUTINE.json says what is danced when; the drafts (one element per file, as in dance/skeletons/elements) lie beside it:
+
+    {"title": "...", "view": "A", "passages": [{"start_state": "side", "free": "L", "figures": [
+        {"name": "send out", "end": "facing", "beats": 6, "times": {"start": 13.6, "1": 14.0, "2": 14.3, "3": ..., "3&": ...}, "faces": 90}, ...]}]}
+
+times: the second (on the first phone's clock) at which each count lands; between them the footwork moves evenly.
+faces: where the leader looks in the picture when the figure starts: 0 away from the camera, 90 to the right of the picture, 180 to
+the camera, 270 to the left. The floor is drawn as seen from above from where the phone is: up is away from it. It is turned
+again at the start of a figure when what is drawn has drifted more than 40 degrees from the video.
+The whole dance runs once at full speed and then once slowly (--slow 0: only once).
+The videos show people: neither they nor what this makes of them go into the repository.
+"""
+import argparse, glob, json, math, os, subprocess, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
+import model, draw, render
+from PIL import Image, ImageDraw
+
+SWING = 0.67
+INK, DIM, LINE, PAPER, DARK = (40, 38, 34), (120, 115, 105), (232, 229, 220), (248, 246, 240), (24, 24, 26)
+KIND = {'touch': 'touch', 'kick': 'kick', 'both': 'both feet'}
+
+def load_data(folder):
+    """the user's elements, and before them the drafts beside the routine; the positions with the proposed ones"""
+    data = model.load(); states = dict(data['states'])
+    for k, v in json.load(open(os.path.join(HERE, 'positions.json'), encoding='utf-8'))['states'].items(): states.setdefault(k, v)
+    drafts = []
+    for f in sorted(glob.glob(os.path.join(folder, '*.json'))):
+        if os.path.basename(f) != 'routine.json':
+            e = json.load(open(f, encoding='utf-8')); e['draft'] = True; drafts.append(e)
+    return {'states': states, 'elements': drafts + data['elements']}
+
+class Passage:
+    """figures danced one after the other without a break: the footwork as one chain, and which beat of it belongs to which second"""
+    def __init__(self, data, p):
+        self.figures = p['figures']; free = p.get('free', 'L')
+        self.comp = model.compose(data, [f['name'] for f in self.figures], p['start_state'], SWING, leader_free=free[0],
+                                  follower_free=free[1:] or None, ends=[f.get('end') for f in self.figures])
+        if self.comp['errors']: sys.exit('\n'.join(self.comp['errors']))
+        for f, e in zip(self.figures, self.comp['elements']):
+            if f['beats'] != e['beats']: sys.exit(f"{f['name']}: danced in {f['beats']} beats, drawn in {e['beats']}")
+        self.tracks = render.build_tracks(self.comp, SWING)
+        knots = []
+        for f, e in zip(self.figures, self.comp['elements']):
+            counts = sorted((c for c in f['times'] if c != 'start'), key=lambda c: model.count_time(c, SWING)); base = model.count_time(counts[0], 0.0)
+            knots += [(f['times'][c], e['start'] + model.count_time(c, SWING) - base) for c in counts]
+        self.knots = [knots[0]]
+        for t, b in knots[1:]:
+            if t > self.knots[-1][0] + 0.02 and b > self.knots[-1][1]: self.knots.append((t, b))
+        self.beat = (self.knots[-1][0] - self.knots[0][0]) / (self.knots[-1][1] - self.knots[0][1])   # seconds
+        self.begin = self.knots[0][0] - 1.2; self.end = self.seconds(self.comp['length']) + 0.5
+        self.new = [any(e.get('draft') and e['name'] == f['name'] and e['start_state'] == c['start_state'] and e['end_state'] == c['end_state'] for e in data['elements'])
+                    for f, c in zip(self.figures, self.comp['elements'])]
+        self.turns = self.views()
+    def at(self, t):
+        """the beat danced at second t"""
+        k = self.knots
+        if t <= k[0][0]: return k[0][1] + (t - k[0][0]) / self.beat
+        for (t0, b0), (t1, b1) in zip(k, k[1:]):
+            if t < t1: return b0 + (t - t0) / (t1 - t0) * (b1 - b0)
+        return k[-1][1] + (t - k[-1][0]) / self.beat
+    def seconds(self, b):
+        k = self.knots
+        for (t0, b0), (t1, b1) in zip(k, k[1:]):
+            if b0 <= b <= b1: return t0 + (b - b0) / (b1 - b0) * (t1 - t0)
+        return k[-1][0] + (b - k[-1][1]) * self.beat
+    def feet(self, b):
+        return {f'{d}.{f}': self.tracks[d]['tracks'][f].placement_at(b) for d in 'LF' for f in 'LR'}
+    def views(self):
+        """per figure: by how much the floor is turned so that he faces on the screen where he faces in the video"""
+        out = []; now = None
+        for f, e in zip(self.figures, self.comp['elements']):
+            if f.get('faces') is not None:
+                q = self.feet(e['start'] - 0.02); free = e['free']; stand = 'L.' + model.OTHER[free if len(free) == 1 else 'L']
+                want = model.norm_angle(f['faces'] - q[stand][2])
+                if now is None or abs(model.norm_angle(want - now)) > 40: now = want
+            out.append(now or 0.0)
+        return out
+    def figure_at(self, b):
+        """the figure being danced; a foot that lands on its first count has set off before it"""
+        i = 0
+        for k, e in enumerate(self.comp['elements']):
+            if b >= e['start'] - 0.5: i = k
+        return i
+
+def table(d, x, y, w, p, i, b, font, small):
+    """what each foot does on each count of figure i, the count of beat b marked; returns the height used"""
+    e = p.comp['elements'][i]; rows = [s for s in p.comp['steps'] if s['element'] == i]
+    counts = sorted({s['count'] for s in rows}, key=lambda c: model.count_time(c, SWING)); base = model.count_time(counts[0], 0.0)
+    at = {c: e['start'] + model.count_time(c, SWING) - base for c in counts}
+    now = max((c for c in counts if at[c] <= b + 0.1), key=lambda c: at[c], default=None)
+    left = 42; cw = min(58.0, (w - left) / len(counts)); hh, rh = 24, 34
+    for k, c in enumerate(counts):
+        cx = x + left + k * cw
+        if c == now: d.rounded_rectangle([cx + 1, y - 2, cx + cw - 1, y + hh + 2 * rh], 5, fill=(255, 226, 138))
+        d.text((cx + cw / 2, y + hh / 2), str(c), font=font, fill=INK, anchor='mm')
+        for r, (who, rgb) in enumerate((('L', draw.LEADER_RGB), ('F', draw.FOLLOWER_RGB))):
+            mine = [s for s in rows if s['count'] == c and s['dancer'] == who]; yy = y + hh + r * rh
+            if not mine: continue
+            jump = len({s['foot'] for s in mine if model.takes_weight(s)}) == 2
+            if jump: d.text((cx + cw / 2, yy + 11), 'L R', font=font, fill=rgb, anchor='mm'); d.text((cx + cw / 2, yy + 26), 'jump', font=small, fill=DIM, anchor='mm'); continue
+            s = mine[-1]; d.text((cx + cw / 2, yy + 11), s['foot'], font=font, fill=rgb, anchor='mm')
+            if s['kind']: d.text((cx + cw / 2, yy + 26), {'both': 'both'}.get(s['kind'], s['kind']), font=small, fill=DIM, anchor='mm')
+    for r, (who, rgb) in enumerate((('he', draw.LEADER_RGB), ('she', draw.FOLLOWER_RGB))):
+        d.text((x, y + hh + r * rh + 11), who, font=font, fill=rgb, anchor='lm')
+    return hh + 2 * rh + 6
+
+class Painter:
+    """one picture: the video, the words and the table, the floor from above"""
+    def __init__(self, title, size, portrait):
+        self.title = title; self.W, self.H = 1280, 720
+        if portrait: self.vid = (0, 0, 405, 720); self.words = (425, 14, 840); self.floor = (405, 186, 875, 534)
+        else:
+            h = round(730 * size[1] / size[0]); self.vid = (0, 0, 730, h); self.words = (18, h + 14, 700); self.floor = (730, 0, 550, 720)
+        self.big, self.mid, self.small = draw._font(28), draw._font(17), draw._font(11)
+    def centre(self, p, b):
+        """the middle of the couple over a beat and a half, so that the floor glides along"""
+        pts = [q for k in range(-3, 4) for q in p.feet(b + k * 0.4).values()]
+        return sum(q[0] for q in pts) / len(pts), sum(q[1] for q in pts) / len(pts)
+    def __call__(self, frame, p, t, note=''):
+        b = min(p.at(t), p.comp['length'] + 0.2); i = p.figure_at(b); e = p.comp['elements'][i]
+        img = Image.new('RGB', (self.W, self.H), PAPER); d = ImageDraw.Draw(img)
+        x, y, w, h = self.vid; d.rectangle([x, y, x + w, y + h], fill=DARK); img.paste(frame, (x, y))
+        x, y, w = self.words
+        d.text((x, y), f"{i + 1}. {p.figures[i]['name']}", font=self.big, fill=INK)
+        d.text((x, y + 38), ('new, a draft' if p.new[i] else 'already yours') + f"  ·  {e['start_state'].replace('_', ' ')} → {e['end_state'].replace('_', ' ')}  ·  {e['beats']} beats", font=self.mid, fill=DIM)
+        table(d, x, y + 68, w, p, i, b, self.mid, self.small)
+        if note: d.text((x + w, y + 8), note, font=self.mid, fill=DIM, anchor='ra')
+        # the floor, turned as the phone sees it
+        x, y, w, h = self.floor; turn = p.turns[i]; c = self.centre(p, b); floor = Image.new('RGBA', (w, h), render.BG); fd = ImageDraw.Draw(floor)
+        scale = min(w, h) / 200.0; view = draw.View(0, 0, scale, w, h); a = math.radians(turn); ca, sa = math.cos(a), math.sin(a)
+        spin = lambda q: ((q[0] - c[0]) * ca + (q[1] - c[1]) * sa, -(q[0] - c[0]) * sa + (q[1] - c[1]) * ca)
+        reach = math.hypot(w, h) / scale / 2 + 50
+        for axis in (0, 1):
+            k0 = math.floor((c[axis] - reach) / 50); k1 = math.ceil((c[axis] + reach) / 50)
+            for k in range(k0, k1 + 1):
+                ends = [(k * 50, c[1] - reach), (k * 50, c[1] + reach)] if axis == 0 else [(c[0] - reach, k * 50), (c[0] + reach, k * 50)]
+                fd.line([view.px(spin(q)) for q in ends], fill=LINE)
+        feet = p.feet(b); acts = {k: p.tracks[k[0]]['tracks'][k[2]].act_at(b) for k in feet}; weights = {q: render.weights_at(p.tracks[q], b) for q in 'LF'}
+        for k in sorted(feet, key=lambda k: (acts[k]['act'] == 'kick', weights[k[0]][k[2]])):
+            q = spin(feet[k]); draw.draw_foot(floor, view, q[0], q[1], feet[k][2] + turn, k[2], draw.LEADER_RGB if k[0] == 'L' else draw.FOLLOWER_RGB, weights[k[0]][k[2]], **acts[k])
+        d2 = ImageDraw.Draw(floor); d2.text((w - 12, h - 12), 'seen from above, the phone is down here', font=draw._font(13), fill=DIM, anchor='rs')
+        img.paste(floor.convert('RGB'), (x, y)); d.line([(x, y), (x, y + h)], fill=(205, 200, 188))
+        return img
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('event'); ap.add_argument('routine'); ap.add_argument('--out', required=True); ap.add_argument('--slow', type=float, default=0.5)
+    ap.add_argument('--fps', type=int, default=25); ap.add_argument('--still', default=None); a = ap.parse_args()
+    R = json.load(open(a.routine, encoding='utf-8')); E = json.load(open(os.path.join(a.event, 'event.json'))); data = load_data(os.path.dirname(os.path.abspath(a.routine)))
+    ps = [Passage(data, p) for p in R['passages']]; v = R.get('view', 'A'); video = os.path.join(a.event, v + '.mp4'); minus = E['views'][v]['minus']; length = E['views'][v]['length']
+    size = json.loads(subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height:stream_side_data=rotation', '-of', 'json', video], capture_output=True, text=True).stdout)['streams'][0]
+    wh = (size['width'], size['height'])
+    if any(abs(int(s.get('rotation', 0))) % 180 == 90 for s in size.get('side_data_list', [])): wh = wh[::-1]
+    paint = Painter(R.get('title', ''), wh, wh[1] > wh[0]); _, _, w, h = paint.vid
+    k = min(w / wh[0], h / wh[1]); fw, fh = int(wh[0] * k) // 2 * 2, int(wh[1] * k) // 2 * 2
+    def frames(t0, t1, speed):
+        """the class video's pictures from t0 to t1, played at speed"""
+        cmd = ['ffmpeg', '-v', 'error', '-ss', f'{t0 - minus:.3f}', '-t', f'{t1 - t0:.3f}', '-i', video, '-vf', f'setpts=PTS/{speed},fps={a.fps},scale={fw}:{fh}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-']
+        pr = subprocess.Popen(cmd, stdout=subprocess.PIPE); n = 0
+        while True:
+            raw = pr.stdout.read(fw * fh * 3)
+            if len(raw) < fw * fh * 3: break
+            yield t0 + n * speed / a.fps, Image.frombytes('RGB', (fw, fh), raw); n += 1
+        pr.wait()
+    if a.still:
+        os.makedirs(a.out, exist_ok=True)
+        for t in (float(q) for q in a.still.split(',')):
+            p = min(ps, key=lambda p: max(p.begin - t, t - p.end, 0)); _, f = next(frames(t, t + 0.2, 1.0)); name = os.path.join(a.out, f'at_{t:06.2f}.jpg'); paint(f, p, t).save(name, quality=90); print(name)
+        return
+    parts = []; os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    for speed in ([1.0] + ([a.slow] if a.slow else [])):
+        for p in ps:
+            t0, t1 = max(minus, p.begin), min(minus + length, p.end); part = f'{a.out}.{len(parts)}.mp4'; parts.append(part)
+            enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', '1280x720', '-r', str(a.fps), '-i', '-', '-ss', f'{t0 - minus:.3f}', '-t', f'{t1 - t0:.3f}', '-i', video,
+                                    '-map', '0:v', '-map', '1:a?', '-af', f'atempo={speed},aresample=44100', '-ac', '1', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '96k', '-shortest', part], stdin=subprocess.PIPE)
+            for t, f in frames(t0, t1, speed): enc.stdin.write(paint(f, p, t, '' if speed == 1 else f'{speed:g} x speed').tobytes())
+            enc.stdin.close(); enc.wait()
+    lst = a.out + '.txt'; open(lst, 'w').write(''.join(f"file '{os.path.abspath(q)}'\n" for q in parts))
+    subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', '-movflags', '+faststart', a.out], check=True)
+    for q in parts + [lst]: os.remove(q)
+    print(a.out, f"{os.path.getsize(a.out) / 1e6:.1f} MB,", sum(len(p.figures) for p in ps), 'figures')
+
+if __name__ == '__main__':
+    main()

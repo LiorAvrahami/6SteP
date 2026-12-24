@@ -1,6 +1,7 @@
 package org.lior.sixstep
 
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -362,16 +363,25 @@ object Composer {
 
     /** The four feet as the dancers stand on them (model.stood): a foot that is out in a touch or a kick (`acts`: its key ->
      *  what it did last) counts where it would stand beside the foot that carries the weight, the dancer facing the mean of
-     *  the two shoes. */
-    fun stood(feet: Map<String, Placement>, acts: Map<String, Kind?>): Map<String, Placement> {
+     *  the two shoes; and so does a foot that was left behind by half a turn on the spot (leftBehind). */
+    fun stood(feet: Map<String, Placement>, acts: Map<String, Kind?>, free: Free): Map<String, Placement> {
         val out = HashMap(feet)
-        for ((k, kind) in acts) {
-            if (kind == null) continue
-            val on = feet["${k[0]}.${otherFoot(k[2])}"] ?: continue; val out0 = feet[k] ?: continue
-            val r = right(on.h + normAngle(out0.h - on.h) / 2); val side = if (k[2] == 'R') DanceData.STANCE else -DanceData.STANCE
+        for ((k, out0) in feet) {
+            val on = feet["${k[0]}.${otherFoot(k[2])}"] ?: continue
+            val behind = free[k[0]] == k[2].toString() && leftBehind(feet, free, k[0])
+            if (acts[k] == null && !behind) continue
+            val r = right(if (behind) on.h else on.h + normAngle(out0.h - on.h) / 2); val side = if (k[2] == 'R') DanceData.STANCE else -DanceData.STANCE
             out[k] = Placement(on.x + r.first * side, on.y + r.second * side, on.h)
         }
         return out
+    }
+
+    /** Whether a dancer's free foot was left behind by a turn on the other one (model.left_behind): after half a turn on the spot,
+     *  heel to heel, it still points the other way, more than 135 degrees off. It goes on with the dancer's next move. */
+    private fun leftBehind(feet: Map<String, Placement>, free: Free, d: Char): Boolean {
+        val f = free[d]; if (f.length != 1) return false
+        val a = feet["$d.$f"] ?: return false; val b = feet["$d.${otherFoot(f[0])}"] ?: return false
+        return abs(normAngle(a.h - b.h)) > 135.0
     }
 
     /** "his left and her right foot" (model.feet_words) */
@@ -415,12 +425,14 @@ object Composer {
             val stFeet = data.states[state]?.feet ?: state0.feet
             // his and her weight-bearing foot: the one that is not free (for one who stands on both, the one this element leaves standing)
             val weighted = listOf('L', 'F').map { d -> "$d.${otherFoot((if (free[d].length == 1) free else elem.free)[d][0])}" }
-            frame = coupleFrame(stFeet, stood(cur, acts), frame, weighted)   // the join: the middle of the weighted feet and his-to-her direction stay
+            frame = coupleFrame(stFeet, stood(cur, acts, free), frame, weighted)   // the join: the middle of the weighted feet and his-to-her direction stay
             val wind = HashMap<String, Double>()
             for ((k, h) in lastH) {
                 val nominal = frame.h + (stFeet[k]?.h ?: 0.0)
                 wind[k] = 360.0 * round((h - nominal) / 360.0)
             }
+            // a foot left behind by half a turn follows the way its dancer turned, not the other way round
+            for (d in listOf('L', 'F')) if (leftBehind(cur, free, d)) wind["$d.${free[d]}"] = wind["$d.${otherFoot(free[d][0])}"] ?: 0.0
             for (s in elem.steps) {
                 if (changes.containsKey(s.count) && seen.add(s.count)) hands = changes[s.count]!!
                 val w = frame.apply(s.x, s.y, s.heading)

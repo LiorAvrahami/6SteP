@@ -124,13 +124,13 @@ class EngineTest {
     @Test fun touchesAndKicksMoveAsInThePythonModel() {
         val ref = Json.obj(File("../dance/editor/test/acts_ref.json").readText())
         val made = DanceData.parse(File("../dance/editor/test/acts_ref.json").readText())   // it has "states" and "elements" as skeletons.json has
-        assertEquals(8, made.elements.size, "every element is read")
+        assertEquals(11, made.elements.size, "every element is read")
         val sw = ref.num("swing")
         val seqs = ref.arr("sequences")
         for (i in 0 until seqs.size) {
             val o = seqs.obj(i)
             val names = o.arr("elements").strings()
-            val r = Composer.compose(made, names.map { SeqItem(it, null, null, 0, true, it) }, "side", sw)
+            val r = Composer.compose(made, names.map { SeqItem(it, null, null, 0, true, it) }, o.str("start_state"), sw)
             assertTrue(r.errors.isEmpty(), "$names: ${r.errors}")
             assertEquals(Free(o.str("start_free"), o.str("start_free_f")), r.startFree, "$names: the free feet at the start")
             assertEquals(Free(o.str("end_free"), o.str("end_free_f")), r.endFree, "$names: the free feet at the end")
