@@ -17,6 +17,7 @@ nor does a flourish. Then use its name and write nothing. The same figure with a
 The watcher's words are a careful guess. Look at the stills of every dance yourself (`look.py`, two or three stills per count, both phones), above all where he is unsure and between two figures.
 
 - Lindy Hop figures have 6 or 8 counts and mostly begin with the rock step (1 = the step back); triple steps on the spot are single building blocks of 2 counts. Charleston figures have 8 counts, sometimes 16.
+- When a figure comes again, look at its last two counts again, whatever the watcher says: in one class three figures ended with a rock step where the watcher had written a touch.
 - No count may be left over: where one figure ends the next begins. A kick or a tap on the last count belongs to the figure that has it, also when the foot swings straight on into the next step.
 - **Which foot is free** for each of them after every figure? In the Charleston both often stand on the same foot (`"RR"`, `"LL"`). Follow it through the whole dance: this is where most mistakes come from.
 - **How do they stand** between two figures? One of the positions in READER.md's table; look at a still of that very moment. `facing_offset` and `hand_to_hand` are easily mixed up.
@@ -35,7 +36,8 @@ Write `ORDER.json` into DRAFTS/../orders/<dance>.json, as `KIT/dance/from_videos
  "steps": [{"count": "1", "dancer": "L", "foot": "L", "x": 0, "y": 22, "heading": 0}, {"count": "3", "dancer": "L", "foot": "R", "x": 12, "y": 50, "heading": 0, "kind": "touch"}, ...], "winding": true}
 ```
 
-- For **every** count decide from the stills, not from the watcher's words: which foot, does it step, touch or kick, does it arrive on the count or half a count later? Of 28 figures written from words alone, 9 had such a slip.
+- For **every** count decide from the stills, not from the watcher's words: which foot, does it step, touch or kick, does it arrive on the count or half a count later?
+  Step or touch shows a tenth of a second after the count: the heel of the back foot down and the sole of the front one lifting = a step; that heel up and the other foot flat = a touch. Of 28 figures written from words alone, 9 had such a slip.
 - Usually hers is his in the mirror (`side`: x → 54 − x, heading → −heading, the other foot; `facing`: y → 31 − y, heading → 180 − heading, the other foot) or his turned half round (`hand_to_hand`: x → 54 − x, y → −26 − y, heading + 180,
   the same foot; `facing_offset`: the same with 31 − y). Write what she really does where it differs.
 - The file is called as `model.element_file` says: name, start, free foot, end (`twenties_charleston__side__L__side.json`); the check tells you when it is not.

@@ -26,14 +26,18 @@ hides, and never take the mirror's people for the couple, nor the students in it
    back, away from each other (usually his left foot and her right), and forward again onto the other foot. **1 is the moment the foot of
    that back step takes the weight.** Find it for every element, then the second of every following count: snap to the beats where they
    fit what the feet do. In a triple step (three steps in two beats) the middle one falls two thirds of the way: 3, 3&, 4.
-5. The same element is often danced several times, sometimes from another direction: list each time it is danced.
+5. The same element is often danced several times, sometimes from another direction: list each time it is danced. Look at its last two counts
+   every time: what ends with a touch once may end with a rock step the next time, mostly before something new. Write "as d2" only of what you
+   have looked at again.
 6. Say what you cannot tell. A guess marked as a guess is worth more than a confident mistake.
 
 ## Words
 
 Positions: **side by side** (both face the same way, she on his right; closed or open hold), **reversed side by side** (she on his left), **face to
 face**, **one behind the other** (tandem), or your own words. Actions of a foot: a **step** takes the weight; a **touch** (tap) puts the foot on the floor without
-weight; a **kick** swings the leg in the air. After a touch or a kick the same foot moves again. Note also hops, jumps onto both feet, slides, and
+weight; a **kick** swings the leg in the air. After a touch or a kick the same foot moves again.
+**Step or touch? Look a tenth of a second after the count.** A step back: its heel comes down and the front foot gets light, its sole lifts for a
+moment. A touch: only the ball or the heel lands, and the other foot stays flat. Note also hops, jumps onto both feet, slides, and
 counts on which nothing moves (a hold).
 
 Names you may recognise (use one only if it fits; otherwise describe in your own words; the class may teach things not listed):
