@@ -1,0 +1,29 @@
+{
+ "_about": "Positions the new course needs that dance/skeletons/_states.json does not have yet. Proposals: the drafts use them; they go into the user's own file only when a draft is taken over in the editor.",
+ "states": {
+  "hand_to_hand": {
+   "desc": "Right side to right side, facing opposite ways, each half a step past the other, right hand in right hand (hand to hand Charleston). His right shoe and her right shoe are 4 cm apart sideways, she is 26 cm (a shoe's length) further back than he: so the half turns, heel to heel, bring them to the same picture on the other side.",
+   "feet": {
+    "L.L": [0, 0, 0],
+    "L.R": [20, 0, 0],
+    "F.L": [54, -26, 180],
+    "F.R": [34, -26, 180]
+   },
+   "leader_free": "R",
+   "hands": [
+    "LR-FR"
+   ]
+  },
+  "apart": {
+   "desc": "Face to face, far apart, no hands (after a jump apart and the boogie back).",
+   "feet": {
+    "L.L": [0, 0, 0],
+    "L.R": [20, 0, 0],
+    "F.L": [20, 110, 180],
+    "F.R": [0, 110, 180]
+   },
+   "leader_free": "R",
+   "hands": []
+  }
+ }
+}

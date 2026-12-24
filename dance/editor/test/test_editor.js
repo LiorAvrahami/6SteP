@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '..', '..');   // dance/
 const html = fs.readFileSync(ROOT + '/editor/index.html', 'utf8');
 let js = html.match(/<script>([\s\S]*)<\/script>/)[1];
 js = js.replace('(function () {', 'globalThis.__editor = (function () {');
-js = js.replace(/\}\)\(\);\s*$/, '  return { get undo() { return undo; }, get sel() { return sel; }, get data() { return data; }, get ei() { return ei; }, get view() { return view; }, get mode() { return mode; }, get compView() { return compView; }, get comps() { return comps; }, px, world, elem, flipTurn, curveAt, parseEntryFull, makeEntry, get arrowHits() { return arrowHits; }, get anchorHits() { return anchorHits; }, buildTimeline, placementAt, weightsAt, actAt, heelOf, get overlayKind() { return overlayKind; } };\n})();');
+js = js.replace(/\}\)\(\);\s*$/, '  return { get undo() { return undo; }, get sel() { return sel; }, get data() { return data; }, get ei() { return ei; }, get view() { return view; }, get mode() { return mode; }, get compView() { return compView; }, get comps() { return comps; }, px, world, elem, standsAtEnd, endExpected, flipTurn, curveAt, parseEntryFull, makeEntry, get arrowHits() { return arrowHits; }, get anchorHits() { return anchorHits; }, buildTimeline, placementAt, weightsAt, actAt, heelOf, get overlayKind() { return overlayKind; } };\n})();');
 
 class El {
   constructor(tag) { this.tagName = tag.toUpperCase(); this.listeners = {}; this.children = []; this._cls = new Set(); this.classList = { add: c => this._cls.add(c), remove: c => this._cls.delete(c), has: c => this._cls.has(c), toggle: (c, on) => on ? this._cls.add(c) : this._cls.delete(c) }; this.style = {}; this.value = ''; this.textContent = ''; this.title = ''; this.width = 1000; this.height = 700; this.disabled = false; this.src = ''; this.max = '0'; }
@@ -539,6 +539,14 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     pick('switch left and right after 1'); assert(!/is free/.test($('status').textContent), 'then the next step may be on either foot'); ctrlZ();
     rowEl(0).dispatch('click', {}); document.dispatchKey({ key: 's' }); assert(K().every(s => s.count !== '1' || !s.kind), 'the key s makes it a step');
     document.dispatchKey({ key: 'b' }); assert(K().filter(s => s.count === '1').every(s => s.kind === 'both'), 'and the key b a stand on both feet'); ctrlZ(); ctrlZ(); ctrlZ(); assert(!K()[0].kind, 'ctrl-z takes it back'); }
+  // the foot they stand on at the end may be one that never moved: a mess around, then a touch of the foot that went out
+  { const n = K().length, all = JSON.stringify(E.data.elements); E.undo.length = 0; const st = E.data.states.side.feet, was = K().splice(0, n);
+    K().push({ count: '1', dancer: 'L', foot: 'L', x: -4, y: 6, heading: 0, kind: 'both' }, { count: '1', dancer: 'F', foot: 'R', x: 58, y: 6, heading: 0, kind: 'both' }, { count: '7', dancer: 'L', foot: 'L', x: 0, y: -28, heading: 0, kind: 'touch' }, { count: '7', dancer: 'F', foot: 'R', x: 54, y: -28, heading: 0, kind: 'touch' });
+    E.elem().start_state = E.elem().end_state = 'side'; const s0 = JSON.stringify(K()); $('rows').children.length = 0; els['element'].dispatch('change', { target: { value: 'kick test' } });
+    const at = E.standsAtEnd(E.elem(), 'L'), exp = E.endExpected(E.elem());
+    assert(at.foot === 'R' && at.count === undefined && near(at.x, st['L.R'][0]) && ['L.L', 'L.R', 'F.L', 'F.R'].every(k => near(exp[k][0], st[k][0]) && near(exp[k][1], st[k][1])), 'they end where they began: ' + JSON.stringify(exp));
+    rowMenu(K().length - 1); pick('put her last step'); assert(JSON.stringify(K()) === s0 && /^she ends on her left foot, which does not move/.test($('status').textContent), '"put her last step ..." has no step to put there and says so: ' + $('status').textContent);
+    E.data.elements.splice(0, E.data.elements.length, ...JSON.parse(all)); E.undo.length = 0; els['element'].dispatch('change', { target: { value: 'kick test' } }); assert(K().length === n && was.length === n, 'and back'); }
   $('deleteElem').dispatch('click', {});
   // both dancers on the same foot (hand to hand, side by side): she does what he does, from her own place
   $('newElem').dispatch('click', {}); $('feName').value = 'same foot test'; $('feStart').value = 'side'; $('feFree').value = 'RR'; $('feEnd').value = 'side'; $('feFrom').value = '';

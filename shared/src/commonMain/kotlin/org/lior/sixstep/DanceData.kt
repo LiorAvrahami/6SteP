@@ -51,8 +51,14 @@ data class Element(
     val steps: List<Step>, val hands: List<Pair<String, List<String>>>,
     val followerFreeStart: Char = otherFoot(leaderFreeStart)   // the mirror of his, unless the element says otherwise
 ) {
-    /** the last step that takes the weight: a touch or a kick after it leaves it where it was */
-    fun lastStep(dancer: Char): Step = steps.last { it.dancer == dancer && it.kind == null }
+    /** the foot a dancer stands on at the end and its place (model.stands_at_end): the last one that landed when both carry; its place
+     *  in the start position when that foot never moved (the other one taps, or stood out and came back) */
+    fun standsAtEnd(dancer: Char, start: Map<String, Placement>): Pair<Char, Placement> {
+        val free = endFree[dancer]
+        val foot = if (free.length == 1) otherFoot(free[0]) else steps.last { it.dancer == dancer && it.kind == null }.foot
+        val row = steps.lastOrNull { it.dancer == dancer && it.foot == foot }
+        return Pair(foot, if (row != null) Placement(row.x, row.y, row.heading) else start["$dancer.$foot"] ?: Placement(0.0, 0.0, 0.0))
+    }
     /** the foot each dancer moves first */
     val free: Free get() = Free(leaderFreeStart, followerFreeStart)
     /** the feet that land with weight on a count: two when the dancer lands a jump on it */
@@ -64,12 +70,13 @@ data class Element(
         Free(of('L', leaderFreeStart), of('F', followerFreeStart))
     }
     /** which foot is free for each dancer at the end (model.element_free_feet_end): the one that does not carry the weight; for one
-     *  who stands on both feet either, or the one that touched or kicked since */
+     *  who stands on both feet either, or the one that touched or kicked since; for one who only touches and kicks, that foot */
     val endFree: Free by lazy {
         fun of(d: Char): String {
             val mine = steps.filter { it.dancer == d }
             val k = mine.indexOfLast { it.kind == null }
             return when {
+                k < 0 -> mine.last().foot.toString()
                 landsOn(d, mine[k].count).size < 2 && !mine[k].both -> otherFoot(mine[k].foot).toString()
                 k < mine.size - 1 -> mine.last().foot.toString()
                 else -> "LR"
@@ -150,7 +157,7 @@ class DanceData(val states: Map<String, DanceState>, val elements: List<Element>
                 }
                 // an element still being written in the editor, with no steps yet for one of the dancers, is left out
                 // until it has them (it could not be danced, and its end would be unknown); model.element_problem
-                if (!known || listOf('L', 'F').any { d -> steps.none { it.dancer == d && it.kind == null } }) continue
+                if (!known || listOf('L', 'F').any { d -> steps.none { it.dancer == d } }) continue
                 val his = e.optStr("leader_free_start", "L").firstOrNull() ?: 'L'
                 elements.add(Element(e.str("name"), e.str("start_state"), e.str("end_state"), e.int("beats"),
                     his, e.optStr("source", ""), e.optStr("notes", ""), steps, hands, e.optStr("follower_free_start", "").firstOrNull() ?: otherFoot(his)))
@@ -424,13 +431,13 @@ object Composer {
                 val via = s.via.map { v -> val q = frame.apply(v.first, v.second, 0.0); Pair(q.x, q.y) }
                 steps.add(CStep(t + countTime(s.count, swing) - base, s.count, s.dancer, s.foot, w.x, w.y, wh, idx, hands, filler, via, s.kind, s.both))
             }
-            // the end frame: where the leader's left foot stands in natural stance after his last weighted step
-            val last = elem.lastStep('L')
+            // the end frame: where the leader's left foot stands in natural stance, from the foot he stands on then
+            val (foot, last) = elem.standsAtEnd('L', stFeet)
             val lx: Double; val ly: Double
-            if (last.foot == 'L') { lx = last.x; ly = last.y } else {
-                val r = right(last.heading); lx = last.x - r.first * DanceData.STANCE; ly = last.y - r.second * DanceData.STANCE
+            if (foot == 'L') { lx = last.x; ly = last.y } else {
+                val r = right(last.h); lx = last.x - r.first * DanceData.STANCE; ly = last.y - r.second * DanceData.STANCE
             }
-            val ef = frame.apply(lx, ly, last.heading)
+            val ef = frame.apply(lx, ly, last.h)
             frame = Frame(ef.x, ef.y, ef.h)
             free = elem.endFree
             state = elem.endState

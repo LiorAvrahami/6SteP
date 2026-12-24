@@ -254,8 +254,8 @@ def element_problem(elem):
     if odd:
         return f"count {odd[0]['count']}: {odd[0]['kind']!r} is not a kind of step ({', '.join(KINDS)}, or none for a step that takes the weight)"
     for d, who in (('L', 'leader'), ('F', 'follower')):
-        if not any(s.get('dancer') == d and takes_weight(s) for s in steps):
-            return f"no steps for the {who} yet" + (' (a touch or a kick alone does not take the weight)' if any(s.get('dancer') == d for s in steps) else '')
+        if not any(s.get('dancer') == d for s in steps):
+            return f"no steps for the {who} yet"
     return None
 
 def element_base_count(elem):
@@ -270,10 +270,17 @@ def nominal_left_frame(foot, placement):
     lx, ly = add((x, y), right(h), -STANCE)
     return Frame(lx, ly, h)
 
-def element_end_frame(elem):
-    """Frame at the end of an element (local coords of that element), from the leader's last weighted foot."""
-    last = [s for s in elem['steps'] if s['dancer'] == 'L' and takes_weight(s)][-1]
-    return nominal_left_frame(last['foot'], (last['x'], last['y'], last['heading']))
+def stands_at_end(elem, d, start_feet):
+    """The foot dancer d stands on at the end of an element and its place, (foot, (x, y, heading)): the last one that landed when both
+    carry; its place in the start position (start_feet) when that foot never moved (the other one taps, or stood out and came back)."""
+    mine = [s for s in elem['steps'] if s['dancer'] == d]; free = element_free_feet_end(elem)[d]
+    foot = OTHER[free] if len(free) == 1 else [s for s in mine if takes_weight(s)][-1]['foot']
+    rows = [s for s in mine if s['foot'] == foot]
+    return foot, (rows[-1]['x'], rows[-1]['y'], rows[-1]['heading']) if rows else tuple(start_feet[f'{d}.{foot}'][:3])
+
+def element_end_frame(elem, start_feet):
+    """Frame at the end of an element (local coords of that element), from the foot the leader stands on then."""
+    return nominal_left_frame(*stands_at_end(elem, 'L', start_feet))
 
 def element_free_feet_end(elem):
     """Which foot is free for each dancer at the end of an element: 'L' or 'R', or 'LR' when the dancer stands on both feet (either
@@ -281,7 +288,10 @@ def element_free_feet_end(elem):
     out = {}
     for d in 'LF':
         mine = [s for s in elem['steps'] if s['dancer'] == d]
-        k = max(i for i, s in enumerate(mine) if takes_weight(s)); count = str(mine[k]['count'])
+        k = max((i for i, s in enumerate(mine) if takes_weight(s)), default=None)
+        if k is None:
+            out[d] = mine[-1]['foot']; continue   # nothing but touches and kicks: the foot that makes them stays free
+        count = str(mine[k]['count'])
         on = carries([s for s in mine if str(s['count']) == count])
         after = mine[k + 1:]   # a touch or a kick out of a stand on both feet: that foot is free then, the other one carries
         out[d] = OTHER[on] if len(on) == 1 else after[-1]['foot'] if after else 'LR'
@@ -412,7 +422,7 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
             steps.append({'t': t + count_time(c, swing) - base, 'count': c, 'dancer': s['dancer'], 'foot': s['foot'],
                           'x': wx, 'y': wy, 'heading': wh, 'element': len(elements) - 1,
                           'exempt': bool(s.get('exempt')), 'hands': list(hands), 'filler': is_filler, 'kind': s.get('kind') or None, 'via': via})
-        ef = element_end_frame(elem)
+        ef = element_end_frame(elem, st)
         frame = Frame(*frame.apply((ef.x, ef.y, ef.h)))   # only a fallback for the next join (see couple_frame)
         free = ends_
         state = elem['end_state']

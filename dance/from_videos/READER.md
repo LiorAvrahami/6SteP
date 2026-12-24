@@ -23,7 +23,7 @@ A figure starts and ends in one of these positions (middle of each shoe, heading
 | `side` | 0, 0, 0 | 20, 0, 0 | 34, 0, 0 | 54, 0, 0 | side by side, both facing the same way, she on his right |
 | `facing` | 0, 0, 0 | 20, 0, 0 | 20, 31, 180 | 0, 31, 180 | face to face, toes almost touching |
 | `reversed_side` | 0, 0, 0 | 20, 0, 0 | -34, 0, 0 | -14, 0, 0 | side by side, she on his left |
-| `hand_to_hand` | 0, 0, 0 | 20, 0, 0 | 54, 0, 180 | 34, 0, 180 | right side to right side, facing opposite ways, right hand in right hand (Charleston) |
+| `hand_to_hand` | 0, 0, 0 | 20, 0, 0 | 54, -26, 180 | 34, -26, 180 | right side to right side, facing opposite ways, each half a step past the other, right hand in right hand (Charleston) |
 | `apart` | 0, 0, 0 | 20, 0, 0 | 20, 110, 180 | 0, 110, 180 | face to face, far apart, no hands |
 
 At the end of the figure the table is read from the leader's last stand: his last foot and its heading say where his left foot would be and where he faces, and her
@@ -133,6 +133,13 @@ Much of it is danced on one leg while the other swings. The same movement is alw
   one at which it touched down): stepping onto the right foot with half a turn, facing 0 before and 180 after, is a landing at heading 180.
 - **Half a turn on the spot**: the new foot lands behind the standing one, heel to heel, pointing the other way: he stands on L (0, 0, 0) and turns onto R (0, -26, 180); she the same on her side. So the
   next half turn brings him back to (0, 0), and nobody drifts.
+- Kicks hand to hand, both on the same foot, from `hand_to_hand` (a teacher's drawing keeps these places every time):
+
+  | | he stands on | his free foot behind / in front | she stands on | her free foot behind / in front |
+  |---|---|---|---|---|
+  | right sides together, right foot free | L 0, 0, 0 | R 20, -32, 0 / 20, 40, 0 | L 54, -26, 180 | R 34, 6, 180 / 34, -66, 180 |
+  | both step on the right foot, half a turn clockwise | R 0, -26, 180 | L 20, 6, 180 / 20, -66, 180 | R 54, 0, 360 | L 34, -32, 360 / 34, 40, 360 |
+  | both step on the left foot, half a turn anticlockwise | L 0, 0, 0 | as in the first row | L 54, -26, 180 | as in the first row |
 - The legs that swing side by side keep to their own lines: at least 14 cm between his line and hers.
 - Walks forward or back side by side: 22 cm each, the feet 20 cm apart sideways.
 - The last count is often a kick or a touch: write it. The end position goes by the foot that carries the weight.

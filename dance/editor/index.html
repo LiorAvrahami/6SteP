@@ -771,19 +771,28 @@
   // ---------- the end position (user 2026-10-25): after the leader's last step, the element's end state fixes where the
   // follower's weighted foot stands (what check.py checks); the last count's menu puts her last step there
   const STANCE = 20;   // cm between a dancer's feet in natural stance (model.STANCE)
+  /** where a dancer stands at the end (model.stands_at_end): the last row of the foot that carries the weight then, {foot, x, y, heading, count},
+      or that foot's place in the start position (no count) when it never moved; null without rows of that dancer */
+  function standsAtEnd(e, d) {
+    const mine = e.steps.filter(t => t.dancer === d), free = freeAfter(e, e.steps)[d]; if (!mine.length) return null;
+    const foot = free.length === 1 ? otherFoot(free) : mine.filter(takesWeight).pop().foot, row = mine.filter(t => t.foot === foot).pop();
+    if (row) return row;
+    const [x, y, heading] = data.states[e.start_state].feet[d + '.' + foot]; return { foot, x, y, heading };
+  }
   function endExpected(e) {
-    // the end state's four feet in the frame of the leader's last step (model.element_end_frame): his left foot in natural stance
-    const his = e.steps.filter(t => t.dancer === 'L' && takesWeight(t)); if (!his.length) return null;
-    const last = his[his.length - 1], r0 = right(last.heading);
+    // the end state's four feet in the frame of the foot the leader stands on then (model.element_end_frame): his left foot in natural stance
+    const last = standsAtEnd(e, 'L'); if (!last) return null;
+    const r0 = right(last.heading);
     const fx = last.foot === 'L' ? last.x : last.x - r0[0] * STANCE, fy = last.foot === 'L' ? last.y : last.y - r0[1] * STANCE, fh = last.heading;
     const F = fwd(fh), R = right(fh), st = data.states[e.end_state].feet, out = {};
     for (const k in st) { const [x, y, h] = st[k]; out[k] = [fx + x * R[0] + y * F[0], fy + x * R[1] + y * F[1], h + fh]; }
     return out;
   }
   function snapToEnd() {
-    const e = data.elements[ei], exp = endExpected(e), hers = e.steps.filter(t => t.dancer === 'F' && takesWeight(t));
-    if (!exp || !hers.length) { setStatus('the end position needs a step of each dancer'); return; }
-    const t = hers[hers.length - 1], [x, y, h0] = exp['F.' + t.foot];
+    const e = data.elements[ei], exp = endExpected(e), t = standsAtEnd(e, 'F');
+    if (!exp || !t) { setStatus('the end position needs a step of each dancer'); return; }
+    if (!t.count) { setStatus(`she ends on her ${t.foot === 'L' ? 'left' : 'right'} foot, which does not move in this element: there is no step to put there`); return; }
+    const [x, y, h0] = exp['F.' + t.foot];
     const h = h0 + 360 * Math.round((t.heading - h0) / 360);   // the same heading, keeping the winding of hers
     const moved = Math.hypot(x - t.x, y - t.y), turned = h - t.heading;
     pushSnapshot();

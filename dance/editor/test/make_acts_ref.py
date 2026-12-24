@@ -39,10 +39,16 @@ ELEMENTS = [
     # a mess around: onto both feet, a hold, the other foot moves and the weight is on both again, a touch out of the stand, a step onto
     # both where it touched, and on
     element('test both feet', [('1', 'L', -8, 5, 'both'), ('4', 'R', 18, -8, 'both'), ('5', 'L', 0, -30, 'touch'), ('6', 'L', 0, -30, 'both'), ('7', 'R', 20, 0, None), ('8', 'L', -6, -28, 'touch')]),
+    # a foot goes out and half of the weight with it, then it taps behind: the other one, which never moved, carries again
+    element('test mess around', [('1', 'L', -4, 6, 'both'), ('7', 'L', 0, -28, 'touch')], beats=8),
+    # he steps, she only taps (hers are made of his below)
+    element('test only taps', [('1', 'L', -3, 6, None), ('2', 'R', 20, 0, None), ('3', 'L', 0, 0, None), ('4', 'R', 20, 0, None)]),
     # the same foot after a change: she takes one step more than he does
     element('test her change', [('1', 'L', 0, -20, None), ('2', 'R', 20, 0, None), ('3', 'L', 0, 0, None)]),
 ]
 del ELEMENTS[-1]['steps'][-1]   # her last step: he ends with his right foot free, she with her right too
+for s in ELEMENTS[-2]['steps']:   # her right foot in front, to the side, behind and in front, a kick among them; the left one stands
+    if s['dancer'] == 'F': s.update(foot='R', kind='kick' if s['count'] == '3' else 'touch', x={'1': 48, '2': 74, '3': 54, '4': 48}[s['count']], y={'1': 28, '2': 4, '3': -32, '4': 28}[s['count']])
 
 def main():
     states = model.load()['states']; data = {'states': states, 'elements': ELEMENTS}
@@ -52,7 +58,8 @@ def main():
         print(e['name'], notes)
     seqs = [['test kicks', 'test kicks'], ['test touches', 'test kicks', 'test touches', 'test touches'], ['test same foot', 'test same foot'],
             ['test her change', 'test same foot'], ['test jumps', 'test kicks', 'test jumps', 'test same foot', 'test jumps'],
-            ['test both feet', 'test jumps', 'test both feet', 'test kicks', 'test both feet']]
+            ['test both feet', 'test jumps', 'test both feet', 'test kicks', 'test both feet'],
+            ['test mess around', 'test only taps', 'test mess around', 'test jumps', 'test only taps']]
     out = {'swing': SWING, 'states': states, 'elements': ELEMENTS, 'sequences': []}
     r = lambda v: round(v, 6) + 0.0
     r4 = lambda v: round(v, 4) + 0.0   # the moments: compared to 1/10000

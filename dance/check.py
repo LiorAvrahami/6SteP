@@ -134,7 +134,7 @@ def check_element(elem, states, out):
                 if not ok:   # hands are set aside for now (user 2026-10-19): out of reach is a warning, not an error
                     warns.append(f"count {count}: hand {conn}: {d}'s {hs} shoulder is {reach:.0f} cm from the hand point (arm max {ARM_MAX:.0f})")
     # 4. end state
-    end_frame = model.element_end_frame(elem)
+    end_frame = model.element_end_frame(elem, model.state_feet({'states': states}, elem['start_state']))
     nom_end = model.state_feet({'states': states}, elem['end_state'])
     last = list(moments(elem, states))[-1]
     last_feet, last_w = last.feet, last.weighted

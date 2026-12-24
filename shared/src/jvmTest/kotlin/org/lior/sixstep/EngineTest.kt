@@ -124,7 +124,7 @@ class EngineTest {
     @Test fun touchesAndKicksMoveAsInThePythonModel() {
         val ref = Json.obj(File("../dance/editor/test/acts_ref.json").readText())
         val made = DanceData.parse(File("../dance/editor/test/acts_ref.json").readText())   // it has "states" and "elements" as skeletons.json has
-        assertEquals(6, made.elements.size, "every element is read")
+        assertEquals(8, made.elements.size, "every element is read")
         val sw = ref.num("swing")
         val seqs = ref.arr("sequences")
         for (i in 0 until seqs.size) {
@@ -207,6 +207,9 @@ class EngineTest {
         assertEquals(Free("LR", "LR"), e("test jumps").mayBegin); assertEquals(Free("LR", "LR"), e("test jumps").endFree)
         assertEquals(Free("L", "R"), e("test touches").endFree, "a touch at the end leaves the same foot free")
         assertEquals("RR", e("test her change").endFree.key, "she takes one step more than he does")
+        val taps = e("test only taps"); assertEquals(Free("L", "R"), taps.endFree, "she only taps: the same foot stays free")
+        assertEquals(Pair('L', Placement(34.0, 0.0, 0.0)), taps.standsAtEnd('F', made.states["side"]!!.feet), "and she stands where she stood at the start")
+        val round = e("test mess around"); assertEquals(Pair('R', Placement(20.0, 0.0, 0.0)), round.standsAtEnd('L', made.states["side"]!!.feet), "the foot he did not move carries him at the end")
         assertEquals(1, made.candidates("test same foot", "side", Free("R", "R")).size)
         assertEquals(0, made.candidates("test same foot", "side", Free("L", "R")).size, "not with his left foot free")
         assertEquals(1, made.candidates("test same foot", "side", Free("LR", "LR")).size, "after a jump either foot may go")
@@ -219,15 +222,16 @@ class EngineTest {
         assertEquals(listOf("left foot free", "right foot free", "both left feet free", "both right feet free"), listOf(Free('L'), Free('R'), Free('L', 'L'), Free('R', 'R')).map { Texts.free(it) })
     }
 
-    /** an element in which a dancer only touches, or with a kind of step this app does not know, cannot be danced: it is left
-     *  out, as model.element_problem says */
+    /** an element without a dancer's part, or with a kind of step this app does not know, cannot be danced: it is left out, as
+     *  model.element_problem says; one in which a dancer only taps can */
     @Test fun anElementItCannotDanceIsLeftOut() {
-        fun count(his: String, hers: String): Int {
+        fun count(his: String, hers: String?): Int {
             fun step(d: Char, f: Char, x: Int, kind: String) = """{"count": "1", "dancer": "$d", "foot": "$f", "x": $x, "y": 10, "heading": 0, "kind": $kind}"""
-            return DanceData.parse("""{"states": {}, "elements": [{"name": "a", "start_state": "side", "end_state": "side", "beats": 1, "steps": [${step('L', 'L', 0, his)}, ${step('F', 'R', 54, hers)}]}]}""").elements.size
+            return DanceData.parse("""{"states": {}, "elements": [{"name": "a", "start_state": "side", "end_state": "side", "beats": 1, "steps": [${step('L', 'L', 0, his)}${if (hers == null) "" else ", " + step('F', 'R', 54, hers)}]}]}""").elements.size
         }
         assertEquals(1, count("null", "null"), "two steps")
-        assertEquals(0, count("null", "\"touch\""), "she never takes a step")
+        assertEquals(1, count("null", "\"touch\""), "he steps, she only taps")
+        assertEquals(0, count("null", null), "she has nothing to do yet")
         assertEquals(0, count("\"hop\"", "null"), "an unknown kind")
     }
 
