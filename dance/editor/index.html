@@ -1257,7 +1257,6 @@
   function drawFrame(tl, b, clock) {
     drawGrid();
     const noteBeat = clock === undefined ? b : clock;   // the annotations go by the clock itself, also in the count-in
-    if (b < 0) b = -0.001;  // the count-in: every foot at its start position, no weight change yet
     const feet = {}, weights = {}, acts = {};
     for (const d of ['L', 'F']) { for (const f of ['L', 'R']) { feet[d + '.' + f] = placementAt(tl.tracks[d].tracks[f], b); acts[d + '.' + f] = actAt(tl.tracks[d].tracks[f], b); } weights[d] = weightsAt(tl.tracks[d], b); }
     const up = k => (acts[k].act === 'kick' ? 1 : 0);   // a kicking foot is above them all
@@ -1348,7 +1347,7 @@ it plays only as far as it composes: ${problem}` : ''));
     const dur = src.buffer.duration;
     const frame = () => { if (!player.on) return; const now = player.ctx.currentTime; const pos = (player.off + (now - player.t0)) % dur; const b = beatAt(grid, pos) - k0;
       let bb;
-      if (b < 0) bb = -1;
+      if (b < 0) bb = b;                                             // the count-in: the start position; the first foot leaves just before its count
       else if (player.closes) bb = Math.min(b, tl.length - 1e-6);   // chained: keeps going from where the dancers are
       else bb = b % player.loopBeats;                                 // does not close: restart from the start position
       if (player.follow && bb >= 0) {
