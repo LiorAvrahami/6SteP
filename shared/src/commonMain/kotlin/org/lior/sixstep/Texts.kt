@@ -72,8 +72,9 @@ object Texts {
     const val TOUCH = "touch"   // under the count, and in the bottom bar's pictures: what the foot does instead of a step
     const val KICK = "kick"
     const val JUMP = "jump"     // both feet land on the count
+    const val BOTH = "both feet"   // the foot lands and the weight is on both, the other one having stayed (a mess around, a squat)
     /** what a landing is called when it is not a step */
-    fun act(kind: Kind?, jump: Boolean): String? = when { kind == Kind.KICK -> KICK; kind == Kind.TOUCH -> TOUCH; jump -> JUMP; else -> null }
+    fun act(kind: Kind?, jump: Boolean, both: Boolean = false): String? = when { kind == Kind.KICK -> KICK; kind == Kind.TOUCH -> TOUCH; jump -> JUMP; both -> BOTH; else -> null }
     const val DONE = "Done!"
     const val NOTHING_TO_SHOW = "nothing to show"
     const val LOADING_MUSIC = "Loading the music…"   // the web front only: a song that has not arrived yet

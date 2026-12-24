@@ -474,7 +474,7 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         val under = h * 0.03f + text.textSize * 0.85f
         text.textSize = (h * 0.045f).coerceAtLeast(18f)
         val banner = s.banner
-        // "kick", "touch" or "jump" under the count; not where the open top bar (which leaves the count itself uncovered) or an
+        // "kick", "touch", "jump" or "both feet" under the count; not where the open top bar (which leaves the count itself uncovered) or an
         // annotation would lie over it: the bottom bar's picture says it too
         if (insetTop <= 0f && banner.isNullOrBlank()) s.doing().forEachIndexed { i, (word, color) ->
             text.color = color; c.drawText(word, w - h * 0.03f, under + text.textSize * (1.2f + 1.15f * i), text)

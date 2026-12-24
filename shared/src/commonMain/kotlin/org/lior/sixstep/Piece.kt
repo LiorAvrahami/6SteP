@@ -46,7 +46,7 @@ fun stopIndex(stops: List<Double>, b: Double): Int {
 }
 
 /** one picture of a strip of steps: the feet at a stop, their weights once settled, the feet that touch or kick, its label (the
- *  count), and what is done there instead of a step: "touch", "kick" or "jump", or nothing */
+ *  count), and what is done there instead of a step: "touch", "kick", "jump" or "both feet", or nothing */
 class StepCell(val feet: Map<String, Placement>, val weights: Map<Char, Map<Char, Double>>, val label: String, val acts: Map<String, FootAct> = emptyMap(),
                val what: String = "") {
     /** the words in the picture's corner: the count, and what is done there where the picture is big enough for both (not in the

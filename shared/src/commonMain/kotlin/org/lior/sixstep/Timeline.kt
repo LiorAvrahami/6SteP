@@ -80,8 +80,8 @@ class Timeline(val composed: Composed, val swing: Double) {
         private fun moment(t: Double): Double = round(t * 1e6) + 0.0
     }
 
-    /** `jump`: the dancer's other foot lands with it */
-    class Landing(val tLand: Double, val tRelease: Double, val p: Placement, val via: List<Pair<Double, Double>> = emptyList(), val kind: Kind? = null, val jump: Boolean = false)
+    /** `jump`: the dancer's other foot lands with it; `both`: it shares the weight with the other foot, which stays where it is */
+    class Landing(val tLand: Double, val tRelease: Double, val p: Placement, val via: List<Pair<Double, Double>> = emptyList(), val kind: Kind? = null, val jump: Boolean = false, val both: Boolean = false)
     class FootTrack(start: Placement) {
         val landings = ArrayList<Landing>().apply { add(Landing(-1e9, -1e9, start)) }
         private var cursor = 0
@@ -176,6 +176,7 @@ class Timeline(val composed: Composed, val swing: Double) {
             for (g in landings) {
                 val t = g[0].t; val moving = g.map { it.foot }.toSet(); val lands = g.filter { it.kind == null }.map { it.foot }.toSet()
                 val jump = lands.size == 2; val opening = was.isNaN()
+                val under = if (g.any { it.both }) setOf('L', 'R') else lands   // the feet that carry the dancer afterwards
                 // a foot leaves once the landing before it has settled; one that carries weight first gives it to the other
                 val loaded = moving.any { (if (it == 'L') left else right) > 0 }
                 val shift = when { opening -> SHIFT; loaded -> min(SHIFT, SHIFT_FRACTION * (t - was)); else -> 0.0 }
@@ -186,7 +187,7 @@ class Timeline(val composed: Composed, val swing: Double) {
                     // set down where it stands: no travel (a kick or a jump on the spot does go up and down)
                     val still = hypot(prev.p.x - s.x, prev.p.y - s.y) < 0.5 && abs(prev.p.h - s.heading) < 0.5 && !jump && s.kind != Kind.KICK && prev.kind != Kind.KICK
                     val away = if (still) t else min(release, t)
-                    track.landings.add(Landing(t, away, Placement(s.x, s.y, s.heading), s.via, s.kind, jump && s.kind == null)); leaves = min(leaves, away)
+                    track.landings.add(Landing(t, away, Placement(s.x, s.y, s.heading), s.via, s.kind, jump && s.kind == null, s.both && !jump)); leaves = min(leaves, away)
                 }
                 if (loaded) {   // onto the foot that stays
                     left = if ('L' in moving) 0.0 else 1.0; right = if ('R' in moving) 0.0 else 1.0
@@ -194,7 +195,7 @@ class Timeline(val composed: Composed, val swing: Double) {
                 }
                 was = t; settle = settles[moment(t)]!!
                 if (lands.isNotEmpty()) {
-                    left = if ('L' in lands) 1.0 / lands.size else 0.0; right = if ('R' in lands) 1.0 / lands.size else 0.0
+                    left = if ('L' in under) 1.0 / under.size else 0.0; right = if ('R' in under) 1.0 / under.size else 0.0
                     shifts.add(Shift(t, t + settle, left, right))
                 }
             }
@@ -265,12 +266,12 @@ class Timeline(val composed: Composed, val swing: Double) {
         return m
     }
 
-    /** what each dancer does on the count that lands at t other than a step, in the app's words: a touch, a kick, a jump */
+    /** what each dancer does on the count that lands at t other than a step, in the app's words: a touch, a kick, a jump, a stand on both feet */
     fun wordsAt(t: Double): Map<Char, String> {
         val m = LinkedHashMap<Char, String>()
         for (d in listOf('L', 'F')) for (track in dancers[d]!!.tracks.values) {
             val l = track.around(t + 1e-6).first   // (a hair later: the same beat can be a rounding error earlier in a later round of a loop)
-            if (abs(l.tLand - t) < 1e-6) Texts.act(l.kind, l.jump)?.let { m[d] = it }
+            if (abs(l.tLand - t) < 1e-6) Texts.act(l.kind, l.jump, l.both)?.let { m[d] = it }
         }
         return m
     }

@@ -139,14 +139,14 @@ def build_tracks(comp, swing):
         was, settle = None, 0.0                  # the landing before, and how long it took to settle
         for g in landings:
             t = g[0]['t']; moving = {s['foot'] for s in g}; lands = {s['foot'] for s in g if model.takes_weight(s)}
-            jump = len(lands) == 2
+            jump, under = len(lands) == 2, model.carries(g)   # under: the feet that carry the dancer afterwards
             # a foot leaves once the landing before it has settled; one that carries weight first gives it to the other
             loaded = any(on[f] > 0 for f in moving)
             shift = SHIFT if was is None else min(SHIFT, SHIFT_FRACTION * (t - was)) if loaded else 0.0
             release = t - JUMP if was is None else max(was + settle + shift, t - (JUMP if len(moving) == 2 else TRAVEL))
             leaves = t
             for s in g:
-                tr = tracks[s['foot']]; prev, kind = tr.landings[-1][2], s.get('kind') or ('jump' if jump else None)
+                tr = tracks[s['foot']]; prev, kind = tr.landings[-1][2], ('jump' if jump else None) if model.takes_weight(s) else s['kind']
                 still = dist(prev, (s['x'], s['y'])) < 0.5 and abs(prev[2] - s['heading']) < 0.5 and not jump and 'kick' not in (kind, tr.landings[-1][4])
                 away = t if still else min(release, t)   # replace: no travel (a kick or a jump on the spot does go up and down)
                 tr.landings.append((t, away, (s['x'], s['y'], s['heading']), list(s.get('via') or []), kind)); leaves = min(leaves, away)
@@ -154,7 +154,7 @@ def build_tracks(comp, swing):
                 on = {f: 0.0 if f in moving else 1.0 for f in 'LR'}; shifts.append((leaves - shift, leaves, on))
             was, settle = t, settles[moment(t)]
             if lands:
-                on = {f: 1.0 / len(lands) if f in lands else 0.0 for f in 'LR'}; shifts.append((t, t + settle, on))
+                on = {f: 1.0 / len(under) if f in under else 0.0 for f in 'LR'}; shifts.append((t, t + settle, on))
         out[d] = {'tracks': tracks, 'shifts': shifts}
     return out
 

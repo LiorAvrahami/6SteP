@@ -484,8 +484,9 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
   document.dispatchKey({ key: 'z', ctrlKey: true }); $('rows').children[4].dispatch('click', {}); document.dispatchKey({ key: 's' });
   assert(!('kind' in E.elem().steps[4]) && feetOf('4') === 'LL FR', 'ctrl-z brings the feet back, and the key s makes the count a step again');
   $('rows').children[4].children[3].dispatch('dblclick', {});
-  assert(E.elem().steps[4].kind === 'touch' && !E.elem().steps[5].kind && $('rows').children[4].children[3].textContent === 'touch', 'a double-click on "does" changes that foot alone: step, touch, kick, step');
-  $('rows').children[4].children[3].dispatch('dblclick', {}); assert(E.elem().steps[4].kind === 'kick', '... kick'); $('rows').children[4].children[3].dispatch('dblclick', {}); assert(!E.elem().steps[4].kind, '... and a step again');
+  assert(E.elem().steps[4].kind === 'touch' && !E.elem().steps[5].kind && $('rows').children[4].children[3].textContent === 'touch', 'a double-click on "does" changes that foot alone: step, touch, kick, both feet, step');
+  $('rows').children[4].children[3].dispatch('dblclick', {}); assert(E.elem().steps[4].kind === 'kick', '... kick'); $('rows').children[4].children[3].dispatch('dblclick', {});
+  assert(E.elem().steps[4].kind === 'both' && $('rows').children[4].children[3].textContent === 'both feet', '... both feet'); $('rows').children[4].children[3].dispatch('dblclick', {}); assert(!E.elem().steps[4].kind, '... and a step again');
   $('mirrorChk').checked = true; $('mirrorChk').dispatch('change', {}); $('rows').children[4].children[3].dispatch('dblclick', {});
   assert(E.elem().steps[5].kind === 'touch', 'with "follower mirrors leader" her step becomes a touch with his');
   await tick(500);
@@ -506,7 +507,7 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     ctrlZ(); K()[3].x = JSON.parse(keep)[0]; }
   { const gone = K().findIndex(s => s.count === '2' && s.dancer === 'F'); E.undo.length = 0; const all = JSON.stringify(E.data.elements); K().splice(gone, 1); rowEl(2).dispatch('click', {});
     $('rows').children.length = 0; els['element'].dispatch('change', { target: { value: 'kick test' } }); rowEl(2).children[3].dispatch('dblclick', {});
-    assert(K()[2].count === '2' && K()[3].count === '2' && K()[3].dancer === 'F' && K()[2].kind === undefined, 'with the mirror box, her missing row comes in at its own count: ' + K().slice(0, 6).map(s => s.count + s.dancer + s.foot).join(' '));
+    assert(K()[2].count === '2' && K()[3].count === '2' && K()[3].dancer === 'F' && K()[2].kind === 'both' && K()[3].kind === 'both', 'with the mirror box, her missing row comes in at its own count: ' + K().slice(0, 6).map(s => s.count + s.dancer + s.foot).join(' '));
     E.data.elements.splice(0, E.data.elements.length, ...JSON.parse(all)); E.undo.length = 0; els['element'].dispatch('change', { target: { value: 'kick test' } }); }
   $('mirrorChk').checked = false; $('mirrorChk').dispatch('change', {});
   { const c = String(K()[0].count), f0 = feetOf('3'), before = JSON.stringify(E.data.elements); rowEl(0).children[3].dispatch('dblclick', {});   // only his count 1 becomes a touch
@@ -531,6 +532,13 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     assert(K().length === n + 2 && g === 'LL LR FR FL' && K().every(s => s.count !== '1' || !s.kind) && !/is free/.test($('status').textContent), 'count 1 lands on both feet of both: ' + g);
     rowMenu(0); assert(off('land 1 on both feet'), 'it is a jump already');
     pick('switch left and right after 1'); assert(!/is free/.test($('status').textContent), 'after a jump the next step may be on either foot'); ctrlZ(); ctrlZ(); assert(K().length === n, 'ctrl-z takes the jump back'); }
+  // half of the weight on each foot (a mess around, a squat): one step of each dancer, and then either foot may go
+  { const n = K().length; rowMenu(0); pick('stand on both feet after 1');
+    assert(K().length === n && K().filter(s => s.count === '1').every(s => s.kind === 'both') && /the weight is on both feet: either may move next$/.test($('status').textContent), 'count 1 puts the weight on both feet: ' + $('status').textContent);
+    rowMenu(0); assert(off('stand on both feet after 1'), 'they stand on both already');
+    pick('switch left and right after 1'); assert(!/is free/.test($('status').textContent), 'then the next step may be on either foot'); ctrlZ();
+    rowEl(0).dispatch('click', {}); document.dispatchKey({ key: 's' }); assert(K().every(s => s.count !== '1' || !s.kind), 'the key s makes it a step');
+    document.dispatchKey({ key: 'b' }); assert(K().filter(s => s.count === '1').every(s => s.kind === 'both'), 'and the key b a stand on both feet'); ctrlZ(); ctrlZ(); ctrlZ(); assert(!K()[0].kind, 'ctrl-z takes it back'); }
   $('deleteElem').dispatch('click', {});
   // both dancers on the same foot (hand to hand, side by side): she does what he does, from her own place
   $('newElem').dispatch('click', {}); $('feName').value = 'same foot test'; $('feStart').value = 'side'; $('feFree').value = 'RR'; $('feEnd').value = 'side'; $('feFrom').value = '';

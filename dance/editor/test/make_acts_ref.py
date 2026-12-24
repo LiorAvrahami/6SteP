@@ -1,6 +1,7 @@
 """Writes acts_ref.json: made-up elements (no dance of the user's) with what the Charleston needs, touches and kicks, both dancers on
-the same foot, landings on both feet and beats on which nothing moves, and what the Python model and render.py make of them, beat by beat. The editor's test (test_editor.js) and the app's (EngineTest.kt) compare themselves
-with it, so that the three move the feet alike. Run it again only when the timing rules change: python dance/editor/test/make_acts_ref.py"""
+the same foot, landings and stands on both feet and beats on which nothing moves, and what the Python model and render.py make of them,
+beat by beat. The editor's test (test_editor.js) and the app's (EngineTest.kt) compare themselves with it, so that the three move the
+feet alike. Run it again only when the timing rules change: python dance/editor/test/make_acts_ref.py"""
 import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..', '..'))
 import model, render, check
@@ -35,6 +36,9 @@ ELEMENTS = [
     # into the start position at the end, after which either foot may go
     element('test jumps', [('1', 'L', -16, 10, None), ('1', 'R', 14, 10, None), ('5', 'L', -8, 45, 'kick'), ('6', 'L', -8, 8, None),
                            ('6&', 'L', -8, 8, None), ('6&', 'R', 14, 10, None), ('7', 'R', 14, 30, 'touch'), ('8', 'L', 0, 0, None), ('8', 'R', 20, 0, None)]),
+    # a mess around: onto both feet, a hold, the other foot moves and the weight is on both again, a touch out of the stand, a step onto
+    # both where it touched, and on
+    element('test both feet', [('1', 'L', -8, 5, 'both'), ('4', 'R', 18, -8, 'both'), ('5', 'L', 0, -30, 'touch'), ('6', 'L', 0, -30, 'both'), ('7', 'R', 20, 0, None), ('8', 'L', -6, -28, 'touch')]),
     # the same foot after a change: she takes one step more than he does
     element('test her change', [('1', 'L', 0, -20, None), ('2', 'R', 20, 0, None), ('3', 'L', 0, 0, None)]),
 ]
@@ -47,7 +51,8 @@ def main():
         assert not errs, (e['name'], errs)
         print(e['name'], notes)
     seqs = [['test kicks', 'test kicks'], ['test touches', 'test kicks', 'test touches', 'test touches'], ['test same foot', 'test same foot'],
-            ['test her change', 'test same foot'], ['test jumps', 'test kicks', 'test jumps', 'test same foot', 'test jumps']]
+            ['test her change', 'test same foot'], ['test jumps', 'test kicks', 'test jumps', 'test same foot', 'test jumps'],
+            ['test both feet', 'test jumps', 'test both feet', 'test kicks', 'test both feet']]
     out = {'swing': SWING, 'states': states, 'elements': ELEMENTS, 'sequences': []}
     r = lambda v: round(v, 6) + 0.0
     r4 = lambda v: round(v, 4) + 0.0   # the moments: compared to 1/10000

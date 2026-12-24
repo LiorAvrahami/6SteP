@@ -502,7 +502,7 @@ class FloorPicture(density: Double) {
         val countSize = max(h * 0.11, 32.0 * pixel)
         d.text(s.count, w - h * 0.03, h * 0.03 + countSize * 0.85, countSize, Colors.INK, FontWeight.BOLD, TextAlign.RIGHT)
         val banner = s.banner
-        // "kick", "touch" or "jump" under the count; not where the open top bar (which leaves the count itself uncovered) or an
+        // "kick", "touch", "jump" or "both feet" under the count; not where the open top bar (which leaves the count itself uncovered) or an
         // annotation would lie over it: the bottom bar's picture says it too
         if (insetTop <= 0 && banner.isNullOrBlank()) s.doing().forEachIndexed { i, (word, color) ->
             d.text(word, w - h * 0.03, h * 0.03 + countSize * 0.85 + titleSize * (1.2 + 1.15 * i), titleSize, color, FontWeight.BOLD, TextAlign.RIGHT)

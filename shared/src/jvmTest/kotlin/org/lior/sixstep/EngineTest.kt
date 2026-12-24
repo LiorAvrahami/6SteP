@@ -124,7 +124,7 @@ class EngineTest {
     @Test fun touchesAndKicksMoveAsInThePythonModel() {
         val ref = Json.obj(File("../dance/editor/test/acts_ref.json").readText())
         val made = DanceData.parse(File("../dance/editor/test/acts_ref.json").readText())   // it has "states" and "elements" as skeletons.json has
-        assertEquals(5, made.elements.size, "every element is read")
+        assertEquals(6, made.elements.size, "every element is read")
         val sw = ref.num("swing")
         val seqs = ref.arr("sequences")
         for (i in 0 until seqs.size) {
@@ -143,7 +143,7 @@ class EngineTest {
                 val b = ps.arr(k)
                 val a = mine["${(b.num(0) * 1e6).toLong()} ${b.str(2)} ${b.str(3)}"] ?: fail("$names: no ${b.str(2)}.${b.str(3)} at beat ${b.num(0)}")
                 close(a.x, b.num(4), "$names: x at ${a.t}", 2e-6); close(a.y, b.num(5), "$names: y at ${a.t}", 2e-6); close(a.heading, b.num(6), "$names: heading at ${a.t}", 2e-6)
-                assertEquals(b.str(7), a.kind?.word ?: "", "$names: what the foot does at ${a.t}")
+                assertEquals(b.str(7), if (a.both) "both" else a.kind?.word ?: "", "$names: what the foot does at ${a.t}")
             }
             val t = Timeline(r, sw)
             val frames = o.arr("frames")
@@ -181,6 +181,21 @@ class EngineTest {
         assertEquals(listOf("start", "1 jump", "5 kick", "6", "6& jump", "7 touch", "8 jump"), cellsOf(jumps, stopsOf(jumps), Texts.START).map { it.words(small = false) })
         for (c in cellsOf(jumps, stopsOf(jumps), Texts.START).filter { it.what == "jump" }) for (w in c.weights.values)
             assertTrue(abs(w['L']!! - 0.5) < 1e-6 && abs(w['R']!! - 0.5) < 1e-6 && c.acts.isEmpty(), "${c.label}: after a landing on both feet each carries half: ${c.weights}")
+    }
+
+    /** a mess around: the foot lands, half of the weight stays on the other one, and either may go next */
+    @Test fun aStandOnBothFeet() {
+        val made = DanceData.parse(File("../dance/editor/test/acts_ref.json").readText())
+        val e = made.elements.first { it.name == "test both feet" }
+        assertEquals(Free("L", "R"), e.mayBegin, "it is no jump: the other foot stands meanwhile, so it needs its own free foot"); assertEquals(Free("L", "R"), e.endFree)
+        val tl = Timeline(Composer.compose(made, listOf(SeqItem(e.name, null, null, 0, true, e.name)), "side", swing), swing)
+        val cells = cellsOf(tl, stopsOf(tl), Texts.START)
+        assertEquals(listOf("start", "1 both feet", "4 both feet", "5 touch", "6 both feet", "7", "8 touch"), cells.map { it.words(small = false) })
+        for (c in cells.filter { it.what == Texts.BOTH }) for (w in c.weights.values) assertTrue(abs(w['L']!! - 0.5) < 1e-6 && abs(w['R']!! - 0.5) < 1e-6 && c.acts.isEmpty(), "${c.label}: ${c.weights}")
+        assertEquals(1.0, cells[3].weights['L']!!['R']!!, 1e-6, "on 5 his left foot touches, so the right one carries him")
+        val air = generateSequence(0.0) { if (it < 8) it + 0.02 else null }.maxOf { t -> tl.actsAt(t).values.maxOfOrNull { it.lift } ?: 0.0 }
+        assertEquals(0.0, air, 1e-9, "nothing in it is drawn as a kick or a jump")
+        val cut = e.copy(steps = e.steps.filter { it.count == "1" }); assertEquals(Free("LR", "LR"), cut.endFree, "after it either foot may go")
     }
 
     /** the feet that a version begins with: hers is the mirror of his unless the element says otherwise, and a landing on both

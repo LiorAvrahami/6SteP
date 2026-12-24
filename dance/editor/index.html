@@ -174,10 +174,11 @@
   const smoothstep = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
   // what a row of an element's steps does (model.KINDS, user 2026-12-24: the Charleston): a step takes the weight; a "touch" (a
   // tap on the floor) and a "kick" (the leg swings through the air) do not: the other foot keeps it, and the same foot moves next
-  const KINDS = ['touch', 'kick'], takesWeight = s => !s.kind, kindName = s => s.kind || 'step';
+  // either; with "both" (a mess around, a squat) half of the weight comes onto the foot and half stays on the other one
+  const KINDS = ['touch', 'kick', 'both'], takesWeight = s => !s.kind || s.kind === 'both', kindName = s => (s.kind === 'both' ? 'both feet' : s.kind || 'step');
   // which foot of each dancer is free, so that it moves first (user 2026-12-24: in the Charleston both may begin with the same
   // foot): hers is the mirror of his unless the element says otherwise (model.free_start, feet_key, may_begin). Two steps of one
-  // dancer on one count = a landing on both feet (a jump), after which either foot may go: 'LR'
+  // dancer on one count = a landing on both feet (a jump), after which either foot may go: 'LR'; so it may after a "both"
   const otherFoot = f => (f === 'L' ? 'R' : 'L');
   const freeStart = e => { const l = e.leader_free_start || 'L'; return { L: l, F: e.follower_free_start || otherFoot(l) }; };
   const feetKey = fr => fr.L + (fr.F === otherFoot(fr.L) ? '' : fr.F);
@@ -185,11 +186,12 @@
   const feetWords = key => ({ L: 'left foot free', R: 'right foot free', LL: 'both on the left foot', RR: 'both on the right foot' }[key]);
   const setFree = (e, key) => { e.leader_free_start = key[0]; if (key.length > 1) e.follower_free_start = key[1]; else delete e.follower_free_start; return e; };
   const isJump = rows => rows.filter(takesWeight).map(s => s.foot).sort().join('') === 'LR';   // one dancer's rows on one count
-  /** each dancer's free foot after the rows (of whole counts), from the element's start: 'L', 'R', or 'LR' after a landing on both feet */
+  const onBoth = rows => isJump(rows) || rows.some(s => s.kind === 'both');   // the weight is on both feet after them
+  /** each dancer's free foot after the rows (of whole counts), from the element's start: 'L', 'R', or 'LR' for one who stands on both feet */
   function freeAfter(e, rows) {
     const fr = freeStart(e), by = new Map();
     rows.forEach(s => { const k = s.dancer + String(s.count); if (!by.has(k)) by.set(k, []); by.get(k).push(s); });
-    for (const g of by.values()) fr[g[0].dancer] = isJump(g) ? 'LR' : takesWeight(g[g.length - 1]) ? otherFoot(g[g.length - 1].foot) : g[g.length - 1].foot;   // after a touch or a kick the same foot is still free
+    for (const g of by.values()) fr[g[0].dancer] = onBoth(g) ? 'LR' : takesWeight(g[g.length - 1]) ? otherFoot(g[g.length - 1].foot) : g[g.length - 1].foot;   // after a touch or a kick the same foot is still free
     return fr;
   }
   /** can the element begin when these feet are free ('L', 'R' or 'LR' each)? A first count on both feet needs none in particular */
@@ -415,8 +417,8 @@
     }
     const lastOf = {}; idx.forEach(i => { const s = e.steps[i]; lastOf[s.dancer + '.' + s.foot] = i; });
     idx.forEach(i => { const s = e.steps[i]; const key = s.dancer + '.' + s.foot;
-      if (s.kind) drawAct(s.x, s.y, s.heading, s.foot, COL[s.dancer], { act: s.kind }, lastOf[key] === i ? 1 : 0.5, s.count + ' ' + s.kind);
-      else drawFoot(s.x, s.y, s.heading, s.foot, COL[s.dancer], lastOf[key] === i ? 0.9 : 0.45, s.count, false); });
+      if (!takesWeight(s)) drawAct(s.x, s.y, s.heading, s.foot, COL[s.dancer], { act: s.kind }, lastOf[key] === i ? 1 : 0.5, s.count + ' ' + s.kind);
+      else drawFoot(s.x, s.y, s.heading, s.foot, COL[s.dancer], lastOf[key] === i ? 0.9 : 0.45, s.count + (s.kind ? ' ' + s.kind : ''), false); });
     // outline every foot of the last selected count: the leader's and the follower's step of that count move together
     ctx.beginPath();
     for (const i of selLastCount()) { const ls = e.steps[i]; for (const piece of footPoly(ls.x, ls.y, ls.heading, ls.foot)) { piece.map(px).forEach((p, j) => j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); } }
@@ -448,8 +450,8 @@
         cCount.addEventListener('dblclick', () => editCell(cCount, String(s.count), v => setCount(i, v)));
         cWho.className = s.dancer + ' ed'; cWho.title = 'double-click to switch the foot';
         cWho.addEventListener('dblclick', () => switchFoot(i));
-        cKind.className = (s.kind ? s.dancer + ' ' : '') + 'ed'; cKind.title = 'double-click: step (takes the weight), touch (a tap, no weight), kick (in the air, no weight), step ...';
-        cKind.addEventListener('dblclick', () => setKind([undefined, ...KINDS][([undefined, ...KINDS].indexOf(s.kind) + 1) % 3], [i]));
+        cKind.className = (s.kind ? s.dancer + ' ' : '') + 'ed'; cKind.title = 'double-click: step (takes the weight), touch (a tap, no weight), kick (in the air, no weight), both feet (half of the weight on each), step ...';
+        cKind.addEventListener('dblclick', () => setKind([undefined, ...KINDS][([undefined, ...KINDS].indexOf(s.kind) + 1) % (KINDS.length + 1)], [i]));
       }
       if (s.exempt) tr.title = 'exempt from the collision rule (close hold)';
       // a click selects the whole count (both dancers' feet); shift-click extends to the end of the clicked count; ctrl-click picks one foot
@@ -634,7 +636,7 @@
   function insertion() {
     const e = data.elements[ei];
     const where = e.steps.length ? (() => { const [a, l] = groupAt(selLast()); return a + l; })() : 0;
-    const free = freeAfter(e, e.steps.slice(0, where)), st = freeStart(e); for (const d in free) if (free[d] === 'LR') free[d] = st[d];   // after a jump either foot may go: the one that began
+    const free = freeAfter(e, e.steps.slice(0, where)), st = freeStart(e); for (const d in free) if (free[d] === 'LR') free[d] = st[d];   // from both feet either may go: the one that began
     const prev = where ? String(e.steps[where - 1].count) : null, next = prev === null ? 1 : parseInt(prev, 10) + 1;
     return { e, where, free, feet: feetBefore(where), prev, next, taken: new Set(e.steps.map(s => String(s.count))), last: e.steps.length ? Math.max(...e.steps.map(s => parseInt(s.count, 10))) : 0 };
   }
@@ -799,7 +801,8 @@
       [`insert a triple step after ${c}`, addTriple],
       [`insert a touch after ${c} (a tap, no weight)`, () => addCount('touch')],
       [`insert a kick after ${c} (no weight)`, () => addCount('kick')],
-      ...[undefined, ...KINDS].map(k => [`make ${c} a ${k || 'step'} (${k ? 'no weight: the same foot moves next' : 'takes the weight'})`, () => setKind(k), selIndices().every(j => elem().steps[j].kind === k)]),
+      ...[undefined, 'touch', 'kick'].map(k => [`make ${c} a ${k || 'step'} (${k ? 'no weight: the same foot moves next' : 'takes the weight'})`, () => setKind(k), selIndices().every(j => elem().steps[j].kind === k)]),
+      [`stand on both feet after ${c} (half of the weight on each: either foot may move next)`, () => setKind('both'), selIndices().every(j => elem().steps[j].kind === 'both')],
       [`land ${c} on both feet (a jump: either foot may move next)`, landOnBoth, isJump(elem().steps.filter(s => s.dancer === 'L' && String(s.count) === String(c))) && isJump(elem().steps.filter(s => s.dancer === 'F' && String(s.count) === String(c)))],
       [`switch left and right after ${c}`, switchFeetAfter, isLast],
       [`make ${c} half a count after the previous one`, halfAfterPrevious, a === 0],
@@ -840,7 +843,7 @@
       const [a, l] = groupAt(k), free = freeAfter(e, e.steps.slice(0, a));
       for (const d of dancer ? [dancer] : ['L', 'F']) {
         const mine = e.steps.slice(a, a + l).filter(s => s.dancer === d); if (isJump(mine)) continue;
-        for (const s of mine) { if (!free[d].includes(s.foot)) return { s, free: free[d] }; free[d] = takesWeight(s) ? otherFoot(s.foot) : s.foot; }
+        for (const s of mine) { if (!free[d].includes(s.foot)) return { s, free: free[d] }; free[d] = s.kind === 'both' ? 'LR' : takesWeight(s) ? otherFoot(s.foot) : s.foot; }
       }
       k = a + l;
     }
@@ -848,7 +851,7 @@
   }
   const footNote = e => { const w = wrongFoot(e); return w ? `; now count ${w.s.count} moves ${w.s.dancer === 'L' ? 'his' : 'her'} ${w.s.foot === 'L' ? 'left' : 'right'} foot, but the ${w.free === 'L' ? 'left' : 'right'} one is free: right-click the count before it, "switch left and right after"` : ''; };
   function setKind(kind, which) {
-    // the selected rows become steps, touches or kicks (user 2026-12-24); the foot, its place and the later rows stay as they are
+    // the selected rows become steps, touches, kicks or stands on both feet (user 2026-12-24); the foot, its place and the later rows stay
     const e = data.elements[ei], rows = (which || selIndices()).map(i => e.steps[i]).filter(Boolean); if (!rows.length || readOnly()) return;
     const all = new Set(rows); if (mirrorOn(e)) rows.filter(s => s.dancer === 'L').forEach(s => { const t = partnerOf(e, s); if (t) all.add(t); });
     if ([...all].every(s => s.kind === kind) && !(mirrorOn(e) && rows.some(s => s.dancer === 'L' && !partnerOf(e, s)))) return;   // nothing to change
@@ -857,7 +860,7 @@
     let made = false; if (mirrorOn(e)) rows.filter(s => s.dancer === 'L' && !partnerOf(e, s)).forEach(s => { mirrorInto(e, s); made = true; });
     if (made) stepsChanged(e, rows[0]); else { markDirty(); refresh(); }
     const counts = [...new Set(rows.map(s => s.count))].join(', ');
-    setStatus((kind ? `count ${counts} is a ${kind}: no weight on it, the same foot moves next` : `count ${counts} is a step: it takes the weight`) + footNote(e));
+    setStatus((kind === 'both' ? `after count ${counts} the weight is on both feet: either may move next` : kind ? `count ${counts} is a ${kind}: no weight on it, the same foot moves next` : `count ${counts} is a step: it takes the weight`) + footNote(e));
   }
   function landOnBoth() {
     // the selected count becomes a landing on both feet (a jump): the other foot of each of its dancers lands too, where it stands,
@@ -908,7 +911,7 @@
 
   // ---------- the overlay: the element form, the checker's output, the help
   const HELP = [
-    'Steps. A click on a row selects its count: the leader\'s and the follower\'s steps of that count together. Ctrl-click selects one foot alone; shift-click extends to the clicked count. Up/down move to the previous or next count (wrapping round); shift+up/down grow the selection by a count at that edge, ctrl+shift+up/down shrink it there. Double-click a count to change it (every selected step of that count changes with it); double-click the who cell to switch the foot. A step takes the weight; a touch (a tap on the floor) and a kick (the leg in the air) do not: the other foot keeps it, and the same foot moves again next. The keys s, t and k make the selected steps a step, a touch or a kick (so do a double-click on the "does" cell and the right-click menu). The right-click menu also makes a count a landing on both feet (a jump: two steps of one dancer on one count; either foot may go next), and at the last count adds beats on which nothing moves (a hold).',
+    'Steps. A click on a row selects its count: the leader\'s and the follower\'s steps of that count together. Ctrl-click selects one foot alone; shift-click extends to the clicked count. Up/down move to the previous or next count (wrapping round); shift+up/down grow the selection by a count at that edge, ctrl+shift+up/down shrink it there. Double-click a count to change it (every selected step of that count changes with it); double-click the who cell to switch the foot. A step takes the weight; a touch (a tap on the floor) and a kick (the leg in the air) do not: the other foot keeps it, and the same foot moves again next. With "both feet" half of the weight comes onto the foot and half stays on the other one (a mess around, a squat), and either may move next. The keys s, t, k and b make the selected steps a step, a touch, a kick or a stand on both feet (so do a double-click on the "does" cell and the right-click menu). The right-click menu also makes a count a landing on both feet (a jump: two steps of one dancer on one count; either foot may go next), and at the last count adds beats on which nothing moves (a hold).',
     'Floor. Left-drag moves a selected foot (1 cm); right-drag turns it about its heel (5°, hold alt for 1°). The wheel zooms, dragging the empty floor pans. Grey = where a moving foot was, with a dashed line to where it lands; light grey with a coloured outline = a foot that stays; a dark outline = the feet of the last selected count. A filled shoe carries the weight; an outlined one with a dot touches the floor; a bigger white one with a shadow kicks.',
     'Elements. An element has one skeleton per starting condition (state and free feet): the dropdown picks it. Most begin with his left and her right foot, or the other way round; in the Charleston both may begin with the same foot ("edit element" sets it). "new element…" makes an element, or a new starting condition of one when you give its name: from no steps, or from a copy of any skeleton (mirrored onto the other feet when the free foot differs). A foot\'s path from where it was to where it lands is the dashed line: right-click it and "add an anchor" to bend it into a smooth curve through that point; drag the anchor to shape it (the foot follows the curve when it plays), right-click the anchor to remove it. A turning step shows a curved arrow at the toe of the foot\'s previous place: clockwise or anticlockwise, with the degrees; click it to make the foot turn the other way round (the foot\'s later steps keep their turns). Right-click a count for a menu: insert a count after it (each dancer\'s free foot, in place; later counts move a beat later when needed), insert a triple after it, make it half a count after the previous one, remove it, and on the last count, put her last step where the end position expects it; right-click the column titles to insert a count before the first. "follower mirrors leader" (a checkbox): ticked, every change to a leader step also puts her matching foot in the reflected place, across the line halfway between them at the start (changes to her steps do not touch his); in a figure both begin with the same foot she does what he does, from her own place; ticking and unticking change nothing by themselves. "½ after previous" turns the selected count into a half count after the previous one and moves every later count with it, "add triple" a whole triple step (three counts N, N&, N+1: the free foot, the other foot, the free foot again, in place); "remove steps" (or Delete) removes the selection. Every change is saved to dance/skeletons/ at once; ctrl-z undoes it.',
     'Play and video. "play" (or space) loops the element or composition on the floor with the music: the music runs on and the dance continues from where the dancers are, padded with triple steps (marked as filler) when it would not loop on its own; an element that ends in another position restarts from its start. "render video" makes an mp4. "check" runs the rule checker.',
@@ -1094,7 +1097,7 @@
     if (ev.target.tagName === 'SELECT' || (ev.target.tagName === 'INPUT' && ev.target.type !== 'checkbox') || ev.target.tagName === 'TEXTAREA') return;
     if (ev.target.type === 'checkbox' && ev.key === ' ') return;   // the box itself takes the space
     if ((ev.key === 'Delete') && !readOnly() && !player.on) { removeSteps(); ev.preventDefault(); return; }
-    if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && !readOnly() && !player.on && ['s', 't', 'k'].includes(ev.key)) { setKind({ s: undefined, t: 'touch', k: 'kick' }[ev.key]); ev.preventDefault(); return; }
+    if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && !readOnly() && !player.on && ['s', 't', 'k', 'b'].includes(ev.key)) { setKind({ s: undefined, t: 'touch', k: 'kick', b: 'both' }[ev.key]); ev.preventDefault(); return; }
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { moveSelection(ev.key, ev.shiftKey, ev.ctrlKey); ev.preventDefault(); refresh(); }
     else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { if (!readOnly()) doUndo(); ev.preventDefault(); }
     else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') { if (readOnly()) saveComps(); else { clearTimeout(autosaveTimer); save(); } ev.preventDefault(); }
@@ -1194,20 +1197,20 @@
       const shifts = []; let on = { L: 0.5, R: 0.5 };   // before the first step: the neutral stance, weight on both feet (user 2026-10-19)
       let was = null, settle = 0;   // the landing before, and how long it took to settle
       rows[d].forEach(g => {
-        const t = g[0].t, moving = [...new Set(g.map(s => s.foot))], lands = [...new Set(g.filter(takesWeight).map(s => s.foot))], jump = lands.length === 2;
+        const t = g[0].t, moving = [...new Set(g.map(s => s.foot))], lands = [...new Set(g.filter(takesWeight).map(s => s.foot))], jump = lands.length === 2, under = onBoth(g) ? ['L', 'R'] : lands;   // under: the feet that carry the dancer afterwards
         // a foot leaves once the landing before it has settled; one that carries weight first gives it to the other
         const loaded = moving.some(f => on[f] > 0), shift = was === null ? SHIFT : loaded ? Math.min(SHIFT, SHIFT_FRACTION * (t - was)) : 0;
         const release = was === null ? t - JUMP : Math.max(was + settle + shift, t - (moving.length === 2 ? JUMP : TRAVEL));
         let leaves = t;
         for (const s of g) {
-          const L = tr[s.foot].landings, prev = L[L.length - 1], kind = s.kind || (jump ? 'jump' : null);
+          const L = tr[s.foot].landings, prev = L[L.length - 1], kind = !takesWeight(s) ? s.kind : jump ? 'jump' : null;
           const still = dist(prev[2], [s.x, s.y]) < 0.5 && Math.abs(prev[2][2] - s.heading) < 0.5 && !jump && kind !== 'kick' && prev[4] !== 'kick';
           const away = still ? t : Math.min(release, t);   // on the spot: no travel (but a kick or a jump on the spot does go up and down)
           L.push([t, away, [s.x, s.y, s.heading], s.via || [], kind]); leaves = Math.min(leaves, away);
         }
         if (loaded) { on = { L: moving.includes('L') ? 0 : 1, R: moving.includes('R') ? 0 : 1 }; shifts.push([leaves - shift, leaves, on]); }
         was = t; settle = settles.get(moment(t));
-        if (lands.length) { on = { L: lands.includes('L') ? 1 / lands.length : 0, R: lands.includes('R') ? 1 / lands.length : 0 }; shifts.push([t, t + settle, on]); }
+        if (lands.length) { on = { L: under.includes('L') ? 1 / under.length : 0, R: under.includes('R') ? 1 / under.length : 0 }; shifts.push([t, t + settle, on]); }
       });
       tracks[d] = { tracks: tr, shifts };
     }

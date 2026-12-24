@@ -8,7 +8,8 @@ Rules (handover-what-i-want.md): the feet alternate; a dancer's feet are never m
 stay 4 cm apart and their body circles (diam 20) never overlap, except on a step marked exempt (a close hold); the element
 ends in its end state; the counts fit into its beats. No correction layers: a failure means the data is wrong.
 A touch or a kick (model.KINDS) is done by the free foot too, and leaves it free: the same foot moves again next.
-A landing on both feet (two steps of one dancer on one count) needs no free foot, and leaves both free.
+A landing on both feet (two steps of one dancer on one count) needs no free foot, and leaves both free. After a step of the
+kind "both" (half of the weight on each foot) either may move next too, but it is done by the free foot.
 (Until 2026-10-25 it also checked the steps against their lurklurk codes; the codes are gone, see old_elements/README.md.)
 """
 import sys, os, re, math, argparse
@@ -27,6 +28,9 @@ FREE_FOOT_WARN = 30.0
 # after a count's landings: feet {'L.L': (x, y, h), ...}, weighted {'L': 'R', 'F': 'L'} (the foot that carries the weight; 'LR' both),
 # exempt {'L.L': bool, ...}, acts {'L.L': None | 'touch' | 'kick', ...} (what each foot did last: None for a step)
 Moment = namedtuple('Moment', 'count feet weighted exempt acts')
+
+DOES = {'touch': 'touches with', 'kick': 'kicks with', 'both': 'comes onto both feet with'}
+WORDS = {'both': 'both feet'}   # on a storyboard; the others are their own
 
 def by_count(steps):
     """[(count, its rows), ...] in order"""
@@ -50,8 +54,8 @@ def moments(elem, states):
                 key = f"{d}.{s['foot']}"
                 feet[key] = (s['x'], s['y'], s['heading'])
                 exempt[key] = bool(s.get('exempt'))
-                acts[key] = s.get('kind') or None
-            on = ''.join(f for f in 'LR' if any(s['foot'] == f and model.takes_weight(s) for s in mine))
+                acts[key] = None if model.takes_weight(s) else s['kind']
+            on = model.carries(mine)
             if on:
                 weighted[d] = on
             elif weighted[d] == 'LR' and mine:   # out of a stand on both feet: the foot that moves leaves the weight to the other
@@ -85,8 +89,8 @@ def check_element(elem, states, out):
             for s in mine:
                 f = s['foot']
                 if f not in free[d]:
-                    errs.append(f"count {count}: {d} {'steps on' if model.takes_weight(s) else s['kind'] + ('es' if s['kind'] == 'touch' else 's') + ' with'} {f} but the free foot is {free[d]}")
-                free[d] = OTHER[f] if model.takes_weight(s) else f
+                    errs.append(f"count {count}: {d} {DOES.get(s.get('kind'), 'steps on')} {f} but the free foot is {free[d]}")
+                free[d] = 'LR' if s.get('kind') == 'both' else OTHER[f] if model.takes_weight(s) else f
     if free['L'] == free['F'] != 'LR' and begins['L'] != begins['F']:   # they began mirrored and end on the same foot
         warns.append(f"end: both dancers end with the {'left' if free['L'] == 'L' else 'right'} foot free, so only a figure danced on the same foot can follow (or is there a step, a touch or a kick too many for one of them?)")
     # 2. geometry at every count
@@ -175,11 +179,12 @@ def storyboard(elem, states, path):
     seq = [Moment('start', start_feet, w0, {k: False for k in start_feet}, {k: None for k in start_feet})] + frames
     landing = {}   # count -> the words for what is not a step on it
     for s in elem['steps']:
-        if s.get('kind') and s['kind'] not in landing.setdefault(s['count'], []):
-            landing[s['count']].append(s['kind'])
-    for m in frames:
-        if 'LR' in m.weighted.values() and any(sorted(s['foot'] for s in elem['steps'] if s['count'] == m.count and s['dancer'] == d and model.takes_weight(s)) == ['L', 'R'] for d in 'LF'):
-            landing.setdefault(m.count, []).append('both feet')
+        w = WORDS.get(s.get('kind'), s.get('kind'))
+        if w and w not in landing.setdefault(s['count'], []):
+            landing[s['count']].append(w)
+    for count, ss in by_count(elem['steps']):
+        if any(sorted(s['foot'] for s in ss if s['dancer'] == d and model.takes_weight(s)) == ['L', 'R'] for d in 'LF'):
+            landing.setdefault(count, []).append('jump')
     for i, m in enumerate(seq):
         count, feet, weighted, exempt = m.count, m.feet, m.weighted, m.exempt
         r, c = divmod(i, cols)

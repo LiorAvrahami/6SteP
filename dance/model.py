@@ -78,11 +78,20 @@ DEFAULT_SWING = 0.67 # where the "&" lands inside its beat (music/README.md)
 # foot keeps the weight and the SAME foot moves again in the dancer's next row:
 #   "touch"  the foot only touches the floor at its placement (a tap)
 #   "kick"   the leg swings through the air; the placement is the place above the floor that the foot reaches on the count
-KINDS = ('touch', 'kick')
+# And with this one the weight is on both feet afterwards, so that either may move next:
+#   "both"   the foot lands (or stays where it is) and takes half of the weight; the other foot stays and keeps the other half
+#            (a mess around, a squat). When both feet LAND on one count, a jump, the dancer has two steps on it instead.
+KINDS = ('touch', 'kick', 'both')
 
 def takes_weight(step):
-    """Whether a row of an element's steps is a step (the foot takes the weight), not a touch or a kick."""
-    return not step.get('kind')
+    """Whether a row of an element's steps puts weight on the foot (a step, or "both"), not a touch or a kick."""
+    return (step.get('kind') or 'both') == 'both'
+
+def carries(rows):
+    """The feet that carry a dancer after the rows of one count (that dancer's alone): 'L', 'R', 'LR', or '' when none of the rows
+    takes the weight, and it stays where it was."""
+    on = {s['foot'] for s in rows if takes_weight(s)}
+    return 'LR' if len(on) == 2 or any(s.get('kind') == 'both' for s in rows) else ''.join(on)
 
 def fwd(h):
     r = math.radians(h); return (math.sin(r), math.cos(r))
@@ -267,15 +276,15 @@ def element_end_frame(elem):
     return nominal_left_frame(last['foot'], (last['x'], last['y'], last['heading']))
 
 def element_free_feet_end(elem):
-    """Which foot is free for each dancer at the end of an element: 'L' or 'R', or 'LR' after a landing on both feet (either may
-    move next). A touch or a kick keeps the weight where it was."""
+    """Which foot is free for each dancer at the end of an element: 'L' or 'R', or 'LR' when the dancer stands on both feet (either
+    may move next). A touch or a kick keeps the weight where it was."""
     out = {}
     for d in 'LF':
         mine = [s for s in elem['steps'] if s['dancer'] == d]
         k = max(i for i, s in enumerate(mine) if takes_weight(s)); count = str(mine[k]['count'])
-        both = {s['foot'] for s in mine if takes_weight(s) and str(s['count']) == count} == {'L', 'R'}
-        after = mine[k + 1:]   # a touch or a kick after a landing on both feet: that foot is free then, the other one carries
-        out[d] = OTHER[mine[k]['foot']] if not both else after[-1]['foot'] if after else 'LR'
+        on = carries([s for s in mine if str(s['count']) == count])
+        after = mine[k + 1:]   # a touch or a kick out of a stand on both feet: that foot is free then, the other one carries
+        out[d] = OTHER[on] if len(on) == 1 else after[-1]['foot'] if after else 'LR'
     return out
 
 def stood(feet, acts):
@@ -314,7 +323,7 @@ def unwrap_all(data):
 
 def candidates(data, name, start_state, leader_free, follower_free=None):
     """Every version of an element that can be danced in this condition, in list order (since 2026-10-25 several may, ending
-    apart). The free feet: 'L', 'R' or 'LR' (either, after a landing on both feet); hers is the mirror of his when not given."""
+    apart). The free feet: 'L', 'R' or 'LR' (either, for one who stands on both); hers is the mirror of his when not given."""
     free = {'L': leader_free, 'F': follower_free or OTHER[leader_free]}
     def can(e):
         if element_problem(e):   # still being built: its first foot is what it says
@@ -385,7 +394,7 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
         hand_changes = {str(hc['count']): hc['hands'] for hc in elem.get('hands', [])}
         seen = []
         st = state_feet(data, state)
-        # his and her weight-bearing foot: the one that is not free (after a landing on both feet, the one this element leaves standing)
+        # his and her weight-bearing foot: the one that is not free (for one who stands on both, the one this element leaves standing)
         weighted = [f'{d}.' + OTHER[free[d] if len(free[d]) == 1 else begins[d]] for d in 'LF']
         frame = couple_frame(st, stood(cur, acts), frame, weighted)   # the join: the middle of the weighted feet and his-to-her direction stay
         # an element's headings assume its start state's headings: a foot that arrives wound by a full turn keeps it, instead of
@@ -399,7 +408,7 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
             k_ = f"{s['dancer']}.{s['foot']}"
             wh += wind[k_]
             via = [list(frame.apply((v[0], v[1], 0.0))[:2]) for v in (s.get('via') or [])]   # the path's anchors, in the world
-            last_h[k_] = wh; cur[k_] = [wx, wy, wh]; acts[k_] = s.get('kind')
+            last_h[k_] = wh; cur[k_] = [wx, wy, wh]; acts[k_] = None if takes_weight(s) else s['kind']
             steps.append({'t': t + count_time(c, swing) - base, 'count': c, 'dancer': s['dancer'], 'foot': s['foot'],
                           'x': wx, 'y': wy, 'heading': wh, 'element': len(elements) - 1,
                           'exempt': bool(s.get('exempt')), 'hands': list(hands), 'filler': is_filler, 'kind': s.get('kind') or None, 'via': via})
