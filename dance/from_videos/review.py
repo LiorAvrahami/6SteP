@@ -46,7 +46,7 @@ def main():
             p = os.path.join(tmp, 'a.png'); sheets.still(o.video, float(times[c]), crop, 640, p); a = Image.open(p).convert('RGB')
             xs = [v[0] for v in feet.values()]; ys = [v[1] for v in feet.values()]; mid = ((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2)
             cam = view3d.Camera(az=o.az, dist=o.dist, height=o.height, target=(mid[0], mid[1], 72), size=(640, 360))
-            ww = {d: {f: (0.5 if wt is None else float(wt[d] == f)) for f in 'LR'} for d in 'LF'}
+            ww = {d: {f: (0.5 if wt is None else float(f in wt[d]) / len(wt[d])) for f in 'LR'} for d in 'LF'}      # 'LR': both feet, after a jump
             b = view3d.scene(feet, ww, cam, lift={k: KICK_CM for k, a in acts.items() if a == 'kick'}, centre=mid)
             row = Image.new('RGB', (1290, max(a.height, b.height) + 28), (20, 20, 20)); row.paste(a, (0, 28)); row.paste(b, (650, 28))
             ImageDraw.Draw(row).text((6, 3), f'count {c}   {float(times[c]):.2f} s: the video | the draft from the same side', fill=(255, 235, 120), font=font); rows.append(row)

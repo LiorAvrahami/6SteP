@@ -32,16 +32,20 @@ feet are then where the table puts them from there.
 - A **step** lands and takes the weight. The feet alternate: the other foot is free now and moves next. A step on the spot is still a step.
 - A **touch** (`"kind": "touch"`) puts the free foot on the floor without weight, a **kick** (`"kind": "kick"`) swings it through the air (its place is the point of the floor
   under it at the count). The same foot stays free and moves again next.
-- A count on which a dancer moves nothing has no row for that dancer.
+- A count on which a dancer moves nothing has no row for that dancer. A figure may end on such counts: `beats` counts them (a hold on 8: `beats` 8, no row on 8).
+- Usually she moves the mirrored foot: his left is free when her right is. When both begin with the **same** foot, say so: `"follower_free_start": "L"` beside `"leader_free_start": "L"`.
+- A jump that lands on **both** feet: two rows for that dancer on that count. After it either foot may go next.
 - `3&` lands two thirds of the way from 3 to 4. Triple step = three steps in two counts (3 3& 4). Rock step = the free foot steps back on 1, the other in its place on 2.
 
 ## How to do it
 
 `KIT` is the folder given to you; run the tools with `python3 KIT/dance/from_videos/NAME.py`; their first lines explain every option. Work in the folder you are told to write in.
-Read `KIT/examples/pass/README.md` first: one figure from the stills to the finished footwork.
+Read `KIT/examples/pass/README.md` and `KIT/examples/cutoff/README.md` first: two figures from the stills to the finished footwork. In the first he only keeps time while she is
+led past him; in the second the couple turns together and travels.
 
 1. **The seconds.** Start from the count times you are given. For every count choose the still just after the foot has landed (0.03 to 0.12 s after), flat on the floor. If a count
-   time is wrong, look at stills 0.07 s apart around it and correct it. Add `start`: the last moment before the first foot of count 1 leaves.
+   time is wrong, look at stills 0.07 s apart around it and correct it. Add `start`: the last moment before the first foot of count 1 leaves. When the two land a count at clearly
+   different moments, give that count two stills (`"3"` and `"3 hers"`), each with the feet that have landed since the one before.
 2. **Stills with a ruler.** Two sets, of every count, for each view that shows the feet (both, when there are two: the second phone settles what one leaves open):
    - wide, for the points of the room: `look.py EVENT --times 49.35,49.73,… --names start,1,… --view A --box 0.4,0.8,0.8,0.32 --px 1990 --cols 1 --rows 3 --ruler --out DIR --name wide`
    - near, for the shoes: `… --box "49.3:0.35,0.8,0.27,0.2 52:0.55,0.8,0.27,0.2" --px 990 --cols 2 --rows 3 --ruler --out DIR --name near` (the box glides along with the couple).
@@ -50,9 +54,11 @@ Read `KIT/examples/pass/README.md` first: one figure from the stills to the fini
    of a column, the end of the skirting board, the corner of a mat. `floor.NAME` when it lies on the floor, `room.NAME` higher up. They carry the measurement: the phone moves in the
    student's hand, and without them everything drifts by 20 to 30 cm. Never a reflection, a shadow or a person.
 4. **Shoes.** In every still, for every shoe you can see: the back end and the tip of the sole where it meets the floor, on the shoe's middle line (one or two pixels above
-   its lower edge). A heel that is lifted: mark where it would come down, with `"?"`. One end hidden: `null, null` for that end. Quite hidden: leave the shoe out. Be careful which
+   its lower edge). A heel that is lifted: mark where it would come down, with `"?"`. One end hidden: your best guess of it with `"?"` (from the trousers and the still before), or
+   `null, null`. Quite hidden: leave the shoe out. Be careful which
    shoe is whose and which is left or right: follow each foot from count to count, do not guess from one still. The mirror on the wall shows the couple from behind, left and right swapped.
-5. **Measure**: write MARKS.json (`measure.py` explains it) with `lands` for every count (every foot that steps or touches), and run `measure.py MARKS.json --out DIR`. Look at the
+5. **Measure**: write MARKS.json (`measure.py` explains it) with `lands` for every count (every foot that steps or touches), `pivots` (a standing foot that has turned on its ball by more
+   than 30 degrees since the still before) and `air` (a kicking foot), and run `measure.py MARKS.json --out DIR`. Look at the
    pictures it makes (`on_*.jpg`): the outlines must lie on the shoes. Where they do not, or where it lists marks that do not fit, look at the still again and correct the mark. Two or three rounds
    are enough: marks within a pixel or two, not perfection. `top.png` shows the floor from above; it must tell the same story as the video.
 6. **Draft**: write the footwork in the house style below, as DRAFT.json, and run `review.py DRAFT.json --top draft_top.png`. A broken rule means that something was read wrong or that
@@ -68,17 +74,29 @@ The finished footwork is not a measurement. It is the figure as a teacher would 
 the partner, how far round, who travels and who stays**. Then write it like this:
 
 - Start exactly in the start position and end exactly in the end position.
-- **He is the reference.** What the couple drifts across the room is left out. A dancer who only keeps time (goes nowhere in the end and faces the same way) steps on the spot,
-  each foot in its own place: his L (0, 0), R (20, 0), heading 0.
-- Rock step: the free foot 30 cm straight back, then the other foot in its place. Side by side: his L (0, -30), her R (54, -30), then R (20, 0), L (34, 0). Face to face both go back from
-  each other: his L (0, -30), her R (0, 61), then R (20, 0), L (20, 31). Where the other foot also goes back and closes beside the first (it happens when the couple is about to
-  turn together), write it there: R (21, -31), L (35, -29).
-- **Shrink the distance between the two, keep the direction.** Real couples dance up to a metre apart; here they stay close: about 40 cm between the middles of the two dancers when they
-  pass, 31 when they face each other. Their shoes never come nearer than 4 cm (review.py says so), their middles never nearer than 20.
-- A step is 15 to 45 cm. The middle step of a triple closes: it lands near the other foot.
-- Round to whole centimetres and to 5 degrees. At the end of a turn the feet are parallel and straight (0, 90, 180 …); in the middle they point where they really pointed. The two feet of
-  a dancer are rarely more than 90 degrees apart.
+- **Who travels.** Look at the measured floor: where are the middle of his feet and the middle of hers at the start, and where at the end?
+  - *He only keeps time* (he faces the same way at the end, she is led past him or round him): he steps on the spot, each foot in its own place, L (0, 0), R (20, 0), heading 0, however
+    much he drifts in the video.
+  - *He turns as well, or the two go somewhere side by side* (a turn together, a half turn while both walk on): the way both of them travel belongs to the figure. Keep it at **about a third**
+    of its real length, along the line of his front and back: 80 cm become 30, 145 become 50. Leave out what they drift sideways.
+  - *In a pass he keeps his own line*: he turns on it, or goes forward or back on it, but the half step to the side with which he lets her by is left out. She is the one who goes round:
+    about 35 to 40 cm beside him, on the side on which she passes.
+  - When the two change sides on the way, they change sides in the draft too: where he stood, she ends, and the other way round.
+- **How far apart.** Real couples dance half a metre to a metre apart, here they stay close: from the middle of his feet to the middle of hers 34 cm side by side, 31 face to face, and on every
+  count between them 25 to 40, **in the direction measured on that count**. Only in the rock step of an open position do they go to 60. Their shoes never come nearer than 4 cm
+  (review.py says so), their middles never nearer than 20.
+- **Rock step**: straight, headings as in the start position even when a shoe already turns out for what comes. The free foot 30 cm straight back, then the other foot in its place. Side by side:
+  his L (0, -30), her R (54, -30), then R (20, 0), L (34, 0). Face to face both go back from each other: his L (0, -30), her R (0, 61), then R (20, 0), L (20, 31). Only when the couple turns
+  together on the next count (cutoff, circle) the other foot also goes back and closes beside the first: R (21, -31), L (35, -29).
+- **Steps**: 15 to 45 cm; the one who goes round the outside, or crosses in front of the partner, takes the long ones (up to 60), the one in the middle of the turn takes small ones nearly on the
+  spot. The middle step of a triple closes near the other foot. A triple that only keeps time is danced on the spot.
+- **Headings** as measured on the count at which the foot lands, to 5 degrees; feet that point within 30 degrees of straight are straight. A foot that lands and then goes on turning on its ball:
+  write the heading in the middle of that, or let the next landing of the foot show it. At the end of a turn the feet are parallel and straight (0, 90, 180 …). A dancer's two feet
+  are rarely more than 90 degrees apart, so a half turn goes on over several steps (0, 80, 155, 180).
+- Round to whole centimetres.
 - A foot that goes round something (round the other foot, round the partner) has its way as `"via": [[x, y], …]`, one or two points it passes through.
+- A touch lands where it is measured, 20 to 45 cm from the standing foot; a kick's place is the point of the floor under the shoe at its furthest, 35 to 45 cm in front of the standing foot
+  (or behind it).
 
 ## The draft
 
@@ -88,4 +106,4 @@ the partner, how far round, who travels and who stays**. Then write it like this
            {"count": "1", "dancer": "F", "foot": "R", "x": 54, "y": -30, "heading": 0}]}
 ```
 
-`dancer` L = leader, F = follower; rows in the order of the counts, the leader's before the follower's; `leader_free_start` = the foot he moves first; `beats` = the figure's length in counts.
+`dancer` L = leader, F = follower; rows in the order of the counts, the leader's before the follower's; `leader_free_start` = the foot he moves first; `beats` = the figure's length in counts. A step that takes the weight has no `kind`. `hands` stays empty.

@@ -6,7 +6,7 @@ picture; this does the arithmetic of the camera, and draws the answer back onto 
 
 MARKS.json, the pixels being the video's own (look.py --ruler shows them along the edges of an enlarged still):
 
-    {"event": "events/gt1", "start_state": "side", "leader_free_start": "L",
+    {"event": "events/gt1", "start_state": "side", "leader_free_start": "L",          ("follower_free_start": "L" too, when both begin with the same foot)
      "counts": [{"count": "start", "t": 34.90, "marks": {"A": {"L.L": [heel_x, heel_y, toe_x, toe_y], "L.R": [...], "F.L": [...], "F.R": [...],
                                                                "L.head": [x, y], "F.head": [x, y]}}},
                 {"count": "1", "t": 35.36, "lands": ["L.L", "F.R"], "marks": {"A": {...}, "B": {...}}}, ...]}
@@ -239,7 +239,7 @@ class Fit:
     def floor(self):
         F = self.X[self.i_foot:self.i_foot + 12 * self.n].reshape(self.n, 4, 3); rows = []
         def feet(k): return {key: (F[k, i, 0] - BALL * math.sin(F[k, i, 2]), F[k, i, 1] - BALL * math.cos(F[k, i, 2]), math.degrees(F[k, i, 2])) for i, key in enumerate(FEET)}
-        free = self.m.get('leader_free_start', 'L'); w = ['L.' + ('R' if free == 'L' else 'L'), 'F.' + free]; home = model.state_feet({'states': STATES}, self.m['start_state'])
+        free = self.m.get('leader_free_start', 'L'); hers = self.m.get('follower_free_start') or ('R' if free == 'L' else 'L'); w = ['L.' + ('R' if free == 'L' else 'L'), 'F.' + ('R' if hers == 'L' else 'L')]; home = model.state_feet({'states': STATES}, self.m['start_state'])
         self.frame = model.couple_frame(home, feet(0), model.Frame(0, 0, 0), w); self.home = home
         a = math.radians(self.frame.h); full = 2 * math.pi
         for k in range(self.n):                    # which way round: a foot that moved is within half a turn of the dancer's other foot, one that stood of itself before
@@ -287,7 +287,7 @@ def draft_feet(path, counts):
     out = {}; order = sorted(by, key=model.count_time); done = 0
     for k, c in enumerate(counts):
         if c['count'] != 'start':
-            while done < len(order) and model.count_time(order[done]) <= model.count_time(c['count']) + 1e-6:
+            while done < len(order) and model.count_time(order[done]) <= model.count_time(c['count'].split()[0]) + 1e-6:
                 for s in by[order[done]]: feet[f"{s['dancer']}.{s['foot']}"] = (s['x'], s['y'], s['heading'])
                 done += 1
         out[k] = dict(feet)
