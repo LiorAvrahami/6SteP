@@ -21,7 +21,7 @@ elements in the same format as the user's own, which they look at in the editor 
 3. **The whole process, one command** (Claude Code's Workflow tool; the first lines of `class_videos.js` explain the arguments):
    `Workflow({scriptPath: "<project>/dance/from_videos/class_videos.js", args: {project, work, dances: [{event: "WORK/events/event01", folder: "week6_lindy", title: "Week 6 Lindy: ..."}]}})`
    Without that tool: one agent after the other with the same instructions, `WATCHER.md`, `WRITER.md`, `READER.md`, `CHECKER.md`.
-4. **Back into the project:** copy the new dances from `WORK/drafts` to `dance/from_videos/drafts` and run `python dance/from_videos/check_drafts.py`: no fault, and look at every `LOOK` line.
+4. **Back into the project:** copy the new dances from `WORK/drafts` to `dance/from_videos/drafts` and run `python dance/from_videos/check_drafts.py`: no fault, and look at every `LOOK` line; `paths.py` on them says no foot runs over the other one.
 5. **The review video**, the class video beside the moving footwork: `python dance/from_videos/beside.py WORK/events/event01 dance/from_videos/drafts/week6_lindy/routine.json --out WORK/week6_lindy.mp4`.
    Look at it yourself, then send it to the user privately; never commit it.
 6. The user opens `python RunWeb.py`, page **from videos**: every dance with its figures, playing like their own; "take over" copies one figure, or the whole dance, into their elements.
@@ -54,7 +54,21 @@ The rhythm, who goes where and who turns which way are reliable. **Distances are
 want elsewhere. The weakest figure was the yoyo (small, close, much hidden). There is no Charleston element of the user's yet to compare with.
 
 **Checks with fresh eyes** of the 53 drafts, each time by agents who had not seen the drafts being made: the plain figures 19 right, 9 with a small slip; the turning ones 12 right, 14 small, 1 wrong; those again after the
-corrections 9 right, 13 small, none wrong. All of it was corrected; small slips can still be there.
+corrections 9 right, 13 small, none wrong. A fourth round looked only at the kicks and touches: 307 of 332 right, 22 going another way than drawn, 3 a touch and not a kick, and 13 missing (a foot
+up behind between a kick and the next step). All of it was corrected, but for five places the drawing cannot show or the stills do not settle; small slips can still be there.
+
+**The one command by itself**, tried twice on dances whose drafts existed already, without showing it those:
+
+| | Week 4 Lindy | Week 1 Charleston |
+| --- | --- | --- |
+| it took | 5 minutes, 3 agents | 19 minutes, 8 agents |
+| figures, in the right order | all 6 | all 13 |
+| feet and places | as in the drafts | as in the drafts; the turning figures within 7 cm, one step turned 40 degrees otherwise |
+| the second of a count | half of them within 0.02 s, nine in ten within 0.06 s | |
+| its mistakes | one sugar push taken for a smaller one that was known already | five rock steps at the end of a figure taken for a touch behind |
+| what it saw better | | his kick in "walk walk kick" goes across, not straight |
+
+Both lessons are in the instructions now: how the heel tells a step from a touch, and which way a kick goes.
 
 ## What was learned
 
@@ -62,6 +76,8 @@ corrections 9 right, 13 small, none wrong. All of it was corrected; small slips 
 - Words alone are not enough: of 28 figures written from a description, 9 had a slip that the stills showed at once.
 - Two phones are worth much more than one: what is hidden from one is mostly seen by the other.
 - A foot that swings on the last count and goes straight into the next step is still a kick. Left out, the next figure began turned by 72 degrees (`check_drafts.py` says `LOOK`).
+- **Ask one question at a time.** Three rounds of "is this figure right?" passed kicks that went the wrong way; "where does every kick go?" found them in seven minutes.
+- Rock step or touch behind at the end of a figure: both leave the same foot free, so nothing but the heel gives a mistake away.
 - The same figure danced twice is never danced the same; the clearest time is drawn, and the notes say what is larger in the video.
 
 ## The files
@@ -74,4 +90,5 @@ corrections 9 right, 13 small, none wrong. All of it was corrected; small slips 
 | `WATCHER.md`, `WRITER.md`, `READER.md`, `CHECKER.md`, `examples/` | the agents' instructions; the examples are two of the user's own figures as they were measured |
 | `events.py`, `look.py`, `sheets.py`, `measure.py`, `view3d.py` | videos into events; stills on sheets; marks on shoes into places on the floor; the drawn dancers laid over a still |
 | `routine.py`, `review.py`, `figures.py`, `check_drafts.py`, `beside.py` | the running order; the rules for one draft; a sheet per figure; the rules for all; the review video |
+| `paths.py` | lets a free foot go round the standing one, where it was drawn through it |
 | `score.py`, `fake_class.py` | for tests: a draft against the user's element; a pretend class video of a known dance |

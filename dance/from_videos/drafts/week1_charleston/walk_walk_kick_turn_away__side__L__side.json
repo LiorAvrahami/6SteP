@@ -5,7 +5,7 @@
  "beats": 12,
  "leader_free_start": "L",
  "source": "new02 d6",
- "notes": "Both turn outward, away from each other: half on 7, the rest on 9.",
+ "notes": "His kick on 5 goes high across, in front of her. Then both turn outward, away from each other: half on 7, the rest on 9.",
  "hands": [],
  "steps": [
   {
@@ -44,10 +44,20 @@
    "count": "5",
    "dancer": "L",
    "foot": "L",
-   "x": 0,
-   "y": 84,
-   "heading": 0,
-   "kind": "kick"
+   "x": 40,
+   "y": 79,
+   "heading": -25,
+   "kind": "kick",
+   "via": [
+    [
+     6,
+     44
+    ],
+    [
+     12,
+     64
+    ]
+   ]
   },
   {
    "count": "5",
@@ -64,7 +74,17 @@
    "foot": "L",
    "x": 0,
    "y": 20,
-   "heading": -180
+   "heading": -180,
+   "via": [
+    [
+     12,
+     64
+    ],
+    [
+     0,
+     44
+    ]
+   ]
   },
   {
    "count": "7",

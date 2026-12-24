@@ -21,8 +21,8 @@
    "count": "1",
    "dancer": "F",
    "foot": "R",
-   "x": 56,
-   "y": 4,
+   "x": 50,
+   "y": 24,
    "heading": -60,
    "kind": "touch"
   },
@@ -76,6 +76,24 @@
    "x": 54,
    "y": 57,
    "heading": 25,
+   "kind": "kick"
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -10,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -10,
+   "heading": 0,
    "kind": "kick"
   },
   {

@@ -5,7 +5,7 @@
  "beats": 8,
  "leader_free_start": "R",
  "source": "new09 d14",
- "notes": "His knees open and close on both feet; her right foot turns in and out.",
+ "notes": "His knees open and close on both feet; her right foot turns in and out. On 8 the free foot swings up behind and goes straight into the next rock step.",
  "hands": [],
  "steps": [
   {
@@ -64,12 +64,39 @@
   },
   {
    "count": "7",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 0,
+   "heading": 0,
+   "kind": "both"
+  },
+  {
+   "count": "7",
    "dancer": "F",
    "foot": "R",
    "x": 50,
    "y": 2,
    "heading": -35,
    "kind": "touch"
+  },
+  {
+   "count": "8",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "8",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
   }
  ],
  "winding": true,

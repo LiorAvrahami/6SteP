@@ -110,7 +110,7 @@ the partner, how far round, who travels and who stays**. Then write it like this
   40 cm apart, and up to 60 where they stretch.
 - A standing foot that slides or turns by less than 10 cm or 30 degrees is left out: it has no row.
 - Round to whole centimetres.
-- A foot that goes round something (round the other foot, round the partner) has its way as `"via": [[x, y], …]`, one or two points it passes through.
+- A foot that goes round something (round the other foot, round the partner) has its way as `"via": [[x, y], …]`, one or two points it passes through. Round your own other foot you need not write it: `paths.py` does that at the end.
 - A touch lands where it is measured, 20 to 45 cm from the standing foot; a kick's place is the point of the floor under the shoe at its furthest, 35 to 45 cm in front of the standing foot
   (or behind it).
 
@@ -122,7 +122,8 @@ Much of it is danced on one leg while the other swings. The same movement is alw
 |---|---|
 | kick in front | 40 cm ahead of the standing foot, on the free foot's own line (20 cm beside the standing foot's) |
 | kick behind ("up behind", "hooks back", the knee bent) | 32 cm behind the standing foot, on its own line |
-| kick across | in front, 35 cm ahead, moved 20 cm across the standing foot, pointing 25 degrees outwards |
+| kick across, a little, or towards the partner | 35 cm ahead of the standing foot, right in line with it (20 cm in from the free foot's own line), pointing 25 degrees across |
+| kick across and far out, away from the partner (the twenties kicks: the hips open with it) | 30 cm ahead of the standing foot and 25 cm past it on the other side, pointing 45 degrees across |
 | touch in front | 28 cm ahead of the standing foot, up to 8 cm in from its own line |
 | touch behind | 28 cm behind the standing foot, on its own line |
 
@@ -130,6 +131,9 @@ Much of it is danced on one leg while the other swings. The same movement is alw
 
 - A row for every count on which the leg clearly **arrives** somewhere: up behind, in front, across, a tap. None for a foot that only lifts a little on its way to its next step, and none for a bounce
   of the standing leg. Kick or touch: a touch is on the floor on the count, with the heel or the toe, for a tenth of a second at least; a foot that brushes past is a kick.
+- **Which way a kick goes** is the most important thing about it: straight on the foot's own line, right in front of the standing foot, or across it and out, towards the partner or away. A phone from the side
+  hides it: use the phone that stands in front of or behind the dancer, or the next time they dance it. A shoe that hides the standing shoe is in line with it; one that shows on its far side is across.
+- After a kick in front the foot often hooks up behind before it steps, right on the count between (kick 1, **up behind 2**, step 3, **up behind 4**, kick 5 …). That is a row like any other kick behind.
 - **Step or touch** shows a tenth of a second after the count, at both feet: in a step back the heel comes down and the front foot gets light, its sole lifts for a moment; in a touch that heel stays up
   and the other foot stays flat. Look at it on the last two counts above all: rock step or touch behind, both leave the same foot free, so nothing else gives a mistake away.
 - **A standing foot has no row, so it cannot turn.** When the body goes on turning on it and it then stands through several counts, write the landing with the heading it has when it stands (not the

@@ -35,7 +35,7 @@ hides, and never take the mirror's people for the couple, nor the students in it
 
 Positions: **side by side** (both face the same way, she on his right; closed or open hold), **reversed side by side** (she on his left), **face to
 face**, **one behind the other** (tandem), or your own words. Actions of a foot: a **step** takes the weight; a **touch** (tap) puts the foot on the floor without
-weight; a **kick** swings the leg in the air. After a touch or a kick the same foot moves again.
+weight; a **kick** swings the leg in the air; say which way: straight, or across in front of the standing leg, towards the partner or away. After a touch or a kick the same foot moves again.
 **Step or touch? Look a tenth of a second after the count.** A step back: its heel comes down and the front foot gets light, its sole lifts for a
 moment. A touch: only the ball or the heel lands, and the other foot stays flat. Note also hops, jumps onto both feet, slides, and
 counts on which nothing moves (a hold).

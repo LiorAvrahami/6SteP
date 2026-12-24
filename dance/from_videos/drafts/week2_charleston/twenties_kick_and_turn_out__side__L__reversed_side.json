@@ -64,19 +64,77 @@
    "count": "5",
    "dancer": "L",
    "foot": "R",
-   "x": 0,
-   "y": 57,
-   "heading": -25,
-   "kind": "kick"
+   "x": -25,
+   "y": 52,
+   "heading": -45,
+   "kind": "kick",
+   "via": [
+    [
+     14,
+     22
+    ],
+    [
+     8,
+     42
+    ]
+   ]
   },
   {
    "count": "5",
    "dancer": "F",
    "foot": "L",
-   "x": 54,
-   "y": 57,
-   "heading": 25,
-   "kind": "kick"
+   "x": 79,
+   "y": 52,
+   "heading": 45,
+   "kind": "kick",
+   "via": [
+    [
+     40,
+     22
+    ],
+    [
+     46,
+     42
+    ]
+   ]
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -10,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     8,
+     42
+    ],
+    [
+     14,
+     22
+    ]
+   ]
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -10,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     46,
+     42
+    ],
+    [
+     40,
+     22
+    ]
+   ]
   },
   {
    "count": "7",

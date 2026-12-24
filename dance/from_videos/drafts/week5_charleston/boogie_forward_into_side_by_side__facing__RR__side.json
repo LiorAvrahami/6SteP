@@ -141,7 +141,17 @@
    "x": 8,
    "y": -9,
    "heading": 450,
-   "kind": "kick"
+   "kind": "kick",
+   "via": [
+    [
+     60,
+     11
+    ],
+    [
+     40,
+     -9
+    ]
+   ]
   }
  ],
  "winding": true

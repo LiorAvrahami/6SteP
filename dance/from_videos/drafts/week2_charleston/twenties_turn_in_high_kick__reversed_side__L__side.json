@@ -5,26 +5,64 @@
  "beats": 8,
  "leader_free_start": "L",
  "source": "new04 d4, d11",
- "notes": "On 5 only his kick is high and straight; hers is low, across the standing leg.",
+ "notes": "On 5 only his kick is high and straight; hers goes across the standing leg, away from him, and her foot swings up behind on 6.",
  "hands": [],
  "steps": [
   {
    "count": "1",
    "dancer": "L",
    "foot": "L",
-   "x": 20,
-   "y": 35,
-   "heading": 25,
+   "x": 45,
+   "y": 30,
+   "heading": 45,
    "kind": "kick"
   },
   {
    "count": "1",
    "dancer": "F",
    "foot": "R",
-   "x": -34,
-   "y": 35,
-   "heading": -25,
+   "x": -59,
+   "y": 30,
+   "heading": -45,
    "kind": "kick"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     12,
+     20
+    ],
+    [
+     6,
+     0
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": -14,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     -26,
+     20
+    ],
+    [
+     -20,
+     0
+    ]
+   ]
   },
   {
    "count": "3",
@@ -73,10 +111,39 @@
    "count": "5",
    "dancer": "F",
    "foot": "L",
-   "x": -34,
-   "y": -61,
-   "heading": 205,
-   "kind": "kick"
+   "x": -59,
+   "y": -56,
+   "heading": 225,
+   "kind": "kick",
+   "via": [
+    [
+     -20,
+     -26
+    ],
+    [
+     -26,
+     -46
+    ]
+   ]
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": 6,
+   "heading": 180,
+   "kind": "kick",
+   "via": [
+    [
+     -26,
+     -46
+    ],
+    [
+     -20,
+     -26
+    ]
+   ]
   },
   {
    "count": "7",

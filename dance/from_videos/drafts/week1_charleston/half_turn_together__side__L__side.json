@@ -78,7 +78,17 @@
    "x": 0,
    "y": 78,
    "heading": 180,
-   "kind": "touch"
+   "kind": "touch",
+   "via": [
+    [
+     12,
+     30
+    ],
+    [
+     6,
+     50
+    ]
+   ]
   }
  ],
  "winding": true

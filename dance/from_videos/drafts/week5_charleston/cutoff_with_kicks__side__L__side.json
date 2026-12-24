@@ -106,7 +106,17 @@
    "x": 0,
    "y": 48,
    "heading": 180,
-   "kind": "kick"
+   "kind": "kick",
+   "via": [
+    [
+     20,
+     -4
+    ],
+    [
+     3,
+     16
+    ]
+   ]
   }
  ],
  "winding": true

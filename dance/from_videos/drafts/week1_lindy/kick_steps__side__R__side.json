@@ -5,7 +5,7 @@
  "beats": 6,
  "leader_free_start": "R",
  "source": "new01 d1",
- "notes": "",
+ "notes": "A kick behind on 1, but on 5 only a touch behind.",
  "hands": [],
  "steps": [
   {
@@ -81,18 +81,18 @@
    "dancer": "L",
    "foot": "R",
    "x": 20,
-   "y": -32,
+   "y": -28,
    "heading": 0,
-   "kind": "kick"
+   "kind": "touch"
   },
   {
    "count": "5",
    "dancer": "F",
    "foot": "L",
    "x": 34,
-   "y": -32,
+   "y": -28,
    "heading": 0,
-   "kind": "kick"
+   "kind": "touch"
   },
   {
    "count": "6",

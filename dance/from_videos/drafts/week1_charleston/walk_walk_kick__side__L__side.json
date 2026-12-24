@@ -5,7 +5,7 @@
  "beats": 12,
  "leader_free_start": "L",
  "source": "new02 d5, d12",
- "notes": "",
+ "notes": "He kicks high and across, in front of her; she kicks low and straight.",
  "hands": [],
  "steps": [
   {
@@ -44,10 +44,20 @@
    "count": "5",
    "dancer": "L",
    "foot": "L",
-   "x": 0,
-   "y": 84,
-   "heading": 0,
-   "kind": "kick"
+   "x": 40,
+   "y": 79,
+   "heading": -25,
+   "kind": "kick",
+   "via": [
+    [
+     6,
+     44
+    ],
+    [
+     12,
+     64
+    ]
+   ]
   },
   {
    "count": "5",
@@ -64,7 +74,17 @@
    "foot": "L",
    "x": 0,
    "y": 22,
-   "heading": 0
+   "heading": 0,
+   "via": [
+    [
+     12,
+     64
+    ],
+    [
+     6,
+     44
+    ]
+   ]
   },
   {
    "count": "7",

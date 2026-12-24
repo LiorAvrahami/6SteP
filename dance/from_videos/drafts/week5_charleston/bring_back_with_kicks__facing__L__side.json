@@ -79,10 +79,20 @@
    "count": "4",
    "dancer": "F",
    "foot": "L",
-   "x": 58,
-   "y": -14,
-   "heading": 190,
-   "kind": "kick"
+   "x": 74,
+   "y": 8,
+   "heading": 275,
+   "kind": "kick",
+   "via": [
+    [
+     22,
+     22
+    ],
+    [
+     42,
+     5
+    ]
+   ]
   },
   {
    "count": "5",

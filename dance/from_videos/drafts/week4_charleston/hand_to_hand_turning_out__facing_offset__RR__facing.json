@@ -6,7 +6,7 @@
  "leader_free_start": "R",
  "follower_free_start": "R",
  "source": "new07 d3",
- "notes": "Out, in, out: both turn all the time, and kick low on 7 and 11. In the video they are much further apart.",
+ "notes": "Out, in, out: both turn all the time, and kick low on 7 and 11 (hers on 11 right in front of the standing foot). In the video they are much further apart.",
  "hands": [],
  "steps": [
   {
@@ -47,7 +47,17 @@
    "foot": "R",
    "x": -7.5,
    "y": 21.5,
-   "heading": -200
+   "heading": -200,
+   "via": [
+    [
+     22,
+     1
+    ],
+    [
+     6,
+     16
+    ]
+   ]
   },
   {
    "count": "3",
@@ -89,7 +99,13 @@
    "x": 32.5,
    "y": 40.5,
    "heading": -165,
-   "kind": "kick"
+   "kind": "kick",
+   "via": [
+    [
+     49,
+     24
+    ]
+   ]
   },
   {
    "count": "7",
@@ -174,8 +190,8 @@
    "count": "11",
    "dancer": "F",
    "foot": "L",
-   "x": 22,
-   "y": 74.5,
+   "x": 39,
+   "y": 75.5,
    "heading": -10,
    "kind": "kick"
   },

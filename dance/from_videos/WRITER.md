@@ -36,7 +36,7 @@ Write `ORDER.json` into DRAFTS/../orders/<dance>.json, as `KIT/dance/from_videos
  "steps": [{"count": "1", "dancer": "L", "foot": "L", "x": 0, "y": 22, "heading": 0}, {"count": "3", "dancer": "L", "foot": "R", "x": 12, "y": 50, "heading": 0, "kind": "touch"}, ...], "winding": true}
 ```
 
-- For **every** count decide from the stills, not from the watcher's words: which foot, does it step, touch or kick, does it arrive on the count or half a count later?
+- For **every** count decide from the stills, not from the watcher's words: which foot, does it step, touch or kick, which way does a kick go (straight, or across the standing leg), does it arrive on the count or half a count later?
   Step or touch shows a tenth of a second after the count: the heel of the back foot down and the sole of the front one lifting = a step; that heel up and the other foot flat = a touch. Of 28 figures written from words alone, 9 had such a slip.
 - Usually hers is his in the mirror (`side`: x → 54 − x, heading → −heading, the other foot; `facing`: y → 31 − y, heading → 180 − heading, the other foot) or his turned half round (`hand_to_hand`: x → 54 − x, y → −26 − y, heading + 180,
   the same foot; `facing_offset`: the same with 31 − y). Write what she really does where it differs.

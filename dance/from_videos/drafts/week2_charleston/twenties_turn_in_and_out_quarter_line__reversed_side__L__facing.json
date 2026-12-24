@@ -5,25 +5,43 @@
  "beats": 8,
  "leader_free_start": "L",
  "source": "new04 d6",
- "notes": "Not sure: she is hidden behind him. On 7 they open towards each other and end between face to face and side by side, she on his left; here face to face. Danced once, a loose version of \"twenties turn in and out\".",
+ "notes": "Not sure: she is hidden behind him. On 7 they open towards each other and end between face to face and side by side, she on his left; here face to face. Danced once, a small and loose version of \"twenties turn in and out\".",
  "hands": [],
  "steps": [
   {
    "count": "1",
    "dancer": "L",
    "foot": "L",
-   "x": 20,
-   "y": 35,
-   "heading": 25,
+   "x": 0,
+   "y": 22,
+   "heading": 0,
    "kind": "kick"
   },
   {
    "count": "1",
    "dancer": "F",
    "foot": "R",
-   "x": -34,
-   "y": 35,
-   "heading": -25,
+   "x": -14,
+   "y": 22,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": -14,
+   "y": -32,
+   "heading": 0,
    "kind": "kick"
   },
   {
@@ -32,13 +50,7 @@
    "foot": "L",
    "x": -33,
    "y": -27,
-   "heading": -90,
-   "via": [
-    [
-     -4,
-     6
-    ]
-   ]
+   "heading": -90
   },
   {
    "count": "3",

@@ -74,7 +74,8 @@ ${data}`, { label: `read:${d.folder}:${figs.map(f => f.id).join(',')}`, phase: '
 ${where(d)}
 1. python3 ${T}/routine.py ${d.event} ${work}/orders/${d.folder}.json --out ${DRAFTS}/${d.folder}/routine.json    must say that everything fits together
 2. python3 ${T}/check_drafts.py ${DRAFTS}    no fault in ${d.folder} (faults in other folders are not yours: another dance may be unfinished); for a LOOK line of ${d.folder} look at the stills of that last count: a free foot that swings or touches then gets its row
-3. python3 ${T}/figures.py ${DRAFTS}/${d.folder} --out ${d.event}/sheets
+3. python3 ${T}/paths.py ${DRAFTS}/${d.folder} --mend    lets a free foot go round the standing one, not through it
+4. python3 ${T}/figures.py ${DRAFTS}/${d.folder} --out ${d.event}/sheets
 Where something does not fit (a name spelt differently, a wrong free foot, another length or end), find out from ${d.event}/watched.json and the readers' remarks below which side is right, and correct the order file or the figure's head; never change a step without looking at the stills (look.py).
 The writer said: ${JSON.stringify({ left_out: x.o.left_out, new_positions: x.o.new_positions, doubts: x.o.doubts })}
 The readers said: ${JSON.stringify(x.read)}
@@ -94,6 +95,6 @@ ${where(d)}
 What they found: ${JSON.stringify(open)}
 Look at the stills they name yourself before you change anything (look.py; put yours into ${d.event}/correct/). Change a step only where you see it too; keep the house style, the start and end positions and every rule. Where the drawing cannot show it (the two stand too close for it, a standing foot swivels), leave the step
 and say it in the figure's "notes", in a few plain words for a dancer. If a start or end position changes, the figures before and after it and ${work}/orders/${d.folder}.json change too; then run routine.py again.
-At the end: python3 ${T}/routine.py ${d.event} ${work}/orders/${d.folder}.json --out ${DRAFTS}/${d.folder}/routine.json, python3 ${T}/check_drafts.py ${DRAFTS} (no fault in ${d.folder}) and python3 ${T}/figures.py ${DRAFTS}/${d.folder} --out ${d.event}/sheets; look at the pictures of what you changed.
+At the end: python3 ${T}/routine.py ${d.event} ${work}/orders/${d.folder}.json --out ${DRAFTS}/${d.folder}/routine.json, python3 ${T}/check_drafts.py ${DRAFTS} (no fault in ${d.folder}), python3 ${T}/paths.py ${DRAFTS}/${d.folder} --mend (a row that you moved first loses its "via") and python3 ${T}/figures.py ${DRAFTS}/${d.folder} --out ${d.event}/sheets; look at the pictures of what you changed.
 ${data}`, { label: `correct:${d.folder}`, phase: 'Correct', schema: CORRECTED, effort: 'high' }).then(c => ({ ...sum, corrected: c }))
   })
