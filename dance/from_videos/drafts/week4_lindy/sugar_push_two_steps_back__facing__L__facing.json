@@ -5,7 +5,7 @@
  "beats": 6,
  "leader_free_start": "L",
  "source": "new08 d2, d3, d6",
- "notes": "He steps back with the left and with the right, and does the rest there; she walks in and goes out again. In the video she goes about twice as far.",
+ "notes": "He steps back with the left and with the right, and does the rest there; she walks in after him and is sent out again on 5. In the video he stays back at the end and she goes out about 70 cm; here he comes 16 cm forward instead.",
  "hands": [],
  "steps": [
   {
@@ -13,7 +13,7 @@
    "dancer": "L",
    "foot": "L",
    "x": 0,
-   "y": -30,
+   "y": -34,
    "heading": 0
   },
   {
@@ -29,7 +29,7 @@
    "dancer": "L",
    "foot": "R",
    "x": 20,
-   "y": -30,
+   "y": -34,
    "heading": 0
   },
   {
@@ -37,7 +37,7 @@
    "dancer": "F",
    "foot": "L",
    "x": 20,
-   "y": 24,
+   "y": 18,
    "heading": 180
   },
   {
@@ -45,7 +45,7 @@
    "dancer": "L",
    "foot": "L",
    "x": 0,
-   "y": -24,
+   "y": -36,
    "heading": 0
   },
   {
@@ -53,7 +53,7 @@
    "dancer": "F",
    "foot": "R",
    "x": 0,
-   "y": 7,
+   "y": -5,
    "heading": 180
   },
   {
@@ -61,7 +61,7 @@
    "dancer": "L",
    "foot": "R",
    "x": 20,
-   "y": -24,
+   "y": -36,
    "heading": 0
   },
   {
@@ -69,7 +69,7 @@
    "dancer": "F",
    "foot": "L",
    "x": 20,
-   "y": 9,
+   "y": -5,
    "heading": 180
   },
   {
@@ -77,7 +77,7 @@
    "dancer": "L",
    "foot": "L",
    "x": 0,
-   "y": -24,
+   "y": -36,
    "heading": 0
   },
   {
@@ -85,7 +85,7 @@
    "dancer": "F",
    "foot": "R",
    "x": 0,
-   "y": 7,
+   "y": 6,
    "heading": 180
   },
   {
@@ -93,7 +93,7 @@
    "dancer": "L",
    "foot": "R",
    "x": 20,
-   "y": -18,
+   "y": -22,
    "heading": 0
   },
   {
@@ -101,7 +101,7 @@
    "dancer": "F",
    "foot": "L",
    "x": 20,
-   "y": 36,
+   "y": 22,
    "heading": 180
   },
   {
@@ -117,7 +117,7 @@
    "dancer": "F",
    "foot": "R",
    "x": 0,
-   "y": 11,
+   "y": 14,
    "heading": 180
   },
   {

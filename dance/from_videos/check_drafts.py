@@ -1,15 +1,22 @@
-"""Checks the drafts of all the dances: python dance/from_videos/check_drafts.py [folder, else dance/from_videos/drafts]
+"""Checks the drafts of all the dances: python dance/from_videos/check_drafts.py [folder, else dance/from_videos/drafts] [--list]
 
 Every figure keeps the rules of dance/check.py; its file has the name the editor would give it, and no file of the user's has that name;
 every dance's running order fits together from its first figure to its last, with the beats it takes in the video; its composition (what
-the editor's "take over the whole dance" gives the user) is the same dance; and no draft lies there that nobody dances. Exit 1 on any fault."""
+the editor's "take over the whole dance" gives the user) is the same dance; and no draft lies there that nobody dances. Exit 1 on any fault.
+
+--list only says which figures there are, the user's own and the drafts: name, start, end, beats, which feet are free at the start."""
 import glob, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.dirname(HERE))
 import model, check, beside
 
 
 def main():
-    top = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, 'drafts')); bad, danced, n = [], set(), 0
+    args = [a for a in sys.argv[1:] if a != '--list']; top = os.path.abspath(args[0] if args else os.path.join(HERE, 'drafts')); bad, danced, n = [], set(), 0
+    if '--list' in sys.argv:
+        say = lambda e, whose: print(f"{e['name']} | {e['start_state']} -> {e['end_state']} | {e['beats']} | {model.feet_key(model.free_start(e))} | {whose}" + (f" | {e['notes']}" if e.get('notes') else ''))
+        for e in sorted(model.load()['elements'], key=lambda e: (e['name'].lower(), e['start_state'])): say(e, "the user's own")
+        for f in sorted(glob.glob(os.path.join(top, '*', '*__*.json'))): say(json.load(open(f, encoding='utf-8')), 'draft of ' + os.path.basename(os.path.dirname(f)))
+        return
     dances = sorted(glob.glob(os.path.join(top, '*', 'routine.json')))
     if not dances: sys.exit(f'no dance in {top}')
     data = beside.load_data(os.path.dirname(dances[0])); own = {model.element_file(e) for e in model.load()['elements']}; seen = {}

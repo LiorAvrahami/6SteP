@@ -3,9 +3,9 @@
 You turn one figure that a couple dances in a video into **footwork**: for each count, which foot of which dancer moves, where it lands on
 the floor and where its toe points. Someone else has already found out what is danced when; you read the feet.
 
-**Do not look the answer up.** Read only the event you are given, this file, `KIT/examples/` and the tools in `KIT/dance/from_videos/`. Never open the
-repository (`dance/skeletons/`, `dance/old_elements/`, `dance/compositions.json`, `app/`, `web/`, `shared/`, `handover*`, its history), nor any folder called
-`private`, `truth` or `olddance`: they hold footwork made by hand, and a reading that has seen it is worthless as a test.
+**Do not look anything up.** `KIT` is the project's folder. Read only the event you are given, this file, `KIT/dance/from_videos/examples/` and the tools beside it. Do not open the footwork that is already
+there (`dance/skeletons/`, `dance/old_elements/`, `dance/compositions.json`, `dance/from_videos/drafts/`, `app/`, `web/`, `shared/`, `handover*`, the history), nor any folder called `private` or `truth`: who has
+seen the usual version of a figure sees it in the video too, and a reading that knew the answer is worthless as a test.
 **Look with your own eyes** (the Read tool shows you a picture). No image-recognition code of any kind, no colour or edge detection, no training.
 
 ## The floor
@@ -50,8 +50,8 @@ There are two ways of working; your task says which one it is.
   times the figure is danced and in both views, decide for every count which foot does what, and write it with the numbers of the house style. Steps 1, 2 (without the ruler) and 6 below, and
   `review.py --side` instead of `floor/`.
 
-`KIT` is the folder given to you; run the tools with `python3 KIT/dance/from_videos/NAME.py`; their first lines explain every option. Work in the folder you are told to write in.
-Read `KIT/examples/pass/README.md` and `KIT/examples/cutoff/README.md` first: two figures from the stills to the finished footwork. In the first he only keeps time while she is
+Run the tools with `python3 KIT/dance/from_videos/NAME.py`; their first lines explain every option. Work in the folder you are told to write in.
+Read `examples/pass/README.md` and `examples/cutoff/README.md` in that folder first, and look at their pictures: two figures from the stills to the finished footwork. In the first he only keeps time while she is
 led past him; in the second the couple turns together and travels.
 
 1. **The seconds.** Start from the count times you are given. For every count choose the still just after the foot has landed (0.03 to 0.12 s after), flat on the floor. If a count

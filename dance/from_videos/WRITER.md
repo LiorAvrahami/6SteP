@@ -1,0 +1,50 @@
+# From what was seen to the dance
+
+A watcher has written down what is danced in one class video, and when (`EVENT/watched.json`). You turn that into **the dance**: which figure follows which, which of them are already known, and
+the footwork of the new ones that are danced on the spot. The new ones that turn or travel you do not write: you order them from readers who measure the floor.
+
+`KIT` is the project's folder, `EVENT` the folder of this video, `DRAFTS` the folder with all the drafts, `DRAFTS/<dance>` your own in it. Read `KIT/dance/from_videos/READER.md` completely first: the floor, the positions, what a foot
+does, the house style with its section on the Charleston. Its ban on looking things up does not hold for you.
+
+## 1. What there is already
+
+`python3 KIT/dance/from_videos/check_drafts.py DRAFTS --list` names every figure: name, start and end position, beats, which feet are free, whose it is.
+A danced figure **is** one of them when the same feet do the same on the same counts, turn the same way and begin and end in the same positions. How large, how fast, how near, how far they travel does not count,
+nor does a flourish. Then use its name and write nothing. The same figure with another end or another start is **another version**: the same name, a file of its own.
+
+## 2. Look, and cut
+
+The watcher's words are a careful guess. Look at the stills of every dance yourself (`look.py`, two or three stills per count, both phones), above all where he is unsure and between two figures.
+
+- Lindy Hop figures have 6 or 8 counts and mostly begin with the rock step (1 = the step back); triple steps on the spot are single building blocks of 2 counts. Charleston figures have 8 counts, sometimes 16.
+- No count may be left over: where one figure ends the next begins. A kick or a tap on the last count belongs to the figure that has it.
+- **Which foot is free** for each of them after every figure? In the Charleston both often stand on the same foot (`"RR"`, `"LL"`). Follow it through the whole dance: this is where most mistakes come from.
+- **How do they stand** between two figures? One of the positions in READER.md's table; look at a still of that very moment. `facing_offset` and `hand_to_hand` are easily mixed up.
+- Leave out what one of them shows alone, and the end where they come to a stop.
+
+## 3. The running order
+
+Write `ORDER.json` into DRAFTS/../orders/<dance>.json, as `KIT/dance/from_videos/routine.py` explains in its first lines. It becomes `DRAFTS/<dance>/routine.json` when all the figures are there.
+
+## 4. The new figures danced on the spot
+
+"On the spot": neither turns (or they turn half round heel to heel, as in the Charleston table), nobody passes anybody; walking straight on and back also counts. Write them with the house style's numbers, one file each:
+
+```json
+{"name": "twenties charleston", "start_state": "side", "end_state": "side", "beats": 8, "leader_free_start": "L", "source": "event02 d1, d9", "notes": "", "hands": [],
+ "steps": [{"count": "1", "dancer": "L", "foot": "L", "x": 0, "y": 22, "heading": 0}, {"count": "3", "dancer": "L", "foot": "R", "x": 12, "y": 50, "heading": 0, "kind": "touch"}, ...], "winding": true}
+```
+
+- For **every** count decide from the stills, not from the watcher's words: which foot, does it step, touch or kick, does it arrive on the count or half a count later? Of 28 figures written from words alone, 9 had such a slip.
+- Usually hers is his in the mirror (`side`: x → 54 − x, heading → −heading, the other foot; `facing`: y → 31 − y, heading → 180 − heading, the other foot) or his turned half round (`hand_to_hand`: x → 54 − x, y → −26 − y, heading + 180,
+  the same foot; `facing_offset`: the same with 31 − y). Write what she really does where it differs.
+- The file is called as `model.element_file` says: name, start, free foot, end (`twenties_charleston__side__L__side.json`); the check tells you when it is not.
+- `review.py FILE --top PICTURE.png` checks the rules and draws it. No rule may be broken; never move a foot only to please the rule: look again what is danced.
+
+**Names**: the name the teacher uses if it is heard or well known; else a few plain English words in lower case that say what happens ("touch and pass", "sugar push, two steps back"). A name of the user's only for the user's figure.
+**Notes** (shown to the user, a dancer, not a programmer): one or two short sentences: what is really larger or different in the video, what you are not sure of. Empty when there is nothing to say. "He" and "she" are the roles.
+
+## 5. The orders for the readers
+
+Every new figure that turns, travels round or changes places: `id` (the watcher's id of the clearest time it is danced), all the times it is danced, the name, start and end position, beats, which feet are free, which phone shows it best, and what
+the watcher saw, corrected by you. Figures that belong together (the same one from another start, or one leading into the other) go to the same reader.

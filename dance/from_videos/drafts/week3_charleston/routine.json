@@ -231,7 +231,7 @@
      "name": "hand to hand charleston",
      "end": "facing_offset",
      "beats": 8,
-     "faces": 12,
+     "faces": 40,
      "from": "d14",
      "times": {
       "1": 40.3,

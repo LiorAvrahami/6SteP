@@ -23,7 +23,7 @@
    "foot": "R",
    "x": 0,
    "y": 61,
-   "heading": 180
+   "heading": 255
   },
   {
    "count": "2",
@@ -70,15 +70,6 @@
    "dancer": "L",
    "foot": "R",
    "x": 20,
-   "y": -32,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "4",
-   "dancer": "F",
-   "foot": "L",
-   "x": 34,
    "y": -32,
    "heading": 0,
    "kind": "kick"

@@ -5,7 +5,7 @@
  "beats": 8,
  "leader_free_start": "R",
  "source": "new06 d10, d13, d15",
- "notes": "From 5 on each walks straight ahead on their own line and turns once round to the left: they pass each other back to back. In the video they begin almost a metre apart.",
+ "notes": "From 5 on each walks straight ahead on their own line and turns to the left: they pass each other back to back. In the video they begin almost a metre apart, and on 8 the turn is only three quarters round; the rest comes in the first kicks after it.",
  "hands": [],
  "steps": [
   {
@@ -61,6 +61,24 @@
    "y": 59,
    "heading": 180,
    "kind": "touch"
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": 63,
+   "heading": 180,
+   "kind": "kick"
   },
   {
    "count": "6",

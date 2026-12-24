@@ -95,15 +95,6 @@
   },
   {
    "count": "6",
-   "dancer": "L",
-   "foot": "L",
-   "x": -4,
-   "y": 46,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "6",
    "dancer": "F",
    "foot": "L",
    "x": 50,

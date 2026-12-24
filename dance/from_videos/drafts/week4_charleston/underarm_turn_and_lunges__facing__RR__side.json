@@ -132,7 +132,7 @@
    "heading": -135
   },
   {
-   "count": "12",
+   "count": "11&",
    "dancer": "L",
    "foot": "L",
    "x": 0,
@@ -141,7 +141,7 @@
    "kind": "kick"
   },
   {
-   "count": "12",
+   "count": "11&",
    "dancer": "F",
    "foot": "L",
    "x": 36,
@@ -227,21 +227,21 @@
    "heading": 0
   },
   {
-   "count": "18",
-   "dancer": "L",
-   "foot": "L",
-   "x": 3,
-   "y": 6,
-   "heading": -360,
-   "kind": "touch"
-  },
-  {
-   "count": "18",
+   "count": "17&",
    "dancer": "F",
    "foot": "R",
    "x": 54,
    "y": 18,
    "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "18",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -54,
+   "heading": -360,
    "kind": "kick"
   }
  ],

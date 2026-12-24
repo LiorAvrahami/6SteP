@@ -5,16 +5,16 @@
  "beats": 6,
  "leader_free_start": "L",
  "source": "new04 d7",
- "notes": "The least sure of all: she is hidden behind him, her steps on 3 and 5 are guessed. On 1 she touches out to her side. Danced once.",
+ "notes": "The least sure of all: she is hidden behind him, her steps on 3 and 5 are guessed. On 1 she touches out to her side; his left foot really lies across in front of the right one. Danced once.",
  "hands": [],
  "steps": [
   {
    "count": "1",
    "dancer": "L",
    "foot": "L",
-   "x": 0,
-   "y": 16,
-   "heading": 0,
+   "x": 1,
+   "y": 13,
+   "heading": 45,
    "kind": "touch"
   },
   {

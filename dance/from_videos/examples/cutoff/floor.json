@@ -1,0 +1,388 @@
+{
+ "counts": [
+  {
+   "count": "start",
+   "t": 42.8,
+   "lands": [],
+   "air": [],
+   "feet": {
+    "L.L": {
+     "x": -7.2,
+     "y": 52.5,
+     "heading": 22,
+     "cm": 15.3,
+     "deg": 13,
+     "seen": true
+    },
+    "L.R": {
+     "x": 3.8,
+     "y": 3.0,
+     "heading": 41,
+     "cm": 14.3,
+     "deg": 12,
+     "seen": true
+    },
+    "F.L": {
+     "x": 50.2,
+     "y": -3.0,
+     "heading": 10,
+     "cm": 16.9,
+     "deg": 23,
+     "seen": true
+    },
+    "F.R": {
+     "x": 64.8,
+     "y": 58.5,
+     "heading": 22,
+     "cm": 15.7,
+     "deg": 24,
+     "seen": true
+    }
+   }
+  },
+  {
+   "count": "1",
+   "t": 43.2,
+   "lands": [
+    "L.L",
+    "F.R"
+   ],
+   "air": [],
+   "feet": {
+    "L.L": {
+     "x": -25.3,
+     "y": -17.3,
+     "heading": 12,
+     "cm": 18.7,
+     "deg": 25,
+     "seen": true
+    },
+    "L.R": {
+     "x": 3.8,
+     "y": 3.1,
+     "heading": 44,
+     "cm": 14.4,
+     "deg": 13,
+     "seen": true
+    },
+    "F.L": {
+     "x": 50.3,
+     "y": -3.0,
+     "heading": 9,
+     "cm": 17.1,
+     "deg": 26,
+     "seen": false
+    },
+    "F.R": {
+     "x": 52.6,
+     "y": -45.4,
+     "heading": -12,
+     "cm": 17.8,
+     "deg": 16,
+     "seen": true
+    }
+   }
+  },
+  {
+   "count": "2",
+   "t": 43.64,
+   "lands": [
+    "L.R",
+    "F.L"
+   ],
+   "air": [],
+   "feet": {
+    "L.L": {
+     "x": -25.5,
+     "y": -17.2,
+     "heading": 15,
+     "cm": 18.9,
+     "deg": 28,
+     "seen": false
+    },
+    "L.R": {
+     "x": 3.5,
+     "y": 2.1,
+     "heading": 84,
+     "cm": 14.9,
+     "deg": 16,
+     "seen": true
+    },
+    "F.L": {
+     "x": 13.9,
+     "y": -42.6,
+     "heading": 0,
+     "cm": 18.9,
+     "deg": 15,
+     "seen": true
+    },
+    "F.R": {
+     "x": 52.6,
+     "y": -45.5,
+     "heading": -10,
+     "cm": 18.0,
+     "deg": 19,
+     "seen": true
+    }
+   }
+  },
+  {
+   "count": "3",
+   "t": 44.07,
+   "lands": [
+    "L.L",
+    "F.R"
+   ],
+   "air": [],
+   "feet": {
+    "L.L": {
+     "x": 64.4,
+     "y": 22.8,
+     "heading": 91,
+     "cm": 15.9,
+     "deg": 18,
+     "seen": true
+    },
+    "L.R": {
+     "x": 5.4,
+     "y": 6.5,
+     "heading": 136,
+     "cm": 14.8,
+     "deg": 13,
+     "seen": true
+    },
+    "F.L": {
+     "x": 14.1,
+     "y": -41.8,
+     "heading": 2,
+     "cm": 18.9,
+     "deg": 15,
+     "seen": true
+    },
+    "F.R": {
+     "x": 28.0,
+     "y": -14.6,
+     "heading": 36,
+     "cm": 15.1,
+     "deg": 14,
+     "seen": true
+    }
+   }
+  },
+  {
+   "count": "3&",
+   "t": 44.3,
+   "lands": [
+    "L.R",
+    "F.L"
+   ],
+   "air": [],
+   "feet": {
+    "L.L": {
+     "x": 69.0,
+     "y": 26.6,
+     "heading": 173,
+     "cm": 15.9,
+     "deg": 37,
+     "seen": true
+    },
+    "L.R": {
+     "x": 34.5,
+     "y": 26.7,
+     "heading": 196,
+     "cm": 13.5,
+     "deg": 15,
+     "seen": true
+    },
+    "F.L": {
+     "x": 6.2,
+     "y": -28.7,
+     "heading": 25,
+     "cm": 18.4,
+     "deg": 23,
+     "seen": true
+    },
+    "F.R": {
+     "x": 26.7,
+     "y": -13.8,
+     "heading": 40,
+     "cm": 15.2,
+     "deg": 14,
+     "seen": true
+    }
+   }
+  },
+  {
+   "count": "4",
+   "t": 44.54,
+   "lands": [
+    "L.L",
+    "F.R"
+   ],
+   "air": [],
+   "feet": {
+    "L.L": {
+     "x": 76.1,
+     "y": 35.1,
+     "heading": 205,
+     "cm": 19.9,
+     "deg": 41,
+     "seen": false
+    },
+    "L.R": {
+     "x": 33.6,
+     "y": 27.5,
+     "heading": 191,
+     "cm": 13.5,
+     "deg": 15,
+     "seen": true
+    },
+    "F.L": {
+     "x": 6.1,
+     "y": -28.2,
+     "heading": 28,
+     "cm": 18.4,
+     "deg": 23,
+     "seen": true
+    },
+    "F.R": {
+     "x": 20.5,
+     "y": 7.2,
+     "heading": 85,
+     "cm": 15.9,
+     "deg": 18,
+     "seen": true
+    }
+   }
+  },
+  {
+   "count": "5",
+   "t": 45.04,
+   "lands": [
+    "L.R",
+    "F.L"
+   ],
+   "air": [],
+   "feet": {
+    "L.L": {
+     "x": 76.2,
+     "y": 35.2,
+     "heading": 206,
+     "cm": 19.9,
+     "deg": 40,
+     "seen": true
+    },
+    "L.R": {
+     "x": 69.9,
+     "y": 88.2,
+     "heading": 222,
+     "cm": 21.6,
+     "deg": 20,
+     "seen": true
+    },
+    "F.L": {
+     "x": 11.7,
+     "y": 76.9,
+     "heading": 69,
+     "cm": 17.7,
+     "deg": 18,
+     "seen": true
+    },
+    "F.R": {
+     "x": 20.5,
+     "y": 7.1,
+     "heading": 85,
+     "cm": 16.0,
+     "deg": 22,
+     "seen": false
+    }
+   }
+  },
+  {
+   "count": "5&",
+   "t": 45.27,
+   "lands": [
+    "L.L",
+    "F.R"
+   ],
+   "air": [],
+   "feet": {
+    "L.L": {
+     "x": 78.1,
+     "y": 82.8,
+     "heading": 183,
+     "cm": 20.6,
+     "deg": 26,
+     "seen": true
+    },
+    "L.R": {
+     "x": 69.8,
+     "y": 88.4,
+     "heading": 221,
+     "cm": 21.7,
+     "deg": 24,
+     "seen": false
+    },
+    "F.L": {
+     "x": 11.6,
+     "y": 77.2,
+     "heading": 71,
+     "cm": 17.9,
+     "deg": 22,
+     "seen": false
+    },
+    "F.R": {
+     "x": 19.8,
+     "y": 75.5,
+     "heading": 135,
+     "cm": 16.0,
+     "deg": 14,
+     "seen": true
+    }
+   }
+  },
+  {
+   "count": "6",
+   "t": 45.5,
+   "lands": [
+    "L.R",
+    "F.L"
+   ],
+   "air": [],
+   "feet": {
+    "L.L": {
+     "x": 78.1,
+     "y": 83.0,
+     "heading": 183,
+     "cm": 20.6,
+     "deg": 26,
+     "seen": true
+    },
+    "L.R": {
+     "x": 58.2,
+     "y": 133.2,
+     "heading": 178,
+     "cm": 27.1,
+     "deg": 30,
+     "seen": true
+    },
+    "F.L": {
+     "x": 19.4,
+     "y": 133.3,
+     "heading": 162,
+     "cm": 23.6,
+     "deg": 18,
+     "seen": true
+    },
+    "F.R": {
+     "x": 19.8,
+     "y": 76.0,
+     "heading": 137,
+     "cm": 16.0,
+     "deg": 14,
+     "seen": true
+    }
+   }
+  }
+ ]
+}

@@ -4,7 +4,7 @@ Two teachers show at the end of a swing dance class what was taught. Students fi
 out **what is danced when**; others will read the feet afterwards, so your seconds and your words are what they start from.
 
 Watch the pictures yourself. No image-recognition code, no training. Read only the event you are given and this file: never the
-repository's other files or any folder called `private` (they hold answers; a reading that has seen them is worthless as a test).
+footwork that the project already has, nor any folder called `private` (who has seen the usual version of a figure sees it in the video too).
 
 ## What there is
 
@@ -12,7 +12,7 @@ An event is a folder: the video(s) `A.mp4`, `B.mp4` … (the same moments from d
 in the sound; see its note: it may run at twice or half the dancers' speed and means nothing where no music plays), sometimes `words.json`
 (what a speech program heard, in Hebrew, under music: often wrong, sometimes invented; a hint, never proof). **One clock**: view A's seconds.
 
-`python3 KIT/look.py EVENT --from 0 --to 30 --fps 2` lays stills on sheets with their times; its first lines explain everything else (chosen
+`KIT` is the project's folder. `python3 KIT/dance/from_videos/look.py EVENT --from 0 --to 30 --fps 2` lays stills on sheets with their times; its first lines explain everything else (chosen
 moments, enlarging a part of the picture and following the couple with it, both views together). Look at the sheets with the Read tool.
 A big mirror covers the wall behind them: it shows the couple again **from behind, left and right swapped**. Use it for what the direct view
 hides, and never take the mirror's people for the couple, nor the students in it.

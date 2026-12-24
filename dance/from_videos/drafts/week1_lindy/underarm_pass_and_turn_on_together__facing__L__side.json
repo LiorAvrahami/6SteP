@@ -5,7 +5,7 @@
  "beats": 8,
  "leader_free_start": "L",
  "source": "new01 d15",
- "notes": "He really ends about 40 cm to the right of where he began. The last triple walks backwards in the video; here the feet close.",
+ "notes": "He really ends about 40 cm to the right of where he began.",
  "hands": [],
  "steps": [
   {
@@ -149,7 +149,7 @@
    "dancer": "F",
    "foot": "R",
    "x": -6,
-   "y": 3,
+   "y": -20,
    "heading": 180
   },
   {
