@@ -9,6 +9,18 @@ captures/
 .externalNativeBuild/
 .cxx/
 *.mp4
+# class videos show people, and this repository is public: no video of any kind, and nothing cut from one
+*.mov
+*.MOV
+*.MP4
+*.m4v
+*.webm
+*.mkv
+*.avi
+*.3gp
+class_videos/*
+!class_videos/Reedme.txt
+dance/from_videos/work/
 
 # ---- the PC-side project (dance/, music/, tools/): generated, downloaded or not ours to publish
 __pycache__/
