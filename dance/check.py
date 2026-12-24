@@ -84,6 +84,9 @@ def check_element(elem, states, out):
     for count, ss in by_count(elem['steps']):
         for d in 'LF':
             mine = [s for s in ss if s['dancer'] == d]
+            for f in 'LR':
+                if sum(s['foot'] == f for s in mine) > 1:
+                    errs.append(f"count {count}: {d}'s {f} foot is in two places")
             if sorted(s['foot'] for s in mine if model.takes_weight(s)) == ['L', 'R']:
                 free[d] = 'LR'; continue   # down on both feet: either may move next
             for s in mine:

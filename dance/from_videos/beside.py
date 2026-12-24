@@ -4,7 +4,8 @@
     python dance/from_videos/beside.py EVENT ROUTINE.json --still 7.1,8.4 --out DIR       (pictures of single moments instead)
 
 EVENT is the folder with the videos of one dance (A.mp4 ..., event.json: how many seconds each phone started after the first).
-ROUTINE.json says what is danced when; the drafts (one element per file, as in dance/skeletons/elements) lie beside it:
+ROUTINE.json says what is danced when (dance/from_videos/drafts/<dance>/routine.json); the drafts, one element per file as in
+dance/skeletons/elements, lie beside it and in the folders of the other dances:
 
     {"title": "...", "view": "A", "passages": [{"start_state": "side", "free": "L", "figures": [
         {"name": "send out", "end": "facing", "beats": 6, "times": {"start": 13.6, "1": 14.0, "2": 14.3, "3": ..., "3&": ...}, "faces": 90}, ...]}]}
@@ -26,13 +27,14 @@ INK, DIM, LINE, PAPER, DARK = (40, 38, 34), (120, 115, 105), (232, 229, 220), (2
 KIND = {'touch': 'touch', 'kick': 'kick', 'both': 'both feet'}
 
 def load_data(folder):
-    """the user's elements, and before them the drafts beside the routine; the positions with the proposed ones"""
+    """the user's elements, and before them the drafts of all the dances (a folder with a routine.json is one); the positions with the
+    proposed ones"""
     data = model.load(); states = dict(data['states'])
     for k, v in json.load(open(os.path.join(HERE, 'positions.json'), encoding='utf-8'))['states'].items(): states.setdefault(k, v)
     drafts = []
-    for f in sorted(glob.glob(os.path.join(folder, '*.json'))):
-        if os.path.basename(f) != 'routine.json':
-            e = json.load(open(f, encoding='utf-8')); e['draft'] = True; drafts.append(e)
+    for r in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(folder)), '*', 'routine.json'))):
+        for f in sorted(glob.glob(os.path.join(os.path.dirname(r), '*.json'))):
+            if f != r: e = json.load(open(f, encoding='utf-8')); e['draft'] = True; drafts.append(e)
     return {'states': states, 'elements': drafts + data['elements']}
 
 class Passage:
@@ -171,7 +173,7 @@ def main():
     if a.still:
         os.makedirs(a.out, exist_ok=True)
         for t in (float(q) for q in a.still.split(',')):
-            p = min(ps, key=lambda p: max(p.begin - t, t - p.end, 0)); _, f = next(frames(t, t + 0.2, 1.0)); name = os.path.join(a.out, f'at_{t:06.2f}.jpg'); paint(f, p, t).save(name, quality=90); print(name)
+            p = min(ps, key=lambda p: max(p.begin - t, t - p.end, 0)); _, f = list(frames(t, t + 0.1, 1.0))[0]; name = os.path.join(a.out, f'at_{t:06.2f}.jpg'); paint(f, p, t).save(name, quality=90); print(name)
         return
     parts = []; os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     for speed in ([1.0] + ([a.slow] if a.slow else [])):

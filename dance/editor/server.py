@@ -9,6 +9,9 @@ GET  /                      -> the editor page
 GET  /api/skeletons         -> the skeletons document, assembled from dance/skeletons/ (one file per element); X-Version header
 POST /api/save?base=V       -> writes the document back (only the elements that changed); refused (409) when the files changed
                                since version V, and the page merges; the page saves after every edit
+GET  /api/drafts            -> the footwork written from class videos (dance/from_videos/drafts): {"states": the positions it needs, "dances":
+                               [{"title", "figures": [{"e": element, "at": [seconds in the video]}], "compositions": [...]}]}; the page takes
+                               over what the user clicks
 GET  /api/check             -> text of `python dance/check.py`
 GET  /api/version           -> {"stale": true} when a Python file is newer than this process (the page shows a banner)
 GET  /api/compositions      -> dance/compositions.json
@@ -18,7 +21,7 @@ POST /api/compositions      -> {"compositions": [...], "sub_compositions": [...]
 POST /api/compose           -> {"start_state", "elements": [...], "repeat", "leader_free"?, "follower_free"?, "pad"?}: the composed timeline
                                of a draft; pad=true appends triple-step fillers (flagged) until it loops (the free foot restored);
                                chain_beats=N then chains a closing loop across N beats (chained = how many times), so the dance
-                               continues from where the dancers are instead of restarting
+                               continues from where the dancers are instead of restarting; drafts=true lets it use the drafts too
 POST /api/render            -> {"composition": name, "track": hot|sunday|slow} or {"elements": [...], "start": state, "end"?, "free"?: L|R|LL|RR, "track": ...};
                                runs render.py, returns {"ok", "url", "log"}; the video is served under /out/
 GET  /out/<file>            -> files from dance/out (videos, storyboards), with byte ranges for the <video> element
@@ -79,6 +82,37 @@ def invalid_skeletons(data):
     return None
 
 BACKUPS = os.path.join(OUT, 'backups')
+DRAFTS = os.path.join(DANCE, 'from_videos', 'drafts')
+
+def load_drafts():
+    """What was written from the class videos: a folder per dance with elements and routine.json (what is danced when). Several dances
+    may use an element; its file lies in the first one. None of it is the user's until the page takes it over by their click."""
+    read = lambda *p: json.load(open(os.path.join(DRAFTS, *p), encoding='utf-8'))
+    out = {'states': {}, 'dances': []}
+    if not os.path.isdir(DRAFTS):
+        return out
+    out['states'] = read(os.pardir, 'positions.json')['states']
+    dances = [d for d in sorted(os.listdir(DRAFTS)) if os.path.exists(os.path.join(DRAFTS, d, 'routine.json'))]
+    drafts = {}
+    for d in dances:
+        for x in sorted(os.listdir(os.path.join(DRAFTS, d))):
+            if x.endswith('.json') and x != 'routine.json':
+                e = read(d, x); drafts.setdefault((e['name'], e['start_state'], e['end_state']), []).append(e)
+    for d in dances:
+        r, figures = read(d, 'routine.json'), {}
+        for ps in r['passages']:
+            state = ps['start_state']
+            for f in ps['figures']:
+                for e in drafts.get((f['name'], state, f['end']), []):
+                    figures.setdefault(model.element_file(e), {'e': e, 'at': []})['at'].append(min(f['times'].values(), default=None))
+                state = f['end']
+        out['dances'].append({'title': r['title'], 'figures': list(figures.values()), 'compositions': r.get('compositions', [])})
+    return out
+
+def with_drafts(data):
+    """The user's document with the drafts in it, for playing one: a draft in place of an element of theirs that it would replace."""
+    d = load_drafts(); new = {k: f['e'] for x in d['dances'] for f in x['figures'] for k in [model.element_file(f['e'])]}
+    return {**data, 'states': {**d['states'], **data['states']}, 'elements': list(new.values()) + [e for e in data['elements'] if model.element_file(e) not in new]}
 
 def file_version(path):
     """The version of a file as the page knows it: its modification time in nanoseconds."""
@@ -186,6 +220,8 @@ class H(BaseHTTPRequestHandler):
             comp = model.compose(data, model.composition_sequence(c), c['start_state'], ends=model.composition_ends(c))
             comp['definition'] = c
             return self._json(comp)
+        if p == '/api/drafts':
+            return self._json(load_drafts())
         if p == '/api/version':
             # the page warns when this process runs older code than the files on disk
             newest = max(os.path.getmtime(f) for f in CODE_FILES if os.path.exists(f))
@@ -280,6 +316,8 @@ class H(BaseHTTPRequestHandler):
             except Exception as e:
                 return self._json({'errors': [f'bad request: {e}'], 'steps': [], 'elements': [], 'start': {}, 'length': 0, 'end_state': ''}, 400)
             data = model.load(model.SKELETONS)
+            if req.get('drafts'):
+                data = with_drafts(data)
             if start not in data['states']:
                 return self._json({'errors': [f'unknown start state {start!r}'], 'steps': [], 'elements': [], 'start': {}, 'length': 0, 'end_state': start}, 400)
             comp = model.compose(data, elements, start, leader_free=req.get('leader_free') or None, follower_free=req.get('follower_free') or None,

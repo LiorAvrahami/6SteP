@@ -24,7 +24,7 @@
   #variantRow { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-size: 12px; color: var(--muted); }
   #variant { flex: 1; min-width: 120px; }
   #variantLabel { color: var(--ink); white-space: nowrap; }
-  #compList li .cond { color: var(--muted); font-size: 11px; white-space: nowrap; }
+  #compList li .cond { display: block; color: var(--muted); font-size: 11px; }
   #compList li .sub { color: #7a4b00; font-size: 11px; }
   .mapBox .grp { color: #7a4b00; font-size: 11px; display: block; }
   #buttons, #elemEdit { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
@@ -41,6 +41,10 @@
   #hold td { color: var(--muted); font-size: 12px; font-style: italic; }
   #stale { display: none; background: #fff0f0; color: #a11; border-bottom: 1px solid #f1c4c4; padding: 8px 12px; font-size: 13px; }
   #compEdit { display: none; padding: 8px 12px; border-bottom: 1px solid #e3e3e3; background: #f6f6f2; }
+  #draftBox { display: none; padding: 8px 12px; border-bottom: 1px solid #e3e3e3; background: #f2f6f2; }
+  #draftDance { font-size: 13px; font-weight: 600; }
+  #draftText { font-size: 13px; white-space: pre-wrap; margin-bottom: 8px; }
+  #draftBox .row { display: flex; gap: 6px; }
   #compEdit .row { display: flex; gap: 6px; align-items: center; margin-bottom: 6px; flex-wrap: wrap; }
   #compEdit label { font-size: 12px; color: var(--muted); }
   #compName { flex: 1; min-width: 120px; }
@@ -103,7 +107,7 @@
   <div id="side">
     <div id="stale"></div>
     <header>
-      <div id="mode"><button id="modeElements" class="on">elements</button><button id="modeCompositions">compositions</button></div>
+      <div id="mode"><button id="modeElements" class="on">elements</button><button id="modeCompositions">compositions</button><button id="modeDrafts" title="footwork written from the class videos: look at it, play it, and take over what you want" style="display:none">from videos</button></div>
       <select id="element"></select>
       <div id="variantRow"><label for="variant">starting condition</label><select id="variant"></select><span id="variantLabel"></span></div>
       <div id="buttons">
@@ -128,6 +132,11 @@
       </div>
       <div id="status"></div>
     </header>
+    <div id="draftBox">
+      <div id="draftDance"></div>
+      <div id="draftText"></div>
+      <div class="row"><button id="takeDraft" title="puts this figure into your elements, where you can change it like any other">take it over</button><button id="takeDance" title="puts every figure of this dance that you do not have yet into your elements, and the dance into your compositions">take over the whole dance</button></div>
+    </div>
     <div id="compEdit">
       <div class="row"><label>name</label><input id="compName" type="text"><label>from</label><select id="compState"></select><label>x</label><input id="compRepeat" type="number" min="1" max="50" value="1"></div>
       <div class="row"><label><input id="compKind" type="checkbox"> sub-composition (a building block other compositions use by name)</label></div>
@@ -151,6 +160,11 @@
   let data = null, ei = 0;
   let mode = 'elements';
   let comps = [], subs = [], ci = 0, compView = null, compsDirty = false;
+  // the drafts that were written from class videos (dance/from_videos/drafts), dance by dance: this page shows and plays them, and
+  // one becomes the user's own element only by the click on "take it over"
+  let drafts = { states: {}, dances: [] }, di = 0;
+  const draftList = () => drafts.dances.flatMap(dance => dance.figures.map(f => ({ dance, e: f.e, at: f.at })));
+  const states = () => (mode === 'drafts' ? { ...drafts.states, ...data.states } : data.states);   // the positions: a draft may need one the user does not have yet
   let listKind = 'composition';   // which list the dropdown shows and the editor edits: 'composition' | 'sub'
   function compList() { return listKind === 'sub' ? subs : comps; }
   // an entry: "name x N → ending" inside optional quiet parentheses (model.parse_entry_full and the app's Entry.parse read it the
@@ -207,6 +221,7 @@
   // ---------- the current step list: an element, or a composition's composed timeline (read-only on the floor)
   function elem() {
     if (mode === 'elements') return data.elements[ei];
+    if (mode === 'drafts') return draftList()[di].e;
     const c = compList()[ci];
     if (!c) return { name: '(no composition)', start_state: 'side', end_state: 'side', beats: 0, steps: [], hands: [], composition: true };
     return { name: c.name, start_state: c.start_state, end_state: compView ? compView.end_state : c.start_state,
@@ -214,12 +229,12 @@
   }
   function startFeet() {
     if (mode === 'compositions' && compView && compView.start && Object.keys(compView.start).length) { const o = {}; for (const k in compView.start) o[k] = compView.start[k].slice(); return o; }
-    const f = data.states[elem().start_state].feet; const o = {}; for (const k in f) o[k] = f[k].slice(); return o;
+    const f = states()[elem().start_state].feet; const o = {}; for (const k in f) o[k] = f[k].slice(); return o;
   }
   function n() { return Math.max(1, elem().steps.length); }
   function selIndices() { const out = []; for (let k = 0; k < sel.len; k++) out.push((sel.start + k) % n()); return out; }
   function selLast() { return (sel.start + sel.len - 1) % n(); }
-  function readOnly() { return mode === 'compositions'; }
+  function readOnly() { return mode !== 'elements'; }
   // ---------- counts: the steps that land on the same count (of the same element) move together, so the selection and the
   // arrow keys go count by count. The steps of a count are consecutive in every step list.
   function groupKey(s) { return (s.element === undefined ? '' : s.element) + '|' + s.count; }
@@ -383,7 +398,7 @@
     if (!data || player.on) return;
     drawGrid();
     ctx.fillStyle = '#999'; ctx.font = '12px sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    ctx.fillText((readOnly() ? 'composition: ' + elem().name + '. ' : '') + 'cm; +y is the leader\'s forward at the start, heading clockwise from +y; grid 20 cm', 8, 8);
+    ctx.fillText((readOnly() ? (mode === 'drafts' ? 'from a video: ' : 'composition: ') + elem().name + '. ' : '') + 'cm; +y is the leader\'s forward at the start, heading clockwise from +y; grid 20 cm', 8, 8);
     const e = elem();
     if (!e.steps.length) { const st = startFeet(); for (const k in st) { const [d, s] = k.split('.'); drawFoot(st[k][0], st[k][1], st[k][2], s, COL[d], 0.35, '', true); } return; }
     const idx = selIndices(); const before = feetBefore(idx[0]);
@@ -428,7 +443,7 @@
   // ---------- step flow and map
   function handsAt(i) {
     const e = elem(); if (e.composition) return e.steps[i].hands || [];
-    let h = (data.states[e.start_state].hands || []).slice(); const ch = {}; (e.hands || []).forEach(x => ch[String(x.count)] = x.hands);
+    let h = (states()[e.start_state].hands || []).slice(); const ch = {}; (e.hands || []).forEach(x => ch[String(x.count)] = x.hands);
     const seen = new Set(); for (let k = 0; k <= i; k++) { const c = String(e.steps[k].count); if (ch[c] && !seen.has(c)) { h = ch[c].slice(); seen.add(c); } } return h;
   }
   function renderRows() {
@@ -520,7 +535,7 @@
   const COUNT_OK = /^\d+&?$/;
   const keyOf = e => e.name + '|' + e.start_state + '|' + feetKey(freeStart(e)) + '|' + e.end_state;   // the ending too: two versions may start alike
   let held = { beats: 0, last: null };   // before the change that is being made: the held beats at the end, and the last step
-  function pushSnapshot() { undo.push({ snap: JSON.stringify(data.elements), ei, sel: { start: sel.start, len: sel.len } }); if (undo.length > 200) undo.shift();
+  function pushSnapshot() { undo.push({ snap: JSON.stringify(data.elements), states: JSON.stringify(data.states), ei, sel: { start: sel.start, len: sel.len } }); if (undo.length > 200) undo.shift();
     const e = data.elements[ei]; held = { beats: holdOf(e), last: e && e.steps.length ? e.steps[e.steps.length - 1] : null }; }
   function countSpan(steps) {   // the element's beats from its counts, as check.py reads them: counts 3, 3&, 4 span 2 beats
     if (!steps.length) return 0;
@@ -924,6 +939,7 @@
     'Floor. Left-drag moves a selected foot (1 cm); right-drag turns it about its heel (5°, hold alt for 1°). The wheel zooms, dragging the empty floor pans. Grey = where a moving foot was, with a dashed line to where it lands; light grey with a coloured outline = a foot that stays; a dark outline = the feet of the last selected count. A filled shoe carries the weight; an outlined one with a dot touches the floor; a bigger white one with a shadow kicks.',
     'Elements. An element has one skeleton per starting condition (state and free feet): the dropdown picks it. Most begin with his left and her right foot, or the other way round; in the Charleston both may begin with the same foot ("edit element" sets it). "new element…" makes an element, or a new starting condition of one when you give its name: from no steps, or from a copy of any skeleton (mirrored onto the other feet when the free foot differs). A foot\'s path from where it was to where it lands is the dashed line: right-click it and "add an anchor" to bend it into a smooth curve through that point; drag the anchor to shape it (the foot follows the curve when it plays), right-click the anchor to remove it. A turning step shows a curved arrow at the toe of the foot\'s previous place: clockwise or anticlockwise, with the degrees; click it to make the foot turn the other way round (the foot\'s later steps keep their turns). Right-click a count for a menu: insert a count after it (each dancer\'s free foot, in place; later counts move a beat later when needed), insert a triple after it, make it half a count after the previous one, remove it, and on the last count, put her last step where the end position expects it; right-click the column titles to insert a count before the first. "follower mirrors leader" (a checkbox): ticked, every change to a leader step also puts her matching foot in the reflected place, across the line halfway between them at the start (changes to her steps do not touch his); in a figure both begin with the same foot she does what he does, from her own place; ticking and unticking change nothing by themselves. "½ after previous" turns the selected count into a half count after the previous one and moves every later count with it, "add triple" a whole triple step (three counts N, N&, N+1: the free foot, the other foot, the free foot again, in place); "remove steps" (or Delete) removes the selection. Every change is saved to dance/skeletons/ at once; ctrl-z undoes it.',
     'Play and video. "play" (or space) loops the element or composition on the floor with the music: the music runs on and the dance continues from where the dancers are, padded with triple steps (marked as filler) when it would not loop on its own; an element that ends in another position restarts from its start. "render video" makes an mp4. "check" runs the rule checker.',
+    'From videos. The footwork that was written from the class videos, dance by dance: look at it count by count and play it. Nothing of it is yours until you press "take it over" (one figure) or "take over the whole dance" (its figures, and the dance as a composition); then it is an element like any other. What you already have is never replaced; ctrl-z takes it back.',
     'Compositions. Lists of entries: an element, a sub-composition (a named list of elements, e.g. RTT), or either "x N". Each entry\'s starting condition is dictated by the previous one, and the add list offers only what can follow.',
   ].join('\n\n');
   let overlayKind = null;
@@ -936,6 +952,43 @@
   $('help').addEventListener('click', () => { if (overlayKind === 'help') closeOverlay(); else openOverlay('help', 'how to use the editor', HELP); });
   async function showText(url, title) { const r = await fetch(url); const t = await r.text(); openOverlay('text', title, t, true); }
   $('check').addEventListener('click', () => showText('/api/check', 'python dance/check.py'));
+
+  // ---------- the drafts from the class videos
+  const sameFigure = (a, b) => JSON.stringify([a.beats, a.steps]) === JSON.stringify([b.beats, b.steps]);
+  const mine = e => data.elements.find(x => keyOf(x) === keyOf(e)) || null;   // the user's own element of that name, start, feet and ending
+  function renderDraft() {
+    const box = $('draftBox'); if (mode !== 'drafts') { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    const { dance, e, at } = draftList()[di], own = mine(e), clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    $('draftDance').textContent = dance.title;
+    $('draftText').textContent = `${variantLabel(e)}, ${e.beats} beats; in the class video at ${at.map(clock).join(', ')}` + (e.notes ? '\n' + e.notes : '') +
+      (own ? (sameFigure(own, e) ? '\n✓ it is in your elements' : '\n✓ you have an element of this name, start and ending; yours is different and stays as it is') : '');
+    $('takeDraft').disabled = !!own;
+    $('takeDance').disabled = !missing(dance).figures.length && !missing(dance).compositions.length;
+  }
+  /** what the user does not have yet of a dance */
+  const missing = dance => ({ figures: dance.figures.map(f => f.e).filter(e => !mine(e)), compositions: (dance.compositions || []).filter(c => !comps.some(x => x.name === c.name)) });
+  /** figures that are not the user's yet become their elements, with the positions they need: never one in place of theirs */
+  function takeOver(figures, compositions) {
+    if (!figures.length && !compositions.length) return;
+    pushSnapshot(); undo[undo.length - 1].took = compositions.map(c => c.name);
+    for (const e of figures) {
+      for (const k of [e.start_state, e.end_state]) if (!(k in data.states)) data.states[k] = JSON.parse(JSON.stringify(drafts.states[k]));
+      const { source, notes, ...own } = JSON.parse(JSON.stringify(e)); data.elements.push(own);
+    }
+    if (figures.length) ei = data.elements.length - 1;
+    compositions.forEach(c => comps.push(JSON.parse(JSON.stringify(c))));
+    fillSelect(); refresh();
+    setStatus([figures.length === 1 ? `"${figures[0].name}" is now in your elements` : figures.length ? `${figures.length} figures are now in your elements` : '',
+      compositions.length ? `the dance is in your compositions as ${compositions.map(c => `"${c.name}"`).join(', ')}` : ''].filter(Boolean).join('; ') + '; ctrl-z takes it back');
+    saveTaken(compositions.length > 0);
+  }
+  async function saveTaken(alsoComps) {   // first the elements, then the compositions that dance them: the server looks them up
+    dirty = true; clearTimeout(autosaveTimer); await save();
+    if (alsoComps) { clearTimeout(compsAutosaveTimer); const said = $('status').textContent; await saveComps(); if (!compsDirty) setStatus(said); }
+  }
+  $('takeDraft').addEventListener('click', () => { stopPlay(); const e = draftList()[di].e; takeOver(mine(e) ? [] : [e], []); });
+  $('takeDance').addEventListener('click', () => { stopPlay(); const m = missing(draftList()[di].dance); takeOver(m.figures, m.compositions); });
 
   // ---------- composition editing
   function renderCompEdit() {
@@ -957,7 +1010,7 @@
       return `${stateName(ea.start_state)} (${freeWords(ea.free, ea.free_f || otherFoot(ea.free))}) → ${stateName(eb.end_state)} (${freeWords(eb.end_free, eb.end_free_f || otherFoot(eb.end_free))}) · ${compView.elements.slice(a, b + 1).reduce((x, e2) => x + e2.beats, 0)} beats`; };
     (c ? c.elements : []).forEach((entry, i) => {
       const li = document.createElement('li'); const [nm, times] = parseEntry(entry);
-      li.innerHTML = `<span class="n">${i}</span><span class="name">${nm}${times > 1 ? ' <b>x ' + times + '</b>' : ''}${spans[i][2] ? ' <span class="sub">sub</span>' : ''}</span><span class="cond" title="starting condition (state, free foot) → ending condition; dictated by the previous element">${condOf(i)}</span>`;
+      li.innerHTML = `<span class="n">${i}</span><span class="name">${nm}${times > 1 ? ' <b>x ' + times + '</b>' : ''}${spans[i][2] ? ' <span class="sub">sub</span>' : ''}<span class="cond" title="starting condition (state, free foot) → ending condition; dictated by the previous element">${condOf(i)}</span></span>`;
       const up = document.createElement('button'); up.textContent = '▲'; up.title = 'move up'; up.addEventListener('click', () => { if (i > 0) { [c.elements[i - 1], c.elements[i]] = [c.elements[i], c.elements[i - 1]]; compChanged(); } });
       const dn = document.createElement('button'); dn.textContent = '▼'; dn.title = 'move down'; dn.addEventListener('click', () => { if (i < c.elements.length - 1) { [c.elements[i + 1], c.elements[i]] = [c.elements[i], c.elements[i + 1]]; compChanged(); } });
       const rm = document.createElement('button'); rm.textContent = '✕'; rm.title = 'remove'; rm.addEventListener('click', () => { c.elements.splice(i, 1); compChanged(); });
@@ -1108,12 +1161,14 @@
     if ((ev.key === 'Delete') && !readOnly() && !player.on) { removeSteps(); ev.preventDefault(); return; }
     if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && !readOnly() && !player.on && ['s', 't', 'k', 'b'].includes(ev.key)) { setKind({ s: undefined, t: 'touch', k: 'kick', b: 'both' }[ev.key]); ev.preventDefault(); return; }
     if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { moveSelection(ev.key, ev.shiftKey, ev.ctrlKey); ev.preventDefault(); refresh(); }
-    else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { if (!readOnly()) doUndo(); ev.preventDefault(); }
-    else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') { if (readOnly()) saveComps(); else { clearTimeout(autosaveTimer); save(); } ev.preventDefault(); }
+    else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'z') { if (mayUndo()) doUndo(); ev.preventDefault(); }
+    else if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 's') { if (mode === 'compositions') saveComps(); else { clearTimeout(autosaveTimer); save(); } ev.preventDefault(); }
     else if (ev.key === ' ') { togglePlay(); ev.preventDefault(); }
   });
   function doUndo() { const u = undo.pop(); if (!u) return;
-    if (u.snap) { data.elements = JSON.parse(u.snap); ei = Math.min(u.ei, data.elements.length - 1); sel = u.sel; fillSelect(); renderVariant(); markDirty(); refresh(); setStatus('undone'); return; }
+    if (u.snap) { data.elements = JSON.parse(u.snap); data.states = JSON.parse(u.states); ei = Math.min(u.ei, data.elements.length - 1); if (mode === 'elements') sel = u.sel;
+      const took = u.took || []; if (took.length) { comps = comps.filter(c => !took.includes(c.name)); ci = 0; }
+      fillSelect(); renderVariant(); refresh(); setStatus('undone'); if (u.took) saveTaken(took.length > 0); else markDirty(); return; }
     const s = data.elements[u.ei].steps[u.i]; s.x = u.x; s.y = u.y; s.heading = u.heading; if (mode === 'elements') { ei = u.ei; fillSelect(); renderVariant(); } markDirty(); refresh(); }
   // ---------- one file, several writers (2026-10-25: an open tab saved over an element the agent had just added): the page
   // remembers the version of the file it read and the elements as they were then; when the file changed on disk meanwhile, the
@@ -1130,6 +1185,7 @@
       const at = {}; doc.elements.forEach((e, i) => { at[elemKey(e)] = i; });
       for (const [k, e] of Object.entries(mine.changed)) { if (k in at) doc.elements[at[k]] = e; else doc.elements.push(e); }
       doc.elements = doc.elements.filter(e => !mine.deleted.has(elemKey(e)));
+      for (const e of doc.elements) for (const k of [e.start_state, e.end_state]) if (!(k in doc.states) && mine.states[k]) doc.states[k] = mine.states[k];
     }
     unwrapAll(doc); data = doc; fileVersion = version; undo.length = 0;   // the undo history belonged to the old file
     const k = data.elements.findIndex(e => elemKey(e) === curKey); ei = k >= 0 ? k : Math.min(ei, data.elements.length - 1);
@@ -1140,7 +1196,7 @@
     const changed = {}, deleted = new Set(), now = snapshotElems(data);
     for (const e of data.elements) { const k = elemKey(e); if (!baseElems || baseElems[k] !== JSON.stringify(e)) changed[k] = JSON.parse(JSON.stringify(e)); }
     for (const k in (baseElems || {})) if (!(k in now)) deleted.add(k);
-    return { changed, deleted };
+    return { changed, deleted, states: data.states };
   }
   async function save() {
     const r = await fetch('/api/save' + (fileVersion ? '?base=' + encodeURIComponent(fileVersion) : ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
@@ -1159,6 +1215,7 @@
   }
   async function renderVideo() {
     const body = mode === 'compositions' ? { composition: compList()[ci] && compList()[ci].name, track: $('track').value } : { elements: [data.elements[ei].name], start: data.elements[ei].start_state, end: data.elements[ei].end_state, free: feetKey(freeStart(data.elements[ei])), track: $('track').value };
+    if (mode === 'drafts') { setStatus('a video is rendered from your own elements: take it over first; "play" shows it here'); return; }
     if (mode === 'compositions' && listKind === 'sub') { setStatus('a sub-composition is rendered inside a composition; use play here'); return; }
     if (mode === 'compositions' && compsDirty) { setStatus('save the compositions first; the video is rendered from the saved file'); return; }
     $('render').disabled = true; setStatus('rendering… (ffmpeg, about 10-40 s)');
@@ -1184,13 +1241,13 @@
       elements = (cv_.elements || []).map(x => ({ name: x.name, start: x.start, beats: x.beats, filler: !!x.filler, say: x.say || null, announce: x.announce || null }));
       const bases = elements.map((x, k) => Math.min(...src.filter(s => s.element === k).map(s => countTime(s.count, 0))));
       steps = src.map(s => ({ t: elements[s.element].start + countTime(s.count, swing) - bases[s.element], dancer: s.dancer, foot: s.foot, x: s.x, y: s.y, heading: s.heading, hands: s.hands || [], count: s.count, element: s.element, kind: s.kind || null, via: s.via || [] }));
-      startHands = cv_.start_hands || (data.states[(composed ? composed.start_state : e.start_state) || 'side'] || {}).hands || [];
+      startHands = cv_.start_hands || (states()[(composed ? composed.start_state : e.start_state) || 'side'] || {}).hands || [];
     } else {
       start = startFeet();
       const base = Math.min(...e.steps.map(s => countTime(s.count, 0)));
       elements = [{ name: e.name, start: 0, beats: e.beats }];
       steps = e.steps.map((s, i) => ({ t: countTime(s.count, swing) - base, dancer: s.dancer, foot: s.foot, x: s.x, y: s.y, heading: s.heading, hands: handsAt(i), count: s.count, element: 0, kind: s.kind || null, via: s.via || [] }));
-      startHands = data.states[e.start_state].hands || [];
+      startHands = states()[e.start_state].hands || [];
     }
     steps.sort((a, b) => a.t - b.t || (a.dancer < b.dancer ? -1 : 1));
     const rows = { L: [], F: [] };   // each dancer's steps by the moment they land: one, or two (a jump)
@@ -1322,7 +1379,7 @@
     const chainBeats = Math.max(8, grid.beats.length - k00 + 16);
     const cc = compList()[ci];
     const req = e.composition ? { start_state: cc.start_state, elements: cc.elements, repeat: cc.repeat || 1, pad: true, chain_beats: chainBeats, sub_compositions: subs }
-                              : { start_state: e.start_state, leader_free: freeStart(e).L, follower_free: freeStart(e).F, elements: [e.name], repeat: 1, pad: true, chain_beats: chainBeats, sub_compositions: [], end: e.end_state };   // the element itself, never a sub-composition of the same name
+                              : { start_state: e.start_state, leader_free: freeStart(e).L, follower_free: freeStart(e).F, elements: [e.name], repeat: 1, pad: true, chain_beats: chainBeats, sub_compositions: [], end: e.end_state, ...(mode === 'drafts' ? { drafts: true } : {}) };   // the element itself, never a sub-composition of the same name
     let composed;
     try { composed = await (await fetch('/api/compose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) })).json(); }
     catch (err) { setStatus('could not compose the loop: ' + err); return; }
@@ -1375,15 +1432,18 @@ it plays only as far as it composes: ${problem}` : ''));
   function togglePlay() { if (player.on) stopPlay(); else startPlay(); }
 
   $('play').addEventListener('click', togglePlay);
-  $('undo').addEventListener('click', () => { if (!readOnly()) doUndo(); });
+  // on the page of the drafts, only what was just taken over there can be taken back
+  const mayUndo = () => !readOnly() || (mode === 'drafts' && undo.length > 0 && !!undo[undo.length - 1].took);
+  $('undo').addEventListener('click', () => { if (mayUndo()) doUndo(); });
   $('fit').addEventListener('click', fit);
   $('render').addEventListener('click', renderVideo);
   $('videoClose').addEventListener('click', () => { $('video').pause(); $('videoWrap').style.display = 'none'; });
   // after a pick the page has the keys again: s, t, k and space act on the count, they do not search the list
   ['element', 'variant', 'track', 'compState'].forEach(id => $(id).addEventListener('change', () => { if ($(id).blur) $(id).blur(); }));
-  $('element').addEventListener('change', ev => { stopPlay(); if (mode === 'elements') { const cur = data.elements[ei]; selectElement(ev.target.value, cur.start_state, feetKey(freeStart(cur))); } else { const v = String(ev.target.value); listKind = v[0] === 's' ? 'sub' : 'composition'; ci = parseInt(v.slice(1), 10) || 0; renderCompEdit(); loadComposition(); } });
+  $('element').addEventListener('change', ev => { stopPlay(); if (mode === 'elements') { const cur = data.elements[ei]; selectElement(ev.target.value, cur.start_state, feetKey(freeStart(cur))); } else if (mode === 'drafts') { di = parseInt(ev.target.value, 10) || 0; selectCount(0); renderDraft(); fit(); refresh(); } else { const v = String(ev.target.value); listKind = v[0] === 's' ? 'sub' : 'composition'; ci = parseInt(v.slice(1), 10) || 0; renderCompEdit(); loadComposition(); } });
   $('modeElements').addEventListener('click', () => setMode('elements'));
   $('modeCompositions').addEventListener('click', () => setMode('compositions'));
+  $('modeDrafts').addEventListener('click', () => setMode('drafts'));
   window.addEventListener('beforeunload', ev => { if (dirty || compsDirty) { ev.preventDefault(); ev.returnValue = ''; } });
 
   function fillSelect() {
@@ -1391,6 +1451,11 @@ it plays only as far as it composes: ${problem}` : ''));
     if (mode === 'elements') {
       elementNames().forEach(nm => { const o = document.createElement('option'); o.value = nm; o.textContent = `${nm} (${variantsOf(nm).length} starting condition${variantsOf(nm).length > 1 ? 's' : ''})`; selEl.appendChild(o); });
       selEl.value = data.elements[ei].name;
+    } else if (mode === 'drafts') {
+      let i = 0;
+      for (const dance of drafts.dances) { const g = document.createElement('optgroup'); g.label = dance.title; selEl.appendChild(g);
+        for (const { e } of dance.figures) { const o = document.createElement('option'); o.value = String(i++); o.textContent = `${mine(e) ? '✓ ' : ''}${e.name} (${e.beats} beat${e.beats === 1 ? '' : 's'})`; g.appendChild(o); } }
+      selEl.value = String(di); renderDraft();
     } else {
       comps.forEach((c, i) => { const o = document.createElement('option'); o.value = 'c' + i; o.textContent = `${c.name} — from ${c.start_state}, ${c.elements.length}${c.repeat > 1 ? ' x ' + c.repeat : ''} entries`; selEl.appendChild(o); });
       subs.forEach((c, i) => { const o = document.createElement('option'); o.value = 's' + i; o.textContent = `sub: ${c.name} — ${c.elements.join(', ')}`; selEl.appendChild(o); });
@@ -1399,10 +1464,10 @@ it plays only as far as it composes: ${problem}` : ''));
   }
   function setMode(m) {
     stopPlay();
-    mode = m; $('modeElements').classList.toggle('on', m === 'elements'); $('modeCompositions').classList.toggle('on', m === 'compositions');
-    $('undo').disabled = readOnly();
+    mode = m; $('modeElements').classList.toggle('on', m === 'elements'); $('modeCompositions').classList.toggle('on', m === 'compositions'); $('modeDrafts').classList.toggle('on', m === 'drafts');
+    $('undo').disabled = m === 'compositions';
     if (overlayKind === 'form') closeOverlay();
-    fillSelect(); selectCount(0); renderCompEdit(); renderVariant(); renderElemEdit();
+    fillSelect(); selectCount(0); renderCompEdit(); renderVariant(); renderElemEdit(); renderDraft();
     if (m === 'compositions') loadComposition(); else { fit(); refresh(); }
   }
   let composeSeq = 0;
@@ -1439,6 +1504,8 @@ it plays only as far as it composes: ${problem}` : ''));
     baseElems = converted ? null : snapshotElems(data);
     if (typeof setInterval === 'function') setInterval(pollFile, 3000);
     try { const doc = await (await fetch('/api/compositions')).json(); comps = doc.compositions || []; subs = doc.sub_compositions || []; } catch (e) { comps = []; subs = []; }
+    try { const d = await (await fetch('/api/drafts')).json(); if (Array.isArray(d.dances)) drafts = d; } catch (e) {}
+    $('modeDrafts').style.display = draftList().length ? '' : 'none';
     selectCount(0); fillSelect(); renderCompEdit(); renderVariant(); resize(); fit(); refresh();
     checkVersion();
     setStatus('loaded ' + elementNames().length + ' elements (' + data.elements.length + ' starting conditions) and ' + comps.length + ' compositions');
