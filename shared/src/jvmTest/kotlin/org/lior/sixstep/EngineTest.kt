@@ -266,7 +266,7 @@ class EngineTest {
             val at = "$what: step at beat ${a.t} ${a.dancer}.${a.foot}"
             close(a.x, b.num("x"), "$at x"); close(a.y, b.num("y"), "$at y"); close(a.heading, b.num("heading"), "$at heading")
             assertEquals(b.int("element"), a.element, "$at element")
-            assertEquals(b.optStr("kind", ""), a.kind?.word ?: "", "$at: a step, a touch or a kick")
+            assertEquals(b.optStr("kind", ""), a.kind?.word ?: if (a.both) "both" else "", "$at: a step, a touch, a kick, or onto both feet")
             val via = b.optArr("via")
             assertEquals(via?.size ?: 0, a.via.size, "$at anchors of the path")
             if (via != null) for (q in 0 until via.size) { close(a.via[q].first, via.arr(q).num(0), "$at anchor $q x"); close(a.via[q].second, via.arr(q).num(1), "$at anchor $q y") }
