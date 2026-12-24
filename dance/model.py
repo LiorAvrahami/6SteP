@@ -7,24 +7,45 @@ clockwise seen from above (lurklurk's "R" rotation is positive).
 A placement is (x, y, heading) of one foot's centre. A step moves one foot to a
 placement and transfers the weight to it on its count. A touch and a kick (the
 Charleston's, user 2026-12-24) move a foot too, but the weight stays where it was:
-see KINDS.
+see KINDS. Two steps of one dancer on the same count are a landing on both feet
+(a jump): each carries half of the weight, and either may move next.
 """
 import json, math, copy, os, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The skeletons since 2026-10-25: a folder, one file per element, so that several people can edit different elements at once
 # (and git merges them): skeletons/_states.json (the states and the rest of the document) and skeletons/elements/<name>__<start
-# state>__<leader's free foot>.json. load() assembles the usual document {states, ..., elements}; save() writes back only the
+# state>__<leader's free foot>__<end state>.json. load() assembles the usual document {states, ..., elements}; save() writes back only the
 # elements that changed and removes the files of elements that are gone. A plain .json path still works (old files, fixtures).
 SKELETONS = os.path.join(HERE, 'skeletons')
 LEGACY_SKELETONS = os.path.join(HERE, 'skeletons.json')
 STATES_FILE = '_states.json'
-STATE_ORDER = {'side': 0, 'facing': 1, 'reversed_side': 2}
+OTHER = {'L': 'R', 'R': 'L'}
+
+def free_start(e):
+    """The foot each dancer moves first in an element, {'L': his, 'F': hers}. They mirror each other (his left, her right) unless
+    the element says otherwise in 'follower_free_start': the Charleston is often danced on the same foot (user's second course)."""
+    his = e.get('leader_free_start') or 'L'
+    return {'L': his, 'F': e.get('follower_free_start') or OTHER[his]}
+
+def may_begin(e):
+    """The feet that may be free when an element begins, for each dancer: as free_start says, or either ('LR') for one who begins it
+    with a landing on both feet: a jump takes off from any foot."""
+    out = {}
+    for d, f in free_start(e).items():
+        mine = [s for s in e['steps'] if s['dancer'] == d]
+        first = {s['foot'] for s in mine if str(s['count']) == str(mine[0]['count']) and takes_weight(s)}
+        out[d] = 'LR' if len(first) == 2 else f
+    return out
+
+def feet_key(free):
+    """One word for which feet are free: 'L' or 'R', his, when hers is the mirror of it (as it always was); 'LL', 'RR' when it is the same."""
+    return free['L'] if free['F'] == OTHER.get(free['L']) else free['L'] + free['F']
 
 def element_file(e):
-    """The file name of an element: its name (letters and digits, the rest as _), start state and the leader's free foot."""
+    """The file name of an element: its name (letters and digits, the rest as _), start state, free feet (feet_key) and end state."""
     nm = re.sub(r'[^A-Za-z0-9]+', '_', e['name']).strip('_') or 'element'
-    return f"{nm}__{e['start_state']}__{e.get('leader_free_start', 'L')}__{e['end_state']}.json"
+    return f"{nm}__{e['start_state']}__{feet_key(free_start(e))}__{e['end_state']}.json"
 
 def skeletons_version(path=SKELETONS):
     """Changes whenever any of the files changes (the editor uses it to see that someone else wrote meanwhile)."""
@@ -145,7 +166,8 @@ def load(path=SKELETONS):
             with open(os.path.join(edir, fn), encoding='utf-8') as f:
                 elements.append(json.load(f))
     # the order of the list: each element keeps its 'order' number (given once, when it is first saved)
-    elements.sort(key=lambda e: (e.get('order', 1e9), e['name'].lower(), STATE_ORDER.get(e['start_state'], 9), e.get('leader_free_start', 'L')))
+    at = {st: i for i, st in enumerate(doc['states'])}
+    elements.sort(key=lambda e: (e.get('order', 1e9), e['name'].lower(), at.get(e['start_state'], len(at)), feet_key(free_start(e))))
     doc['elements'] = elements
     return doc
 
@@ -207,11 +229,8 @@ def state_feet(data, state):
     """Nominal placements of the four feet in a facing state, local frame: dict 'L.L','L.R','F.L','F.R' -> (x,y,h)."""
     return {k: tuple(v) for k, v in data['states'][state]['feet'].items()}
 
-def find_element(data, name, start_state, leader_free='L'):
-    for e in data['elements']:
-        if e['name'] == name and e['start_state'] == start_state and e.get('leader_free_start', 'L') == leader_free:
-            return e
-    return None
+def find_element(data, name, start_state, leader_free='L', follower_free=None):
+    return next(iter(candidates(data, name, start_state, leader_free, follower_free)), None)
 
 COUNT_RE = re.compile(r'^\d+&?$')
 
@@ -248,22 +267,27 @@ def element_end_frame(elem):
     return nominal_left_frame(last['foot'], (last['x'], last['y'], last['heading']))
 
 def element_free_feet_end(elem):
-    """Which foot is free for each dancer at the end of an element."""
+    """Which foot is free for each dancer at the end of an element: 'L' or 'R', or 'LR' after a landing on both feet (either may
+    move next). A touch or a kick keeps the weight where it was."""
     out = {}
     for d in 'LF':
-        last = [s for s in elem['steps'] if s['dancer'] == d and takes_weight(s)][-1]   # a touch or a kick keeps the weight where it was
-        out[d] = 'R' if last['foot'] == 'L' else 'L'
+        mine = [s for s in elem['steps'] if s['dancer'] == d]
+        k = max(i for i, s in enumerate(mine) if takes_weight(s)); count = str(mine[k]['count'])
+        both = {s['foot'] for s in mine if takes_weight(s) and str(s['count']) == count} == {'L', 'R'}
+        after = mine[k + 1:]   # a touch or a kick after a landing on both feet: that foot is free then, the other one carries
+        out[d] = OTHER[mine[k]['foot']] if not both else after[-1]['foot'] if after else 'LR'
     return out
 
 def stood(feet, acts):
     """The four feet as the dancers stand on them: a foot that is out in a touch or a kick (acts: its key -> the kind) counts
-    where it would stand beside the foot that carries the weight. The body is over the standing foot, not half way to a leg
-    that is swung out, so this is what the bodies' distance (check.py) and the join of two elements (couple_frame) go by."""
+    where it would stand beside the foot that carries the weight, the dancer facing the mean of the two shoes (as draw.body). The
+    body is over the standing foot, not half way to a leg that is swung out, so this is what the bodies' distance (check.py) and
+    the join of two elements (couple_frame) go by."""
     out = dict(feet)
     for k, kind in acts.items():
         if kind:
-            d, f = k.split('.'); x, y, h = feet[f"{d}.{'R' if f == 'L' else 'L'}"][:3]
-            nx, ny = add((x, y), right(h), STANCE if f == 'R' else -STANCE)
+            d, f = k.split('.'); x, y, h = feet[f'{d}.{OTHER[f]}'][:3]
+            nx, ny = add((x, y), right(h + norm_angle(feet[k][2] - h) / 2), STANCE if f == 'R' else -STANCE)
             out[k] = (nx, ny, h)
     return out
 
@@ -286,11 +310,22 @@ def unwrap_element(data, e):
 
 def unwrap_all(data):
     """Converts every element that is not marked 'winding' yet (see unwrap_element); the names of those converted."""
-    return [f"{e['name']} [{e['start_state']}, {e.get('leader_free_start', 'L')}]" for e in data['elements'] if unwrap_element(data, e)]
+    return [f"{e['name']} [{e['start_state']}, {feet_key(free_start(e))}]" for e in data['elements'] if unwrap_element(data, e)]
 
-def candidates(data, name, start_state, leader_free):
-    """Every version of an element that starts in this condition, in list order (since 2026-10-25 several may, ending apart)."""
-    return [e for e in data['elements'] if e['name'] == name and e['start_state'] == start_state and e.get('leader_free_start', 'L') == leader_free]
+def candidates(data, name, start_state, leader_free, follower_free=None):
+    """Every version of an element that can be danced in this condition, in list order (since 2026-10-25 several may, ending
+    apart). The free feet: 'L', 'R' or 'LR' (either, after a landing on both feet); hers is the mirror of his when not given."""
+    free = {'L': leader_free, 'F': follower_free or OTHER[leader_free]}
+    def can(e):
+        if element_problem(e):   # still being built: its first foot is what it says
+            return all(f in free[d] for d, f in free_start(e).items())
+        return all(set(fs) & set(free[d]) for d, fs in may_begin(e).items())
+    return [e for e in data['elements'] if e['name'] == name and e['start_state'] == start_state and can(e)]
+
+def feet_words(free):
+    """'his left and her right foot' (free: as candidates takes them)"""
+    w = {'L': 'left', 'R': 'right', 'LR': 'left or right'}
+    return f"his {w[free['L']]} and her {w[free['F']]} foot"
 
 def couple_frame(start_feet, real_feet, fallback, weighted=None):
     """How an element joins the dance (the user's rule, 2026-10-26): its start position is turned and moved so that it has
@@ -310,10 +345,12 @@ def couple_frame(start_feet, real_feet, fallback, weighted=None):
     rc = Frame(0, 0, h).apply((c0[0], c0[1], 0.0))
     return Frame(c1[0] - rc[0], c1[1] - rc[1], h)
 
-def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free=None, pad_to_loop=False, filler='triple step', groups=None, ends=None):
+def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free=None, pad_to_loop=False, filler='triple step', groups=None, ends=None, follower_free=None):
     """Turn a list of element names into a world timeline.
 
-    leader_free: which of the leader's feet is free at the start (default: the state's, i.e. the left).
+    leader_free, follower_free: which foot of each is free at the start; hers is the mirror of his when only his is given.
+    Without them: the state's (his left, her right), or, when the sequence cannot be danced from there but can with other feet
+    free (it opens with a Charleston figure danced on the same foot), those.
     pad_to_loop: append filler elements (triple steps, picked by the composer from the end condition) until the leader's
     free foot is back where it started, so the sequence can be danced again straight after itself; filler elements are
     flagged 'filler'. A six-count, or a rock step alone, already closes on its own and gets none (user 2026-10-19: a rock
@@ -322,7 +359,8 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
 
     Returns dict with 'steps' (t beats, dancer, foot, x, y, heading, kind, element index, count, exempt, hands),
     'elements' (name, start beat, beats, states, free feet, filler flag), 'start' (feet at t=0), 'start_hands', 'end_state',
-    'end_free', 'length', 'errors' (list of str).
+    'start_free' and 'end_free' (his), 'start_free_f' and 'end_free_f' (hers), 'closes' (it can be danced again straight after
+    itself), 'length', 'errors' (list of str).
     """
     errors = []
     feet = {k: v for k, v in state_feet(data, start_state).items()}
@@ -332,22 +370,23 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
     frame = Frame(0, 0, 0)
     state = start_state
     free = {'L': leader_free or data['states'][start_state].get('leader_free', 'L')}
-    free['F'] = 'R' if free['L'] == 'L' else 'L'
-    start_free = free['L']
+    free['F'] = follower_free or OTHER[free['L']]
     hands = list(data['states'][start_state].get('hands', []))
     t = 0.0
-    steps, elements = [], []
+    steps, elements, danced = [], [], []
 
     def add(elem, name, is_filler, group=None, end_options=None, pinned=None):
         nonlocal frame, free, state, t, hands
+        begins, ends_ = free_start(elem), element_free_feet_end(elem); danced.append(elem)
         elements.append({'name': name, 'start': t, 'beats': elem['beats'], 'start_state': state, 'end_state': elem['end_state'],
-                         'free': elem.get('leader_free_start', 'L'), 'end_free': element_free_feet_end(elem)['L'], 'filler': is_filler, 'group': group,
+                         'free': begins['L'], 'free_f': begins['F'], 'end_free': ends_['L'], 'end_free_f': ends_['F'], 'filler': is_filler, 'group': group,
                          'end_options': end_options or [elem['end_state']], 'pinned': pinned})
         base = element_base_count(elem)
         hand_changes = {str(hc['count']): hc['hands'] for hc in elem.get('hands', [])}
         seen = []
         st = state_feet(data, state)
-        weighted = ['L.' + ('R' if free['L'] == 'L' else 'L'), 'F.' + ('R' if free['F'] == 'L' else 'L')]   # his and her weight-bearing foot
+        # his and her weight-bearing foot: the one that is not free (after a landing on both feet, the one this element leaves standing)
+        weighted = [f'{d}.' + OTHER[free[d] if len(free[d]) == 1 else begins[d]] for d in 'LF']
         frame = couple_frame(st, stood(cur, acts), frame, weighted)   # the join: the middle of the weighted feet and his-to-her direction stay
         # an element's headings assume its start state's headings: a foot that arrives wound by a full turn keeps it, instead of
         # spinning back on its first step
@@ -366,31 +405,33 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
                           'exempt': bool(s.get('exempt')), 'hands': list(hands), 'filler': is_filler, 'kind': s.get('kind') or None, 'via': via})
         ef = element_end_frame(elem)
         frame = Frame(*frame.apply((ef.x, ef.y, ef.h)))   # only a fallback for the next join (see couple_frame)
-        free = element_free_feet_end(elem)
+        free = ends_
         state = elem['end_state']
         t += elem['beats']
 
-    # which version of each element: several may start alike and end apart. From the back: from which conditions (state, the
-    # leader's free foot) can the rest of the sequence still be danced; then from the front: the first version that honours the
+    # which version of each element: several may start alike and end apart. From the back: from which conditions (state, his
+    # free foot, hers) can the rest of the sequence still be danced; then from the front: the first version that honours the
     # entry's pinned ending and keeps the rest possible (user 2026-10-25). The same in the app's Composer.
     pins = list(ends or [])[:len(sequence)] + [None] * max(0, len(sequence) - len(ends or []))
-    conds = [(st, fr) for st in data['states'] for fr in 'LR']
-    end_of = lambda e: (e['end_state'], element_free_feet_end(e)['L'])
     feas = [None] * (len(sequence) + 1)   # None: anything may follow (after the last element)
-    for i in range(len(sequence) - 1, -1, -1):
-        ok = set()
-        for st, fr in conds:
-            for c in candidates(data, sequence[i], st, fr):
-                if element_problem(c) or (pins[i] and c['end_state'] != pins[i]):
-                    continue
-                if feas[i + 1] is None or end_of(c) in feas[i + 1]:
-                    ok.add((st, fr)); break
-        feas[i] = ok
     def fits(c, i):
-        return not element_problem(c) and (feas[i + 1] is None or end_of(c) in feas[i + 1])
+        if element_problem(c): return False
+        if feas[i + 1] is None: return True
+        e = element_free_feet_end(c)
+        return any((c['end_state'], l, f) in feas[i + 1] for l in e['L'] for f in e['F'])
+    for i in range(len(sequence) - 1, -1, -1):
+        feas[i] = {(c['start_state'], l, f) for c in data['elements']
+                   if c['name'] == sequence[i] and (not pins[i] or c['end_state'] == pins[i]) and fits(c, i)
+                   for l in may_begin(c)['L'] for f in may_begin(c)['F']}
+    if sequence and not leader_free and not follower_free:   # with whose feet it begins, when nobody says
+        his = free['L']
+        for l, f in ((his, OTHER[his]), (OTHER[his], his), (his, his), (OTHER[his], OTHER[his])):
+            if (start_state, l, f) in feas[0]:
+                free = {'L': l, 'F': f}; break
+    start_free = dict(free)
 
     for idx, name in enumerate(sequence):
-        cs = candidates(data, name, state, free['L'])
+        cs = candidates(data, name, state, free['L'], free['F'])
         elem = None
         if cs:
             pinned = pins[idx]
@@ -405,10 +446,10 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
                 if fits(c, idx) and c['end_state'] not in options:
                     options.append(c['end_state'])
         if elem is None:
-            other = find_element(data, name, state, 'R' if free['L'] == 'L' else 'L')
+            other = next((e for e in data['elements'] if e['name'] == name and e['start_state'] == state), None)
             where = f" (element {idx + 1} of {len(sequence)})"
             if other is not None:
-                errors.append(f"{name!r} from {state!r} exists only with the leader's {other['leader_free_start']} foot free, but his {free['L']} is free{where}; stopping")
+                errors.append(f"{name!r} from {state!r} begins with {feet_words(may_begin(other) if not element_problem(other) else free_start(other))}, but {feet_words(free)} are free here{where}; stopping")
             else:
                 errors.append(f"no skeleton for {name!r} starting from state {state!r}{where}; stopping")
             break
@@ -419,10 +460,12 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
         add(elem, name, False, groups[idx] if groups and idx < len(groups) else None, options or [elem['end_state']], pins[idx])
     # pad only an element that ends where it started (only then can fillers close the loop); one that ends elsewhere restarts
     # from its start each time, unpadded (user 2026-10-25: "we dance side to side without filling")
+    opens = may_begin(danced[0]) if danced else start_free
+    back = lambda: all(set(free[d]) & set(opens[d] if len(opens[d]) == 2 else start_free[d]) for d in 'LF')   # the feet that began it are free again
     if pad_to_loop and not errors and sequence and state == start_state:
         fillers = 0
-        while free['L'] != start_free and fillers < 4:
-            cs = [c for c in candidates(data, filler, state, free['L']) if not element_problem(c)]
+        while not back() and fillers < 4:
+            cs = [c for c in candidates(data, filler, state, free['L'], free['F']) if not element_problem(c)]
             elem = next((c for c in cs if c['end_state'] == state), cs[0] if cs else None)   # one that stays in this state, so the loop closes
             if elem is None:
                 break   # no filler for this condition: it plays unpadded (it restarts from its start), not an error
@@ -430,7 +473,8 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
             fillers += 1
     steps.sort(key=lambda s: (s['t'], s['dancer']))
     return {'steps': steps, 'elements': elements, 'start': feet, 'start_hands': list(data['states'][start_state].get('hands', [])),
-            'end_state': state, 'end_free': free['L'], 'length': t, 'errors': errors, 'start_free': start_free}
+            'end_state': state, 'end_free': free['L'], 'end_free_f': free['F'], 'length': t, 'errors': errors,
+            'start_free': start_free['L'], 'start_free_f': start_free['F'], 'closes': not errors and t > 0 and state == start_state and back()}
 
 def load_compositions(path=COMPOSITIONS):
     with open(path, encoding='utf-8') as f:

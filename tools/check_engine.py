@@ -21,7 +21,8 @@ SWING = 0.67
 
 def composed(r):
     return {
-        'errors': r['errors'], 'length': r['length'], 'end_state': r['end_state'], 'end_free': r['end_free'],
+        'errors': r['errors'], 'length': r['length'], 'end_state': r['end_state'], 'closes': r['closes'],
+        **{k: r[k] for k in ('start_free', 'start_free_f', 'end_free', 'end_free_f')},
         'elements': [{'name': e['name'], 'start': e['start'], 'beats': e['beats'], 'start_state': e['start_state'], 'end_state': e['end_state']} for e in r['elements']],
         'steps': [{'t': s['t'], 'count': s['count'], 'dancer': s['dancer'], 'foot': s['foot'], 'x': s['x'], 'y': s['y'], 'heading': s['heading'],
                    'element': s['element'], 'via': s.get('via') or [], 'kind': s.get('kind') or ''} for s in r['steps']],
@@ -43,8 +44,9 @@ def main():
     for e in data['elements']:
         if model.element_problem(e):
             continue
-        r = model.compose(data, [e['name']], e['start_state'], swing=SWING, leader_free=e.get('leader_free_start', 'L'), ends=[e['end_state']])
-        out['elements'].append({'name': e['name'], 'start_state': e['start_state'], 'free': e.get('leader_free_start', 'L'), 'end_state': e['end_state'], 'composed': composed(r)})
+        free = model.free_start(e)
+        r = model.compose(data, [e['name']], e['start_state'], swing=SWING, leader_free=free['L'], follower_free=free['F'], ends=[e['end_state']])
+        out['elements'].append({'name': e['name'], 'start_state': e['start_state'], 'free': model.feet_key(free), 'end_state': e['end_state'], 'composed': composed(r)})
     path = os.path.join(ROOT, 'shared', 'build', 'engine_fixture.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8') as f:

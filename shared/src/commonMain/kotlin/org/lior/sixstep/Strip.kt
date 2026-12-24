@@ -120,7 +120,7 @@ class StripPainter(private val density: Double) {
             painter.grid(c, l, ct, r, b)
             painter.feet(c, cell.feet, cell.weights, cell.acts)
             c.restore()
-            c.text(cell.label, l + 4 * d, ct + labelSize + 2 * d, labelSize, Colors.LABEL, FontWeight.SEMIBOLD)
+            c.text(cell.words(cellsAcross > 0), l + 4 * d, ct + labelSize + 2 * d, labelSize, Colors.LABEL, FontWeight.SEMIBOLD)
             if (separators && k < n - 1) c.line(r + gap() / 2, ct + 4 * d, r + gap() / 2, b - 4 * d, Colors.SEPARATOR, d)
             if (k == current) {
                 val inset = 1.25 * d

@@ -184,8 +184,11 @@ class DanceFloor(
      *  on the clock's own beats and at the composition's own places (so nothing has to be moved or turned), with the
      *  part's first element behind them, so that the foot of the part's first step is seen leaving for it. Nothing is
      *  composed: no element is put into the composition. The clock and the music simply run through the four beats
-     *  before the part. */
-    private class LeadIn(val tl: Timeline)
+     *  before the part.
+     *  `until`: from this beat on each dancer has landed once in the part, and the composition's own picture takes over. A
+     *  dancer who waits at the part's beginning, or whose foot was out in a touch or a kick before it, stands until then
+     *  where the lead-in left them. */
+    private class LeadIn(val tl: Timeline, val until: Double)
 
     /** the weight changes of two triple steps: the count as it is written, its beat within the four (`and`: on the
      *  swung "&" of that beat), whether it goes onto the foot that is free when the lead-in begins, and which of the
@@ -437,10 +440,10 @@ class DanceFloor(
     private fun chainedLoop(p: Piece, swing: Double): Timeline? {
         val one = p.compose(data, swing, padToLoop = true)
         if (one.errors.isNotEmpty() || !one.closes) return null
-        val names = one.elements.map { SeqItem(it.name, it.group, null, it.entryIndex, it.entryStart, it.entryLabel, it.endState) }   // the versions the first loop chose
+        val names = one.elements.map { SeqItem(it.name, it.group, null, it.entryIndex, it.entryStart, it.entryLabel, it.endState, it.free) }   // the versions the first loop chose
         val n = (CHAIN_BEATS / one.length).toInt().coerceIn(2, 600)
         val chain = ArrayList<SeqItem>(); repeat(n) { chain.addAll(names) }
-        val c = Composer.compose(data, chain, p.startState, swing, p.free)
+        val c = Composer.compose(data, chain, p.startState, swing, one.startFree)
         if (c.errors.isNotEmpty()) return null
         val m = one.elements.size
         val elements = c.elements.mapIndexed { k, e -> e.copy(filler = one.elements[k % m].filler) }
@@ -466,7 +469,7 @@ class DanceFloor(
      *  lands next; one instant for the feet and the weights, so that the first frame of play is this very picture */
     private fun settled(t: Timeline, b: Double): Double {
         var next = Double.POSITIVE_INFINITY
-        for (d in t.dancers.values) for (track in d.tracks.values) { val n = track.around(b).second; if (n != null && n.tLand > b + 1e-6) next = minOf(next, n.tLand) }
+        for (d in t.dancers.values) for (track in d.tracks.values) { val n = track.around(b + 1e-6).second; if (n != null && n.tLand > b + 1e-6) next = minOf(next, n.tLand) }
         return minOf(t.settledAfter(b), next - 1e-3)
     }
 
@@ -477,7 +480,7 @@ class DanceFloor(
         val arrows = ArrayList<Arrow>()
         for (d in listOf('L', 'F')) for (f in listOf('L', 'R')) {
             val track = t.dancers[d]!!.tracks[f]!!
-            val (cur, _) = track.around(b)
+            val cur = track.around(b + 1e-6).first   // (a hair later: see Timeline.wordsAt)
             if (kotlin.math.abs(cur.tLand - b) < 1e-6) {
                 val i = track.landings.indexOf(cur)
                 if (i > 0) {
@@ -491,7 +494,7 @@ class DanceFloor(
         val el = t.elementAt(b)
         val s = settled(t, b)
         return Scene(t.feetAt(s), weightsAt(t, s), titleOf(el, b, false), if (b < 0) "" else t.countLabel(b), arrows, banner, fillerColor(el),
-            t.actsAt(s).mapValues { it.value.still() }, t.kindsAt(b))
+            t.actsAt(s).mapValues { it.value.still() }, t.wordsAt(b))
     }
 
     /** any instant of the dance as it moves: while it plays, and while the feet travel to a stop; no arrows */
@@ -553,7 +556,7 @@ class DanceFloor(
             val b = pb.beatNow()
             if (cycle() <= 0 && b >= ptl.length) { endOfPiece(); return }
             if (b >= hold) hold = Double.NEGATIVE_INFINITY
-            approach?.let { if (b >= it.end) approach = null }   // the part has started
+            approach?.let { if (b >= (it.lead?.until ?: it.end)) approach = null }   // the part has started
             announce(b)
             drawPlaying(if (b < hold) hold else b)
             askFrame()
@@ -755,11 +758,12 @@ class DanceFloor(
         // the part's first element behind them, as the composition has it (the third element of this little timeline)
         steps.addAll(main.composed.steps.filter { it.element == k }.map { it.copy(element = 2) })
         steps.sortWith(compareBy({ it.t }, { it.dancer }))
-        val otherFree = if (e.free == 'L') 'R' else 'L'
+        val otherFree = e.free.other()
         fun triple(n: Int) = CElement(Composer.FILLER, t0 + 2.0 * n, 2, e.startState, e.startState, if (n == 0) e.free else otherFree,
             if (n == 0) otherFree else e.free, true, null, null, -1, false, Composer.FILLER)
         val composed = Composed(steps, listOf(triple(0), triple(1), e), stand, hands, e.startState, e.free, e.endState, e.endFree, start + e.beats, emptyList())
-        return LeadIn(Timeline(composed, swing))
+        val until = listOf('L', 'F').maxOf { d -> steps.first { it.dancer == d && it.element == 2 }.t }
+        return LeadIn(Timeline(composed, swing), until)
     }
 
     /** the picture while the dancers stand through a part's lead-in, at clock beat b: no step of the piece is framed
@@ -791,7 +795,7 @@ class DanceFloor(
         val lead = a?.lead
         if (a != null && lead != null && b < a.end) { host.show(leadScene(a, lead, b)); setCurrent(-1); return }
         val x = playBeat(b)
-        host.show(flowScene(ptl, x, banner, true))
+        host.show(flowScene(if (lead != null && b < lead.until) lead.tl else ptl, x, banner, true))
         val p = pieceBeat(b)
         val k = if (p.isNaN()) -1 else stopIndex(stops, p)
         setCurrent(k)

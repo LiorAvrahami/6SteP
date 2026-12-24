@@ -71,38 +71,46 @@ def _smooth(img, pts, draw_fn, pad):
     # scaled down with the colours weighed by their opacity, so that the edges do not turn pale
     img.alpha_composite(layer.convert('RGBa').resize((x1 - x0, y1 - y0), Image.BOX).convert('RGBA'), dest=(x0, y0))
 
-def draw_foot(img, view, x, y, heading, side, rgb, weight, outline=None, act=None, lift=1.0, touch=1.0, ring=None):
+def draw_foot(img, view, x, y, heading, side, rgb, weight, outline=None, act=None, lift=1.0, touch=None, line=None, ring=None):
     """A shoe: grey base at 0.2 under the colour at opacity = weight (user Q7). No arrow or letter, as in the app.
     act: None, 'touch' or 'kick', what the foot does without weight; lift: how high a kick is, 0 .. 1; touch: how plainly a
-    touch shows, 0 .. 1; ring: how far a tap's ring has spread, 0 .. 1, or None."""
+    touch shows, 0 .. 1 (under a kick: what is left of the touch before it); line: how plain a kick's outline is (as its height, when
+    not given); ring: how far a tap's ring has spread, 0 .. 1, or None. outline: a colour drawn round the shoe on top of it all."""
     lift = max(0.0, min(1.0, lift)) if act == 'kick' else 0.0
-    px = view.scale
+    px = view.scale; f = fwd(heading); ball = view.px((x + f[0] * BALL_V, y + f[1] * BALL_V)); w = max(1.2, ACT_LINE * px)
+    if touch is None:
+        touch = 1.0 if act == 'touch' else 0.0
+    def circle(d, to, r, **kw):
+        q = to(ball); d.ellipse([q[0] - r * AA, q[1] - r * AA, q[0] + r * AA, q[1] + r * AA], **kw)
+    ends = lambda r: [(ball[0] - r, ball[1] - r), (ball[0] + r, ball[1] + r)]
     if lift > 0.001:
         off = KICK_SHADOW * lift * px
         shadow = [[(a + off, b + off) for a, b in map(view.px, piece)] for piece in foot_polygons(x, y, heading, side, 1 + KICK_GROW / 2 * lift)]
         shoe_ = [[view.px(p) for p in piece] for piece in foot_polygons(x, y, heading, side, 1 + KICK_GROW * lift)]
-        grey = GREY + (int(255 * (0.2 + (SHADOW_ALPHA - 0.2) * lift)),); a = int(255 * lift); w = max(1.2, ACT_LINE * px)
+        grey = GREY + (int(255 * (0.2 + (SHADOW_ALPHA - 0.2) * lift)),); a = int(255 * lift); la = int(255 * (lift if line is None else line))
         _smooth(img, sum(shadow, []), lambda d, to: [d.polygon([to(p) for p in piece], fill=grey) for piece in shadow], 2)
         _smooth(img, sum(shoe_, []), lambda d, to: [d.polygon([to(p) for p in piece], fill=(255, 255, 255, a)) for piece in shoe_], 2)
-        _smooth(img, sum(shoe_, []), lambda d, to: [d.line([to(p) for p in piece + piece[:2]], fill=rgb + (a,), width=round(w * AA), joint='curve') for piece in shoe_], w + 2)
+        _smooth(img, sum(shoe_, []), lambda d, to: [d.line([to(p) for p in piece + piece[:2]], fill=rgb + (la,), width=round(w * AA), joint='curve') for piece in shoe_], w + 2)
+        if touch > 0:
+            _smooth(img, ends(BALL_R * px), lambda d, to: circle(d, to, BALL_R * px, fill=rgb + (int(255 * touch),)), 2)
+        for poly in shoe_ if outline else []:
+            ImageDraw.Draw(img).polygon(poly, outline=outline)
         return
     pieces = [[view.px(p) for p in piece] for piece in foot_polygons(x, y, heading, side)]
     for poly in pieces:
         _blend(img, poly, lambda d, ox, oy: d.polygon([(px_ - ox, py_ - oy) for px_, py_ in poly], fill=GREY + (int(255 * 0.2),)))
         if weight > 0.001:
             _blend(img, poly, lambda d, ox, oy: d.polygon([(px_ - ox, py_ - oy) for px_, py_ in poly], fill=rgb + (int(255 * max(0.0, min(1.0, weight))),)))
-        if outline:
-            ImageDraw.Draw(img).polygon(poly, outline=outline)
     if act == 'touch':
-        f = fwd(heading); c = view.px((x + f[0] * BALL_V, y + f[1] * BALL_V)); w = max(1.2, ACT_LINE * px); a = int(255 * max(0.0, min(1.0, touch)))
-        def circle(d, to, r, **kw):
-            q = to(c); d.ellipse([q[0] - r * AA, q[1] - r * AA, q[0] + r * AA, q[1] + r * AA], **kw)
+        a = int(255 * max(0.0, min(1.0, touch)))
         if a > 0:
             _smooth(img, sum(pieces, []), lambda d, to: ([d.line([to(p) for p in piece + piece[:2]], fill=rgb + (a,), width=round(w * AA), joint='curve') for piece in pieces],
                                                          circle(d, to, BALL_R * px, fill=rgb + (a,))), w + 2)
         if ring is not None and 0 <= ring < 1:
             r = (BALL_R + (RING_R - BALL_R) * ring) * px
-            _smooth(img, [(c[0] - r, c[1] - r), (c[0] + r, c[1] + r)], lambda d, to: circle(d, to, r, outline=rgb + (int(255 * 0.75 * (1 - ring)),), width=round(w * AA)), w + 2)
+            _smooth(img, ends(r), lambda d, to: circle(d, to, r, outline=rgb + (int(255 * 0.75 * (1 - ring)),), width=round(w * AA)), w + 2)
+    for poly in pieces if outline else []:
+        ImageDraw.Draw(img).polygon(poly, outline=outline)
 
 def body(feet, weights=None):
     """Body centre and heading from the two feet (dict 'L','R' -> (x,y,h))."""

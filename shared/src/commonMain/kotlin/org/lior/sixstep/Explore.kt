@@ -40,9 +40,8 @@ class ExploreModel(data: DanceData, store: CompositionStore) {
             val c = p.compose(data, Piece.SWING)
             if (c.errors.isNotEmpty()) return null
             val t = Timeline(c, Piece.SWING)
-            val left = c.startFree == 'L'
             return Version(p, c.startState.replace('_', ' ') + " → " + c.endState.replace('_', ' '),
-                if (left) Texts.LEFT_FREE else Texts.RIGHT_FREE, if (left) Texts.LEFT_FREE_SHORT else Texts.RIGHT_FREE_SHORT,
+                Texts.free(c.startFree), Texts.free(c.startFree, short = true),
                 cellsOf(t, stopsOf(t), Texts.START), c.startState, c.endState)
         }
         val elementRows = LinkedHashMap<String, List<Version>>()

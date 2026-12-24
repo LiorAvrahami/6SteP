@@ -15,11 +15,11 @@ GET  /api/compositions      -> dance/compositions.json
 GET  /api/composition?name= -> the composed world timeline of that composition (model.compose), read-only
 POST /api/compositions      -> {"compositions": [...], "sub_compositions": [...]}: writes dance/compositions.json
                                (an entry in an element list is an element name, a sub-composition name, or either followed by ' x N')
-POST /api/compose           -> {"start_state", "elements": [...], "repeat", "leader_free"?, "pad"?}: the composed timeline of a draft;
-                               pad=true appends triple-step fillers (flagged) until it loops (the free foot restored);
+POST /api/compose           -> {"start_state", "elements": [...], "repeat", "leader_free"?, "follower_free"?, "pad"?}: the composed timeline
+                               of a draft; pad=true appends triple-step fillers (flagged) until it loops (the free foot restored);
                                chain_beats=N then chains a closing loop across N beats (chained = how many times), so the dance
                                continues from where the dancers are instead of restarting
-POST /api/render            -> {"composition": name, "track": hot|sunday|slow} or {"elements": [...], "start": state, "track": ...};
+POST /api/render            -> {"composition": name, "track": hot|sunday|slow} or {"elements": [...], "start": state, "end"?, "free"?: L|R|LL|RR, "track": ...};
                                runs render.py, returns {"ok", "url", "log"}; the video is served under /out/
 GET  /out/<file>            -> files from dance/out (videos, storyboards), with byte ranges for the <video> element
 GET  /api/track/<key>       -> the beat grid JSON of a track (hot|sunday|slow)
@@ -57,14 +57,14 @@ def invalid_skeletons(data):
             return 'an element has no name'
         if not e.get('winding'):
             return f'{e["name"]!r} has no winding mark: this page is older than the server; reload it (your last change was not saved)'
-        k = (e['name'], e['start_state'], e.get('leader_free_start', 'L'), e.get('end_state'))
+        if e['leader_free_start'] not in ('L', 'R') or e.get('follower_free_start') not in (None, 'L', 'R'):
+            return f'{e["name"]!r}: the free foot must be L or R'
+        k = (e['name'], e['start_state'], model.feet_key(model.free_start(e)), e.get('end_state'))
         if k in seen:
-            return f'two skeletons of {k[0]!r} from {k[1]} with the leader\'s {k[2]} foot free, both ending in {k[3]}'
+            return f'two skeletons of {k[0]!r} from {k[1]} with {model.feet_words(model.free_start(e))} free, both ending in {k[3]}'
         seen.add(k)
         if e['start_state'] not in data['states'] or e['end_state'] not in data['states']:
             return f'{e["name"]!r}: unknown state {e["start_state"]!r} or {e["end_state"]!r}'
-        if e['leader_free_start'] not in ('L', 'R'):
-            return f'{e["name"]!r}: the free foot must be L or R'
         for s in e['steps']:
             if not model.COUNT_RE.match(str(s.get('count', ''))):
                 return f'{e["name"]!r}: {s.get("count")!r} is not a count label (1, 2, 3&, ...)'
@@ -282,9 +282,9 @@ class H(BaseHTTPRequestHandler):
             data = model.load(model.SKELETONS)
             if start not in data['states']:
                 return self._json({'errors': [f'unknown start state {start!r}'], 'steps': [], 'elements': [], 'start': {}, 'length': 0, 'end_state': start}, 400)
-            comp = model.compose(data, elements, start, leader_free=req.get('leader_free') or None, pad_to_loop=bool(req.get('pad')), groups=groups, ends=ends)
+            comp = model.compose(data, elements, start, leader_free=req.get('leader_free') or None, follower_free=req.get('follower_free') or None,
+                                 pad_to_loop=bool(req.get('pad')), groups=groups, ends=ends)
             comp['loop_beats'] = comp['length']
-            comp['closes'] = (not comp['errors']) and comp['end_state'] == start and comp['end_free'] == comp['start_free'] and comp['length'] > 0
             comp['chained'] = 1
             chain_beats = float(req.get('chain_beats') or 0)
             if req.get('pad') and comp['closes'] and chain_beats > comp['length']:
@@ -295,13 +295,13 @@ class H(BaseHTTPRequestHandler):
                 loop_fillers = [bool(e.get('filler')) for e in comp['elements']]
                 loop_groups = [e.get('group') for e in comp['elements']]
                 loop_ends = [e['end_state'] for e in comp['elements']]   # every repetition dances the versions the first one chose
-                chained = model.compose(data, loop_names * n, start, leader_free=req.get('leader_free') or None, groups=loop_groups * n, ends=loop_ends * n)
+                chained = model.compose(data, loop_names * n, start, leader_free=comp['start_free'], follower_free=comp['start_free_f'], groups=loop_groups * n, ends=loop_ends * n)
                 if not chained['errors']:
                     for k, e in enumerate(chained['elements']):
                         e['filler'] = loop_fillers[k % len(loop_names)]
                     for st in chained['steps']:
                         st['filler'] = chained['elements'][st['element']]['filler']
-                    chained.update(loop_beats=comp['length'], closes=True, chained=n, start_free=comp['start_free'])
+                    chained.update(loop_beats=comp['length'], closes=True, chained=n)
                     comp = chained
             # what the phone shows and says when each element starts (the annotations), for the page's player
             notes = model.expand_annotations(list(req.get('elements') or []), subs) * max(1, int(req.get('repeat', 1)))
@@ -316,11 +316,12 @@ class H(BaseHTTPRequestHandler):
                 comps = req['compositions']
                 subs = req.get('sub_compositions')
                 assert isinstance(comps, list)
+                states = model.load()['states']
                 for c in comps + (subs or []):
-                    assert isinstance(c['name'], str) and c['name'].strip() and isinstance(c['elements'], list) and c['start_state'] in ('side', 'facing', 'reversed_side')
+                    assert isinstance(c['name'], str) and c['name'].strip() and isinstance(c['elements'], list) and c['start_state'] in states
                     for en in c['elements']:
                         pin = model.parse_entry_full(en)[2]
-                        assert pin is None or pin in ('side', 'facing', 'reversed_side'), f'{en!r}: unknown ending {pin!r}'
+                        assert pin is None or pin in states, f'{en!r}: unknown ending {pin!r}'
                     c['repeat'] = max(1, int(c.get('repeat', 1)))
             except Exception as e:
                 return self._send(400, f'bad compositions: {e}')
@@ -354,7 +355,7 @@ class H(BaseHTTPRequestHandler):
                 if not elements:
                     return self._json({'ok': False, 'log': 'nothing to render'}, 400)
                 out_name = f'{slug("_".join(elements))[:60]}_{track}.mp4'
-                cmd += ['--start', req.get('start', 'side')] + (['--end', req['end']] if req.get('end') else []) + list(elements)
+                cmd += ['--start', req.get('start', 'side')] + (['--end', req['end']] if req.get('end') else []) + (['--free', req['free']] if req.get('free') in ('L', 'R', 'LL', 'RR') else []) + list(elements)
             os.makedirs(OUT, exist_ok=True)
             cmd += ['--out', os.path.join(OUT, out_name)]
             try:

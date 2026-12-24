@@ -26,6 +26,10 @@
     <string name="right_free">right foot free</string>
     <string name="left_free_short">left free</string>
     <string name="right_free_short">right free</string>
+    <string name="both_left_free">both left feet free</string>
+    <string name="both_right_free">both right feet free</string>
+    <string name="both_left_free_short">both left</string>
+    <string name="both_right_free_short">both right</string>
     <string name="choose_version">Choose the version</string>
 
     <!-- the dance floor: only what its buttons are called. Everything the floor itself says (the tempo and song menus,

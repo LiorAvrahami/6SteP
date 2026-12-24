@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.jo
 import model, render, view3d
 
 G = {}
+KICK_CM = 25   # how high a kicking foot is drawn (as review.py)
 
 
 def _frame(i):
@@ -23,11 +24,14 @@ def _frame(i):
         tr = G['tracks'][d]; w[d] = render.weights_at(tr, b)
         for f in 'LR':
             ft = tr['tracks'][f]; feet[f'{d}.{f}'] = ft.placement_at(b)
-            for (tl, rel, p, _v), (_a, _b2, q, _c) in zip(ft.landings[1:], ft.landings[:-1]):
+            for tl, rel, *_ in ft.landings[1:]:
                 if rel <= b < tl:
                     lift[f'{d}.{f}'] = 5.0 * math.sin(math.pi * (b - rel) / max(1e-6, tl - rel))
                 elif tl - 0.35 <= b < tl and rel >= tl:           # a step in place still lifts the foot a little
                     lift[f'{d}.{f}'] = 3.0 * math.sin(math.pi * (b - tl + 0.35) / 0.35)
+            a = ft.act_at(b)
+            if a['act'] == 'kick':
+                lift[f'{d}.{f}'] = max(lift.get(f'{d}.{f}', 0.0), KICK_CM * a['lift'])
     img = view3d.scene(feet, w, G['cam'], lift, centre=G['centre'])
     img.save(os.path.join(G['tmp'], f'{i:05d}.jpg'), quality=92)
 

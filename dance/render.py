@@ -10,10 +10,13 @@ the "&" is swing*beat later (0.68 on Hot Swing). The dance starts on the first b
 unless --start-bar is given. One bar of the start position is shown before the first step.
 
 Weight and travel: a foot lands on its count and its weight ramps up over the next 0.3 beat (or less if the next
-step comes sooner) while the other foot's weight ramps down; a foot travels only while its weight is zero, from the
+step of either dancer who landed then comes sooner) while the other foot's weight ramps down; a foot travels only while its weight is zero, from the
 moment it is released until it lands. Opacity = weight over a grey base of 0.2 (user Q7).
 A touch and a kick (model.KINDS) take no weight: the other foot keeps it, and the foot that touched or kicked stays there
 as long as a step takes to settle, then moves on to its next landing. A kick rises on its way and comes down on the next.
+A jump (both feet of a dancer land on one count): both are in the air for JUMP beats at most, and share the weight after it,
+until one of them moves on: then the weight goes over to the other one first, as it does from the neutral stance.
+After a hold a foot waits where it is until TRAVEL beats before its count.
 The same timing is in the editor (index.html) and the app (Timeline.kt).
 """
 import sys, os, json, math, argparse, subprocess, glob
@@ -60,7 +63,8 @@ def smoothstep(u):
 
 class FootTrack:
     """Landings of one foot: list of (t_land, t_release_prev, placement, via, kind). Travel happens in [t_release_prev, t_land],
-    along the curve through the anchors via (the user's, in the editor). kind: None for a step, 'touch' or 'kick'."""
+    along the curve through the anchors via (the user's, in the editor). kind: None for a step, 'touch', 'kick', or 'jump' (a step
+    with which the other foot lands too)."""
     def __init__(self, start_placement):
         self.landings = [(-1e9, -1e9, start_placement, [], None)]
     def index_at(self, t):
@@ -80,20 +84,26 @@ class FootTrack:
                 return (x, y, p[2] + dh * u)
         return p
     def act_at(self, t):
-        """What the foot shows without weight: {'act': None | 'touch' | 'kick', 'lift', 'touch', 'ring'} as draw.draw_foot takes them.
-        A kick's height grows on the way to it and goes on the way to the next landing (between two kicks it dips half way);
-        a touch shows from its landing until the foot is on its way again, or until the weight comes onto it where it is."""
+        """What the foot shows without weight: {'act': None | 'touch' | 'kick', 'lift', 'touch', 'line', 'ring'} as draw.draw_foot takes
+        them. A kick's height grows on the way to it and goes on the way to the next landing (between two kicks it dips half way);
+        a touch shows from its landing until the foot is on its way again, or until the weight comes onto it where it is. Out of a
+        touch into the air the outline stays (a kick has one too) while the touch's dot fades."""
         i = self.index_at(t); tl, tr, p, _v, kind = self.landings[i]
         nxt = self.landings[i + 1] if i + 1 < len(self.landings) else None
         going = nxt is not None and t >= nxt[1]
         u = (t - nxt[1]) / max(1e-6, nxt[0] - nxt[1]) if going else 0.0
+        mark = 1 - smoothstep(u / TOUCH_FADE) if going else 1.0
+        air = lambda lift, line: {'act': 'kick', 'lift': lift, 'touch': mark if kind == 'touch' else 0.0, 'line': line if kind == 'touch' else lift}
+        if going and nxt[4] == 'jump' and kind != 'kick':   # both feet are off the floor: drawn as a low kick is
+            lift = JUMP_LIFT * math.sin(math.pi * u)
+            if lift > 0.001:
+                return air(lift, max(lift, mark))
         if kind == 'kick' or (going and nxt[4] == 'kick'):
             s = smoothstep(u)
             lift = 1.0 if not going else (1 - KICK_DIP * math.sin(math.pi * u) if kind == 'kick' and nxt[4] == 'kick' else (1 - s if kind == 'kick' else s))
             if lift > 0.001:
-                return {'act': 'kick', 'lift': lift}
+                return air(lift, 1.0)
         if kind == 'touch':
-            mark = 1 - smoothstep(u / TOUCH_FADE) if going else 1.0
             return {'act': 'touch', 'touch': mark, 'ring': (t - tl) / RING_BEATS if t - tl < RING_BEATS else None}
         if i > 0 and kind is None and self.landings[i - 1][4] == 'touch' and tr >= tl and t - tl < RAMP:   # a step where it touched
             return {'act': 'touch', 'touch': 1 - smoothstep((t - tl) / RAMP), 'ring': None}
@@ -102,58 +112,58 @@ class FootTrack:
 KICK_DIP = 0.5        # how far a foot comes down between two kicks, of a kick's height
 TOUCH_FADE = 0.35     # of its way to the next landing: by then a touch's mark is gone
 RING_BEATS = 0.5      # a tap's ring spreads for this long
+JUMP_LIFT = 0.6       # how high the feet are in the middle of a jump, of a kick's height
+SHIFT = 0.3           # beats: the weight of a stand on both feet moving onto the standing foot, before the other one leaves
+SHIFT_FRACTION = 0.2  # at most this fraction of the gap between the dancer's landings (after a jump)
+TRAVEL = 1.7          # beats: the longest a foot is on its way (what two beats between landings leave it)
+JUMP = 0.6            # beats: the longest a jump is in the air, and the first foot of the dance on its way
 
 def build_tracks(comp, swing):
-    """Per dancer: foot tracks and the weight function."""
+    """Per dancer: the foot tracks, and how the weight moves: (from, to, {'L', 'R'} after it), in order."""
+    rows = {'L': [], 'F': []}   # the dancer's steps by the moment they land: one, or two (a jump)
+    for s in sorted(comp['steps'], key=lambda s: s['t']):
+        g = rows[s['dancer']]
+        if g and abs(g[-1][0]['t'] - s['t']) < 1e-6: g[-1].append(s)
+        else: g.append([s])
+    # how long a landing takes to settle: the weight moves onto a step for that long, and only then the next foot leaves. What
+    # lands together settles together, by the dancer whose next step comes sooner: so there is an instant at which both stand
+    moment, settles = lambda t: round(t * 1e6), {}
+    for mine in rows.values():
+        for g, nxt in zip(mine, mine[1:] + [None]):
+            k, gap = moment(g[0]['t']), nxt[0]['t'] - g[0]['t'] if nxt else 2.0
+            settles[k] = min(settles.get(k, RAMP), RAMP_FRACTION * gap)
     out = {}
     for d in 'LF':
-        steps = [s for s in comp['steps'] if s['dancer'] == d]
-        steps.sort(key=lambda s: s['t'])
-        tracks = {'L': FootTrack(comp['start'][f'{d}.L']), 'R': FootTrack(comp['start'][f'{d}.R'])}
-        w0 = 'R' if d == 'L' else 'L'   # leader starts weight on R, follower on L (6-beat_rhythm.html)
-        # how long each landing takes to settle: the weight moves onto a step for that long, and only then the next foot leaves
-        settle = []
-        for i, s in enumerate(steps):
-            nxt = steps[i + 1]['t'] if i + 1 < len(steps) else s['t'] + 2.0
-            settle.append(min(RAMP, RAMP_FRACTION * (nxt - s['t'])))
-        ramps = [(s['t'], settle[i], s['foot']) for i, s in enumerate(steps) if model.takes_weight(s)]   # (t_land, ramp, foot gaining)
-        for i, s in enumerate(steps):
-            if i == 0:
-                release = s['t'] - 0.6   # the first step: the free foot starts moving just before its count
-            else:
-                release = steps[i - 1]['t'] + settle[i - 1]
-            tr = tracks[s['foot']]
-            prev, kind = tr.landings[-1][2], s.get('kind') or None
-            if dist(prev, (s['x'], s['y'])) < 0.5 and abs(prev[2] - s['heading']) < 0.5 and 'kick' not in (kind, tr.landings[-1][4]):
-                release = s['t']  # replace: no travel (a kick on the spot does go up and down)
-            tr.landings.append((s['t'], min(release, s['t']), (s['x'], s['y'], s['heading']), list(s.get('via') or []), kind))
-        # before the first step: the neutral stance, weight on both feet; it moves onto the foot that stays (the other one
-        # steps first) over SHIFT beats, ending as the first foot leaves (user 2026-10-19)
-        if steps:
-            w0 = 'R' if steps[0]['foot'] == 'L' else 'L'
-            shift_end = tracks[steps[0]['foot']].landings[1][1]
-        else:
-            shift_end = -1e9
-        out[d] = {'tracks': tracks, 'ramps': ramps, 'w0': w0, 'shift_end': shift_end}
+        tracks, landings = {'L': FootTrack(comp['start'][f'{d}.L']), 'R': FootTrack(comp['start'][f'{d}.R'])}, rows[d]
+        shifts, on = [], {'L': 0.5, 'R': 0.5}   # before the first step: the neutral stance, weight on both feet (user 2026-10-19)
+        was, settle = None, 0.0                  # the landing before, and how long it took to settle
+        for g in landings:
+            t = g[0]['t']; moving = {s['foot'] for s in g}; lands = {s['foot'] for s in g if model.takes_weight(s)}
+            jump = len(lands) == 2
+            # a foot leaves once the landing before it has settled; one that carries weight first gives it to the other
+            loaded = any(on[f] > 0 for f in moving)
+            shift = SHIFT if was is None else min(SHIFT, SHIFT_FRACTION * (t - was)) if loaded else 0.0
+            release = t - JUMP if was is None else max(was + settle + shift, t - (JUMP if len(moving) == 2 else TRAVEL))
+            leaves = t
+            for s in g:
+                tr = tracks[s['foot']]; prev, kind = tr.landings[-1][2], s.get('kind') or ('jump' if jump else None)
+                still = dist(prev, (s['x'], s['y'])) < 0.5 and abs(prev[2] - s['heading']) < 0.5 and not jump and 'kick' not in (kind, tr.landings[-1][4])
+                away = t if still else min(release, t)   # replace: no travel (a kick or a jump on the spot does go up and down)
+                tr.landings.append((t, away, (s['x'], s['y'], s['heading']), list(s.get('via') or []), kind)); leaves = min(leaves, away)
+            if loaded:
+                on = {f: 0.0 if f in moving else 1.0 for f in 'LR'}; shifts.append((leaves - shift, leaves, on))
+            was, settle = t, settles[moment(t)]
+            if lands:
+                on = {f: 1.0 / len(lands) if f in lands else 0.0 for f in 'LR'}; shifts.append((t, t + settle, on))
+        out[d] = {'tracks': tracks, 'shifts': shifts}
     return out
 
-SHIFT = 0.3   # beats: the neutral stance's weight moving onto the standing foot before the first step
-
 def weights_at(dancer_tracks, t):
-    w0 = dancer_tracks['w0']
-    w = {'L': 0.0, 'R': 0.0}; w[w0] = 1.0
-    se = dancer_tracks.get('shift_end', -1e9)
-    if t < se:
-        u = smoothstep((t - (se - SHIFT)) / SHIFT); other = 'R' if w0 == 'L' else 'L'
-        w[w0] = 0.5 + 0.5 * u; w[other] = 0.5 - 0.5 * u
-        return w
-    for tl, ramp, foot in dancer_tracks['ramps']:
-        if t < tl: break
-        u = smoothstep((t - tl) / max(1e-6, ramp))
-        other = 'R' if foot == 'L' else 'L'
-        w[foot] = max(w[foot], u) if u < 1 else 1.0
-        w[other] = min(w[other], 1 - u) if u < 1 else 0.0
-        if u >= 1: w[foot], w[other] = 1.0, 0.0
+    w = {'L': 0.5, 'R': 0.5}
+    for t0, t1, to in dancer_tracks['shifts']:
+        if t < t0: break
+        u = smoothstep((t - t0) / max(1e-6, t1 - t0))
+        w = {f: w[f] + (to[f] - w[f]) * u for f in 'LR'}
     return w
 
 def hands_at(comp, t):
@@ -188,6 +198,7 @@ def main():
     ap.add_argument('elements', nargs='*')
     ap.add_argument('--start', default='side')
     ap.add_argument('--end', default=None, help='the version of the elements that ends in this state (when several start alike)')
+    ap.add_argument('--free', default=None, choices=['L', 'R', 'LL', 'RR'], help='the feet that are free at the start: his left (and her right), his right, both left, both right')
     ap.add_argument('--track', default='hot', choices=list(TRACKS))
     ap.add_argument('--out', default=os.path.join(model.HERE, 'out', 'sequence.mp4'))
     ap.add_argument('--fps', type=int, default=30)
@@ -201,7 +212,7 @@ def main():
     data = model.load(a.file)
     if a.list:
         for e in data['elements']:
-            print(f"{e['name']:35s} from {e['start_state']:14s} -> {e['end_state']:14s} leader free {e.get('leader_free_start','L')}  {e['beats']} beats")
+            print(f"{e['name']:35s} from {e['start_state']:14s} -> {e['end_state']:14s} free {model.feet_key(model.free_start(e)):2s}  {e['beats']} beats")
         return
     if a.composition:
         comp_def = model.find_composition(a.composition)
@@ -216,7 +227,7 @@ def main():
     grid, mp3 = load_grid(a.track)
     swing = float(grid.get('swing', model.DEFAULT_SWING))
     ends = getattr(a, 'ends', None) or ([a.end] * len(a.elements) if a.end else None)
-    comp = model.compose(data, a.elements, a.start, swing, groups=getattr(a, 'groups', None), ends=ends)
+    comp = model.compose(data, a.elements, a.start, swing, leader_free=a.free and a.free[0], follower_free=a.free and a.free[1:] or None, groups=getattr(a, 'groups', None), ends=ends)
     for err in comp['errors']:
         print('ERROR', err)
     if comp['errors']:

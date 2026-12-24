@@ -680,14 +680,14 @@ class DanceFloorTest {
         repeat(3) { r.floor.swipe(true); r.run(300.0) }
         var sc = r.host.scene!!
         assertEquals("3", sc.count)
-        assertEquals(listOf(Pair(Texts.KICK, Colors.INK)), sc.kindWords(), "both kick on 3: one word under the count")
+        assertEquals(listOf(Pair(Texts.KICK, Colors.INK)), sc.doing(), "both kick on 3: one word under the count")
         assertEquals(setOf("L.L", "F.R"), sc.acts.keys, "his left and her right are up")
         assertTrue(sc.acts.values.all { it.kind == Kind.KICK && it.lift > 0.99 && it.ring == null })
         assertEquals(2, sc.arrows.size, "an arrow for each foot that swung out")
         assertTrue(sc.weights['L']!!['R']!! > 0.99 && sc.weights['F']!!['L']!! > 0.99, "the weight stays on the other foot: ${sc.weights}")
         r.floor.swipe(true); r.run(300.0); sc = r.host.scene!!
         assertEquals("4", sc.count)
-        assertTrue(sc.kindWords().isEmpty() && sc.acts.isEmpty(), "on 4 the same feet step: ${sc.acts}")
+        assertTrue(sc.doing().isEmpty() && sc.acts.isEmpty(), "on 4 the same feet step: ${sc.acts}")
         assertTrue(sc.weights['L']!!['L']!! > 0.99, "and take the weight")
     }
 
@@ -697,11 +697,11 @@ class DanceFloorTest {
             r.floor.swipe(true)
             r.run(300.0) { assertTrue(r.host.scene!!.acts.values.all { a -> a.ring == null }, "no ring while the feet travel to a stop") }
         }
-        assertEquals(listOf(Pair(Texts.TOUCH, Colors.INK)), r.host.scene!!.kindWords())
+        assertEquals(listOf(Pair(Texts.TOUCH, Colors.INK)), r.host.scene!!.doing())
         r.floor.swipe(false); r.run(300.0)
         r.floor.playPause()
         var most = -1.0; var words = 0
-        r.run(1000.0) { val sc = r.host.scene!!; for (a in sc.acts.values) a.ring?.let { most = maxOf(most, it) }; words += sc.kindWords().size }
+        r.run(1000.0) { val sc = r.host.scene!!; for (a in sc.acts.values) a.ring?.let { most = maxOf(most, it) }; words += sc.doing().size }
         assertTrue(most > 0.9, "the ring spreads after the tap: $most")
         assertEquals(0, words, "no word under the count while it plays: it would come and go too fast to read")
     }
@@ -717,5 +717,71 @@ class DanceFloorTest {
             assertTrue(abs(kotlin.math.hypot(a.x - b.x, a.y - b.y) - DanceData.STANCE) < 1e-6, "the touching foot of $d stands beside the other one: $a, $b")
         }
         assertTrue(sc.acts.isEmpty())
+    }
+
+    /** step forward to the next stop whose picture shows `count` */
+    private fun Rig.stepTo(count: String) { repeat(40) { floor.swipe(true); run(300.0); if (host.scene!!.count == count) return }; error("no stop $count") }
+
+    /** a loop's later rounds begin at beats whose last digits differ: the word and the arrows of an "&" must still be there */
+    @Test fun aStopSaysItInTheLaterRoundsOfALoopToo() {
+        // one that closes (chained into a long loop), and one that does not (danced again from its start after two beats)
+        class Case(val name: String, val data: DanceData, val count: String, val words: List<String>, val arrows: Int)
+        for (c in listOf(Case("test kicks", made, "7&", listOf(Texts.KICK), 0), Case("he goes on sooner", apart, "1&", listOf(Texts.KICK, Texts.TOUCH), 2))) {
+            val r = rig(c.name, kind = Piece.ELEMENT, data = c.data, tempo = 6000.0)
+            r.floor.playPause()
+            for (pause in 1..60) {
+                r.run(140.0)   // fourteen beats
+                r.floor.playPause()
+                assertFalse(r.floor.playing)
+                r.stepTo(c.count)
+                val sc = r.host.scene!!; val at = "${c.name}, ${c.count}, after beat ${r.player.beatNow()}"
+                assertEquals(c.words, sc.doing().map { it.first }, at)
+                assertEquals(c.words.toSet(), sc.acts.values.map { it.kind.word }.toSet(), at)
+                assertEquals(c.arrows, sc.arrows.size, "$at: an arrow for a foot that swung out, none for one that kicks again in the same place")
+                r.floor.playPause()
+            }
+        }
+    }
+
+    /** made-up elements in which the two do not move at the same moments */
+    private val apart = DanceData.parse(File("../dance/editor/test/acts_ref.json").readText().let { text ->
+        fun step(count: String, d: Char, f: Char, x: Int, y: Int, kind: String = "null") = """{"count": "$count", "dancer": "$d", "foot": "$f", "x": $x, "y": $y, "heading": 0, "kind": $kind}"""
+        fun element(name: String, beats: Int, vararg steps: String) = """{"name": "$name", "start_state": "side", "end_state": "side", "beats": $beats, "leader_free_start": "L", "hands": [], "winding": true, "steps": [${steps.joinToString()}]}"""
+        val states = Regex("\"states\": (\\{.*?\\}), \"elements\"").find(text)!!.groupValues[1]
+        """{"states": $states, "elements": [${element("both", 4, step("1", 'L', 'L', 0, 10), step("1", 'F', 'R', 54, 10), step("2", 'L', 'R', 20, 10), step("2", 'F', 'L', 34, 10),
+            step("3", 'L', 'L', 0, 0), step("3", 'F', 'R', 54, 0), step("4", 'L', 'R', 20, 0), step("4", 'F', 'L', 34, 0))},
+            ${element("she touches last", 4, step("1", 'L', 'L', 0, 10), step("1", 'F', 'R', 54, 10), step("2", 'L', 'R', 20, 10), step("2", 'F', 'L', 34, 10),
+            step("3", 'L', 'L', 0, 0), step("4", 'L', 'R', 20, 0), step("4", 'F', 'R', 60, 50, "\"touch\""))},
+            ${element("she waits", 4, step("1", 'L', 'L', 0, 10), step("2", 'L', 'R', 20, 10), step("3", 'L', 'L', 0, 0), step("4", 'L', 'R', 20, 0),
+            step("3", 'F', 'R', 54, 10), step("4", 'F', 'L', 34, 10))},
+            ${element("he goes on sooner", 4, step("1", 'L', 'L', 0, 0), step("1", 'F', 'R', 54, 0), step("1&", 'L', 'R', 20, 40, "\"kick\""), step("1&", 'F', 'L', 34, 40, "\"touch\""),
+            step("2", 'L', 'R', 20, 0), step("3", 'L', 'L', 0, 0), step("3", 'F', 'L', 34, 0), step("4", 'L', 'R', 20, 0), step("4", 'F', 'R', 54, 0))}]}"""
+    })
+
+    /** a dancer who waits when the part begins, and whose foot was out in a touch before it, stays where the lead-in stood */
+    @Test fun nobodysFootJumpsWhenAPartBeginsAfterItsLeadIn() {
+        val r = rig("it", data = apart, store = dance("both", "she touches last", "she waits", "both"), tempo = 120.0)
+        r.floor.playPause(); r.run(2500.0)
+        while (true) { r.floor.swipe(true); r.run(20.0); if (r.host.scene!!.title.contains("she waits")) break }   // into the part in which she stands still for two beats
+        var last = r.host.scene!!.feet; var parted = false; var most = 0.0
+        r.run(3500.0) {
+            val sc = r.host.scene!!
+            for ((k, p) in sc.feet) most = maxOf(most, kotlin.math.hypot(p.x - last[k]!!.x, p.y - last[k]!!.y))
+            last = sc.feet; if (sc.title == "she waits" && sc.count == "2") parted = true
+        }
+        assertTrue(parted, "the part was danced: ${r.host.scene!!.title}")
+        assertTrue(most < 4.0, "no foot moves further than this in 10 ms: $most cm")
+    }
+
+    /** the picture of a stop is taken before anybody goes on: a kick on 1& is still up when only she waits until 3 */
+    @Test fun aStopStandsStillForBoth() {
+        val r = rig("he goes on sooner", kind = Piece.ELEMENT, data = apart)
+        r.stepTo("1&")
+        val sc = r.host.scene!!; val foot = sc.feet["L.R"]!!
+        assertTrue(abs(foot.x - 20) < 0.1 && abs(foot.y - 40) < 0.1, "his foot is where it kicks, not on its way to 2: $foot")
+        assertTrue(sc.acts["L.R"]!!.let { it.kind == Kind.KICK && it.lift > 0.99 }, "up in the air: ${sc.acts}")
+        assertEquals(Kind.TOUCH, sc.acts["F.L"]!!.kind)
+        assertEquals(listOf(Pair(Texts.KICK, Colors.LEADER), Pair(Texts.TOUCH, Colors.FOLLOWER)), sc.doing())
+        for (d in listOf('L', 'F')) assertTrue(sc.weights[d]!!.values.any { it > 0.999 }, "each stands on the other foot: ${sc.weights}")
     }
 }

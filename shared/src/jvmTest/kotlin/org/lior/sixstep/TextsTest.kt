@@ -26,6 +26,8 @@ class TextsTest {
             "elements" to Texts.ELEMENTS, "compositions" to Texts.COMPOSITIONS, "building_blocks" to Texts.BUILDING_BLOCKS,
             "left_free" to Texts.LEFT_FREE, "right_free" to Texts.RIGHT_FREE, "left_free_short" to Texts.LEFT_FREE_SHORT,
             "right_free_short" to Texts.RIGHT_FREE_SHORT, "choose_version" to Texts.CHOOSE_VERSION,
+            "both_left_free" to Texts.BOTH_LEFT_FREE, "both_right_free" to Texts.BOTH_RIGHT_FREE,
+            "both_left_free_short" to Texts.BOTH_LEFT_FREE_SHORT, "both_right_free_short" to Texts.BOTH_RIGHT_FREE_SHORT,
             "play" to Texts.PLAY, "pause" to Texts.PAUSE, "tempo" to Texts.TEMPO, "song" to Texts.SONG,
             "mute" to Texts.MUTE, "unmute" to Texts.UNMUTE, "back" to Texts.BACK, "start" to Texts.START,
             "heart_note" to Texts.HEART_NOTE, "heart_beer" to Texts.HEART_BEER, "email_me" to Texts.EMAIL_ME,

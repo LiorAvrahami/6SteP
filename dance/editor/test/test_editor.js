@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '..', '..');   // dance/
 const html = fs.readFileSync(ROOT + '/editor/index.html', 'utf8');
 let js = html.match(/<script>([\s\S]*)<\/script>/)[1];
 js = js.replace('(function () {', 'globalThis.__editor = (function () {');
-js = js.replace(/\}\)\(\);\s*$/, '  return { get sel() { return sel; }, get data() { return data; }, get ei() { return ei; }, get view() { return view; }, get mode() { return mode; }, get compView() { return compView; }, get comps() { return comps; }, px, world, elem, flipTurn, curveAt, parseEntryFull, makeEntry, get arrowHits() { return arrowHits; }, get anchorHits() { return anchorHits; }, buildTimeline, placementAt, weightsAt, actAt, heelOf, get overlayKind() { return overlayKind; } };\n})();');
+js = js.replace(/\}\)\(\);\s*$/, '  return { get undo() { return undo; }, get sel() { return sel; }, get data() { return data; }, get ei() { return ei; }, get view() { return view; }, get mode() { return mode; }, get compView() { return compView; }, get comps() { return comps; }, px, world, elem, flipTurn, curveAt, parseEntryFull, makeEntry, get arrowHits() { return arrowHits; }, get anchorHits() { return anchorHits; }, buildTimeline, placementAt, weightsAt, actAt, heelOf, get overlayKind() { return overlayKind; } };\n})();');
 
 class El {
   constructor(tag) { this.tagName = tag.toUpperCase(); this.listeners = {}; this.children = []; this._cls = new Set(); this.classList = { add: c => this._cls.add(c), remove: c => this._cls.delete(c), has: c => this._cls.has(c), toggle: (c, on) => on ? this._cls.add(c) : this._cls.delete(c) }; this.style = {}; this.value = ''; this.textContent = ''; this.title = ''; this.width = 1000; this.height = 700; this.disabled = false; this.src = ''; this.max = '0'; }
@@ -51,6 +51,8 @@ const fetch = async (url, opts) => {
     return { ok: true, json: async () => ({ steps: [], elements: [], start: {}, start_hands: [], end_state: st, end_free: 'L', length: 0, errors: errs }) }; }
   if (url === '/api/save') { saved = JSON.parse(opts.body); return { ok: true, text: async () => 'saved' }; }
   if (url === '/api/render') { rendered = JSON.parse(opts.body); return { ok: true, json: async () => ({ ok: true, url: '/out/test.mp4', log: '' }) }; }
+  if (url.startsWith('/api/track/')) return { ok: true, json: async () => ({ swing: 0.67, duration: 60, bars: [4], beats: Array.from({ length: 100 }, (_, i) => i * 0.5) }) };
+  if (url.startsWith('/music/')) return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) };
   if (url === '/api/version') return { ok: true, json: async () => ({ stale: false }) };
   return { ok: true, text: async () => 'stub' };
 };
@@ -260,8 +262,8 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
   pick('insert the first count');
   $('rows').children[0].dispatch('contextmenu', { clientX: 10, clientY: 10 });
   const item = txt => menu().find(c => c.textContent.startsWith(txt)), off = txt => item(txt).className === 'off';
-  assert(off('make 1 half a count') && off('make 1 a step') && !off('make 1 a touch') && !off('make 1 a kick') && off('switch left and right after 1') && menu()[menu().length - 1].textContent.startsWith('put her last step'),
-    'right-click on the only count: "half after previous" and "a step" are off, a touch and a kick are offered (it is also the last count)');
+  assert(off('make 1 half a count') && off('make 1 a step') && !off('make 1 a touch') && !off('make 1 a kick') && off('switch left and right after 1') && !off('put her last step') && !off('hold: one more beat') && off('one held beat less'),
+    'right-click on the only count: "half after previous" and "a step" are off, a touch and a kick are offered (it is also the last count: her last step, a hold)');
   pick('insert a count after 1');
   const lineup = () => E.elem().steps.map(x => x.count + x.dancer + x.foot).join(' ');
   assert(lineup() === '1LL 1FR 2LR 2FL' && E.elem().beats === 2, 'add count twice: each dancer\'s free foot in place, alternating: ' + lineup());
@@ -488,10 +490,63 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
   assert(E.elem().steps[5].kind === 'touch', 'with "follower mirrors leader" her step becomes a touch with his');
   await tick(500);
   assert(saved && saved.elements.find(e => e.name === 'kick test').steps.filter(s => s.kind === 'kick').length === 2, 'the kinds are saved with the element');
+  // what the reviewers of the kicks found (2026-12-24)
+  { document.dispatchKey({ key: 'z', ctrlKey: true }); assert(!E.elem().steps[5].kind, 'count 3 is a step again'); }
+  const K = () => E.elem().steps, rowEl = i => $('rows').children[i], ctrlZ = () => document.dispatchKey({ key: 'z', ctrlKey: true });
+  rowEl(0).dispatch('click', {});
+  { const s0 = K()[0], q = E.px([s0.x, s0.y]), undoLen = E.undo.length;
+    els['floor'].dispatch('mousedown', { button: 0, clientX: q[0], clientY: q[1] }); window.dispatch('mousemove', { clientX: q[0], clientY: q[1] - 10 * E.view.scale });
+    document.dispatchKey({ key: 't' }); document.dispatchKey({ key: 'Delete' }); document.dispatchKey({ key: 'z', ctrlKey: true });
+    assert(!s0.kind && K()[0] === s0 && E.undo.length === undoLen + 1, 'while a foot is dragged the keys t, Delete and ctrl-z do nothing');
+    window.dispatch('mouseup', {}); const at0 = [s0.x, s0.y]; window.dispatch('mousemove', { clientX: q[0] + 99, clientY: q[1] + 99 });
+    assert(s0.x === at0[0] && s0.y === at0[1], 'and the foot stays where it was let go'); ctrlZ(); }
+  { rowEl(2).dispatch('click', {}); const f = K()[3], keep = JSON.stringify([f.x, f.y, f.heading]); f.x += 7; const moved = f.x, undoLen = E.undo.length;
+    document.dispatchKey({ key: 'k' }); assert(E.undo.length === undoLen && f.x === moved, 'making a kick a kick changes nothing, also with the mirror box ticked');
+    document.dispatchKey({ key: 't' }); assert(K()[2].kind === 'touch' && K()[3].kind === 'touch' && K()[3].x === moved, 'a new kind leaves her foot where it was put by hand, and gives her the kind with his');
+    ctrlZ(); K()[3].x = JSON.parse(keep)[0]; }
+  { const gone = K().findIndex(s => s.count === '2' && s.dancer === 'F'); E.undo.length = 0; const all = JSON.stringify(E.data.elements); K().splice(gone, 1); rowEl(2).dispatch('click', {});
+    $('rows').children.length = 0; els['element'].dispatch('change', { target: { value: 'kick test' } }); rowEl(2).children[3].dispatch('dblclick', {});
+    assert(K()[2].count === '2' && K()[3].count === '2' && K()[3].dancer === 'F' && K()[2].kind === undefined, 'with the mirror box, her missing row comes in at its own count: ' + K().slice(0, 6).map(s => s.count + s.dancer + s.foot).join(' '));
+    E.data.elements.splice(0, E.data.elements.length, ...JSON.parse(all)); E.undo.length = 0; els['element'].dispatch('change', { target: { value: 'kick test' } }); }
+  $('mirrorChk').checked = false; $('mirrorChk').dispatch('change', {});
+  { const c = String(K()[0].count), f0 = feetOf('3'), before = JSON.stringify(E.data.elements); rowEl(0).children[3].dispatch('dblclick', {});   // only his count 1 becomes a touch
+    assert(K()[0].kind === 'touch' && !K()[1].kind && /moves his (left|right) foot, but/.test($('status').textContent), 'his touch alone makes only his later feet wrong');
+    rowMenu(0); pick('switch left and right after 1'); const now = K().filter(s => s.count === '2').map(s => s.dancer + s.foot).join(' ');
+    assert(/^his left and right are switched/.test($('status').textContent) && !/is free/.test($('status').textContent) && now === 'LL FL', 'the advice repairs his feet and leaves hers alone: ' + now);
+    E.data.elements.splice(0, E.data.elements.length, ...JSON.parse(before)); els['element'].dispatch('change', { target: { value: 'kick test' } }); }
   // the end position goes by the last steps that carry the weight, not by a touch after them
   rowMenu(E.elem().steps.length - 1); pick('insert a touch after 6'); rowMenu(E.elem().steps.length - 1);
   const f6 = E.elem().steps.filter(s => s.count === '6'); f6[1].x += 20; pick('put her last step');
   assert(near(f6[1].x - f6[0].x, 54, 0.2) && E.elem().steps.slice(-1)[0].count === '7', '"put her last step ..." moves her last step, not the touch after it');
+  // a hold: beats at the end on which nothing moves
+  { const n = E.elem().beats, last = () => K().length - 1; rowMenu(last()); pick('hold: one more beat'); rowMenu(last()); pick('hold: one more beat');
+    assert(E.elem().beats === n + 2 && $('hold').children.length === 2 && /count 8: nothing moves/.test($('hold').children[0].children[0].textContent), 'two held beats at the end: ' + E.elem().beats + ' beats, and the table shows them');
+    rowMenu(last()); pick('insert a count after 7');
+    assert(E.elem().beats === n + 2 && $('hold').children.length === 1, 'a count added at the end takes the place of a held beat: ' + E.elem().beats);
+    rowMenu(0); pick('insert a count after 1'); assert(E.elem().beats === n + 3 && $('hold').children.length === 1, 'a count added in the middle makes it longer and keeps the hold: ' + E.elem().beats);
+    rowMenu(last()); pick('one held beat less'); assert(E.elem().beats === n + 2 && !$('hold').children.length, 'and the hold can go again'); ctrlZ(); ctrlZ(); ctrlZ(); ctrlZ(); ctrlZ();
+    assert(E.elem().beats === n && !$('hold').children.length, 'ctrl-z takes the held beats back'); }
+  // a jump: a landing on both feet is two steps of one dancer on one count, and then either foot may go
+  { const n = K().length; rowMenu(0); pick('land 1 on both feet'); const g = K().filter(s => s.count === '1').map(s => s.dancer + s.foot).join(' ');
+    assert(K().length === n + 2 && g === 'LL LR FR FL' && K().every(s => s.count !== '1' || !s.kind) && !/is free/.test($('status').textContent), 'count 1 lands on both feet of both: ' + g);
+    rowMenu(0); assert(off('land 1 on both feet'), 'it is a jump already');
+    pick('switch left and right after 1'); assert(!/is free/.test($('status').textContent), 'after a jump the next step may be on either foot'); ctrlZ(); ctrlZ(); assert(K().length === n, 'ctrl-z takes the jump back'); }
+  $('deleteElem').dispatch('click', {});
+  // both dancers on the same foot (hand to hand, side by side): she does what he does, from her own place
+  $('newElem').dispatch('click', {}); $('feName').value = 'same foot test'; $('feStart').value = 'side'; $('feFree').value = 'RR'; $('feEnd').value = 'side'; $('feFrom').value = '';
+  $('feOk').dispatch('click', {});
+  assert(E.elem().leader_free_start === 'R' && E.elem().follower_free_start === 'R', 'a figure that both begin with the right foot');
+  assert(/both on the right foot/.test($('variant').children[0].textContent), 'the starting-condition dropdown says so: ' + $('variant').children[0].textContent);
+  $('head').dispatch('contextmenu', { clientX: 10, clientY: 10 }); pick('insert the first count'); rowMenu(0); pick('insert a kick after 1');
+  assert(feetOf('1') === 'LR FR' && feetOf('2') === 'LL FL', 'both begin with the right foot and kick with the left: ' + feetOf('1') + ', ' + feetOf('2'));
+  $('mirrorChk').checked = true; $('mirrorChk').dispatch('change', {}); rowEl(0).dispatch('click', {});
+  { const st = K()[0], q = E.px([st.x, st.y]); els['floor'].dispatch('mousedown', { button: 0, clientX: q[0], clientY: q[1] }); window.dispatch('mousemove', { clientX: q[0] + 6 * E.view.scale, clientY: q[1] + 30 * E.view.scale }); window.dispatch('mouseup', {});
+    assert(near(st.x, 26) && near(st.y, -30) && near(K()[1].x, 60) && near(K()[1].y, -30) && K()[1].foot === 'R', `"follower mirrors leader": her right foot does what his does, from her own place (${K()[1].x},${K()[1].y})`); }
+  await tick(500); assert(saved.elements.find(e => e.name === 'same foot test').follower_free_start === 'R' && !saved.elements.some(e => e.name !== 'same foot test' && 'follower_free_start' in e), 'her own free foot is saved only where it is not the mirror of his');
+  { const m = composeCalls.length, src = { connect() {}, start() {}, stop() {}, disconnect() {} };   // a stand-in for the browser's sound
+    window.AudioContext = class { constructor() { this.state = 'running'; this.currentTime = 0; this.destination = {}; } createBufferSource() { return Object.assign({}, src); } createGain() { return { connect() {}, gain: {} }; } async decodeAudioData() { return { duration: 60 }; } };
+    $('play').dispatch('click', {}); await tick(100); const req = composeCalls.slice(m).find(c => c.pad);
+    assert(req && req.leader_free === 'R' && req.follower_free === 'R', 'play asks for both right feet'); if ($('play').textContent === 'stop') $('play').dispatch('click', {}); delete window.AudioContext; }
   $('deleteElem').dispatch('click', {});
   // the moving picture is the one render.py makes (acts_ref.json, from make_acts_ref.py)
   const aref = JSON.parse(fs.readFileSync(path.join(__dirname, 'acts_ref.json'), 'utf8'));
@@ -499,7 +554,7 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     const tl = E.buildTimeline(aref.swing, JSON.parse(JSON.stringify(sq.composed))); let worst = 0, wrong = 0;
     for (const f of sq.frames) for (const k of ['L.L', 'L.R', 'F.L', 'F.R']) {
       const [d, s] = k.split('.'), p = E.placementAt(tl.tracks[d].tracks[s], f.b), w = E.weightsAt(tl.tracks[d], f.b)[s], a = E.actAt(tl.tracks[d].tracks[s], f.b), r = f[k];
-      worst = Math.max(worst, Math.abs(p[0] - r[0]), Math.abs(p[1] - r[1]), Math.abs(p[2] - r[2]), Math.abs(w - r[3]), Math.abs((a.lift || 0) - r[5]), Math.abs((a.touch || 0) - r[6]), Math.abs((a.ring === undefined || a.ring === null ? -1 : a.ring) - r[7]));
+      worst = Math.max(worst, Math.abs(p[0] - r[0]), Math.abs(p[1] - r[1]), Math.abs(p[2] - r[2]), Math.abs(w - r[3]), Math.abs((a.lift || 0) - r[5]), Math.abs((a.touch || 0) - r[6]), Math.abs((a.ring === undefined || a.ring === null ? -1 : a.ring) - r[7]), Math.abs((a.line || 0) - r[8]));
       if ((a.act || '') !== r[4]) wrong++;
     }
     assert(worst < 2e-3 && !wrong, `${sq.elements.join(' + ')}: ${sq.frames.length} moments as render.py makes them (worst difference ${worst.toExponential(1)}, ${wrong} other signs)`);

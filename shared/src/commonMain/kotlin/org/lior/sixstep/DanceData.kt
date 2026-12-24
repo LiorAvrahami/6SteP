@@ -10,6 +10,25 @@ import kotlin.math.sin
 /** cm, top view: x to the leader's starting right, y to his starting front; heading in degrees, clockwise from +y. */
 data class Placement(val x: Double, val y: Double, val h: Double)
 
+/** a dancer's other foot */
+fun otherFoot(foot: Char): Char = if (foot == 'L') 'R' else 'L'
+
+/** an angle in degrees as -180 .. 180 (model.norm_angle) */
+fun normAngle(a: Double): Double = (a + 180.0).mod(360.0) - 180.0
+
+/** Which feet are free, that is, which foot of each dancer moves next: his and hers, each "L" or "R", or "LR" (either) after a
+ *  landing on both feet. Hers is the mirror of his unless they dance on the same foot, as in much of the Charleston. */
+data class Free(val his: String, val hers: String) {
+    constructor(his: Char, hers: Char = otherFoot(his)) : this(his.toString(), hers.toString())
+    operator fun get(dancer: Char): String = if (dancer == 'L') his else hers
+    /** one word for them (model.feet_key): "L" or "R", his, when hers is the mirror of it; "LL", "RR" when it is the same */
+    val key: String get() = if (his.length == 1 && hers == otherFoot(his[0]).toString()) his else his + hers
+    /** something that may begin with these feet can be danced when `now` is what is free */
+    fun fits(now: Free): Boolean = his.any { it in now.his } && hers.any { it in now.hers }
+    /** the same with each dancer's other foot */
+    fun other(): Free = Free(his.map { otherFoot(it) }.joinToString(""), hers.map { otherFoot(it) }.joinToString(""))
+}
+
 /** What a foot does on a count when it does not step (model.KINDS; the user, 2026-12-24, on the Charleston: "sometimes on a
  *  beat, like you move the leg, but you don't transfer your weight to it"): a touch only taps the floor, a kick swings
  *  through the air. The other foot keeps the weight, and the same foot moves again next. No kind: a step, which takes it. */
@@ -28,12 +47,35 @@ data class Step(
 data class Element(
     val name: String, val startState: String, val endState: String, val beats: Int,
     val leaderFreeStart: Char, val source: String, val notes: String,
-    val steps: List<Step>, val hands: List<Pair<String, List<String>>>
+    val steps: List<Step>, val hands: List<Pair<String, List<String>>>,
+    val followerFreeStart: Char = otherFoot(leaderFreeStart)   // the mirror of his, unless the element says otherwise
 ) {
     /** the last step that takes the weight: a touch or a kick after it leaves it where it was */
     fun lastStep(dancer: Char): Step = steps.last { it.dancer == dancer && it.kind == null }
-    /** which foot is free for each dancer at the end */
-    fun endFree(dancer: Char): Char = if (lastStep(dancer).foot == 'L') 'R' else 'L'
+    /** the foot each dancer moves first */
+    val free: Free get() = Free(leaderFreeStart, followerFreeStart)
+    /** the feet that take a dancer's weight on a count: two when the dancer lands a jump on it */
+    private fun landsOn(dancer: Char, count: String): Set<Char> = steps.filter { it.dancer == dancer && it.count == count && it.kind == null }.map { it.foot }.toSet()
+    /** the feet that may be free when it begins (model.may_begin): as `free` says, or either for a dancer who begins it with a
+     *  landing on both feet, because a jump takes off from any foot */
+    val mayBegin: Free by lazy {
+        fun of(d: Char, first: Char): String = if (landsOn(d, steps.first { it.dancer == d }.count).size == 2) "LR" else first.toString()
+        Free(of('L', leaderFreeStart), of('F', followerFreeStart))
+    }
+    /** which foot is free for each dancer at the end (model.element_free_feet_end): the one that does not carry the weight; after
+     *  a landing on both feet either, or the one that touched or kicked since */
+    val endFree: Free by lazy {
+        fun of(d: Char): String {
+            val mine = steps.filter { it.dancer == d }
+            val k = mine.indexOfLast { it.kind == null }
+            return when {
+                landsOn(d, mine[k].count).size < 2 -> otherFoot(mine[k].foot).toString()
+                k < mine.size - 1 -> mine.last().foot.toString()
+                else -> "LR"
+            }
+        }
+        Free(of('L'), of('F'))
+    }
     fun baseCount(): Double = steps.minOf { countTime(it.count, 0.0) }
 }
 
@@ -60,11 +102,9 @@ class Frame(val x: Double, val y: Double, val h: Double) {
 
 class DanceData(val states: Map<String, DanceState>, val elements: List<Element>) {
     val names: List<String> = elements.map { it.name }.distinct()
-    fun find(name: String, state: String, free: Char): Element? =
-        elements.firstOrNull { it.name == name && it.startState == state && it.leaderFreeStart == free }
-    /** every version that starts in this condition, in list order (several may, ending apart: 2026-10-25) */
-    fun candidates(name: String, state: String, free: Char): List<Element> =
-        elements.filter { it.name == name && it.startState == state && it.leaderFreeStart == free }
+    /** every version that can be danced in this condition, in list order (several may, ending apart: 2026-10-25) */
+    fun candidates(name: String, state: String, free: Free): List<Element> =
+        elements.filter { it.name == name && it.startState == state && it.mayBegin.fits(free) }
     fun variants(name: String): List<Element> = elements.filter { it.name == name }
 
     companion object {
@@ -110,8 +150,9 @@ class DanceData(val states: Map<String, DanceState>, val elements: List<Element>
                 // an element still being written in the editor, with no steps yet for one of the dancers, is left out
                 // until it has them (it could not be danced, and its end would be unknown); model.element_problem
                 if (!known || listOf('L', 'F').any { d -> steps.none { it.dancer == d && it.kind == null } }) continue
+                val his = e.optStr("leader_free_start", "L").firstOrNull() ?: 'L'
                 elements.add(Element(e.str("name"), e.str("start_state"), e.str("end_state"), e.int("beats"),
-                    e.optStr("leader_free_start", "L").firstOrNull() ?: 'L', e.optStr("source", ""), e.optStr("notes", ""), steps, hands))
+                    his, e.optStr("source", ""), e.optStr("notes", ""), steps, hands, e.optStr("follower_free_start", "").firstOrNull() ?: otherFoot(his)))
             }
             return DanceData(states, elements)
         }
@@ -169,7 +210,8 @@ class Composition(
 
 /** One element of a flat sequence, with where it came from. */
 data class SeqItem(val name: String, val group: String?, val annotation: String?, val entryIndex: Int, val entryStart: Boolean, val entryLabel: String,
-                   val end: String? = null)   // the pinned ending, or null: the composer chooses
+                   val end: String? = null,     // the pinned ending, or null: the composer chooses
+                   val free: Free? = null)      // the same for the feet it begins with: one version of an element, and no other
 
 /** Compositions and sub-compositions: the shipped file (`shippedText`, compositions.json) and, when a phone kept a copy
  *  from the time it had an editor (before 2026-10-28), that copy (`savedText`), which still loads; plus the quick recap,
@@ -278,16 +320,16 @@ data class CStep(
 
 data class CElement(
     val name: String, val start: Double, val beats: Int, val startState: String, val endState: String,
-    val free: Char, val endFree: Char, val filler: Boolean, val group: String?, val annotation: String?,
+    val free: Free, val endFree: Free, val filler: Boolean, val group: String?, val annotation: String?,
     val entryIndex: Int, val entryStart: Boolean, val entryLabel: String
 )
 
+/** `closes`: it can be danced again straight after itself (it ends in the position it started from, the same feet free) */
 class Composed(
     val steps: List<CStep>, val elements: List<CElement>, val start: Map<String, Placement>, val startHands: List<String>,
-    val startState: String, val startFree: Char, val endState: String, val endFree: Char, val length: Double, val errors: List<String>
-) {
-    val closes: Boolean get() = errors.isEmpty() && endState == startState && endFree == startFree && length > 0
-}
+    val startState: String, val startFree: Free, val endState: String, val endFree: Free, val length: Double, val errors: List<String>,
+    val closes: Boolean = false
+)
 
 object Composer {
     const val FILLER = "triple step"
@@ -311,24 +353,34 @@ object Composer {
     }
 
     /** The four feet as the dancers stand on them (model.stood): a foot that is out in a touch or a kick (`acts`: its key ->
-     *  what it did last) counts where it would stand beside the foot that carries the weight. */
+     *  what it did last) counts where it would stand beside the foot that carries the weight, the dancer facing the mean of
+     *  the two shoes. */
     fun stood(feet: Map<String, Placement>, acts: Map<String, Kind?>): Map<String, Placement> {
         val out = HashMap(feet)
         for ((k, kind) in acts) {
             if (kind == null) continue
-            val on = feet["${k[0]}.${if (k[2] == 'R') 'L' else 'R'}"] ?: continue
-            val r = right(on.h); val side = if (k[2] == 'R') DanceData.STANCE else -DanceData.STANCE
+            val on = feet["${k[0]}.${otherFoot(k[2])}"] ?: continue; val out0 = feet[k] ?: continue
+            val r = right(on.h + normAngle(out0.h - on.h) / 2); val side = if (k[2] == 'R') DanceData.STANCE else -DanceData.STANCE
             out[k] = Placement(on.x + r.first * side, on.y + r.second * side, on.h)
         }
         return out
     }
 
+    /** "his left and her right foot" (model.feet_words) */
+    private fun feetWords(f: Free): String {
+        fun w(s: String) = when (s) { "L" -> "left"; "R" -> "right"; else -> "left or right" }
+        return "his ${w(f.his)} and her ${w(f.hers)} foot"
+    }
+
+    /** The world timeline of a list of elements (model.compose). `begin`: which foot of each is free at the start; without it the
+     *  state's own (his left, her right), or, when the sequence cannot be danced from there but can with other feet free (it opens
+     *  with a Charleston figure danced on the same foot), those. */
     fun compose(
         data: DanceData, sequence: List<SeqItem>, startState: String, swing: Double,
-        leaderFree: Char? = null, padToLoop: Boolean = false
+        begin: Free? = null, padToLoop: Boolean = false
     ): Composed {
         val errors = ArrayList<String>()
-        val state0 = data.states[startState] ?: return Composed(emptyList(), emptyList(), emptyMap(), emptyList(), startState, 'L', startState, 'L', 0.0, listOf("unknown state $startState"))
+        val state0 = data.states[startState] ?: return Composed(emptyList(), emptyList(), emptyMap(), emptyList(), startState, Free('L'), startState, Free('L'), 0.0, listOf("unknown state $startState"))
         var frame = Frame(0.0, 0.0, 0.0)
         // each foot's last world heading, winding included (headings are not wrapped since 2026-10-25)
         val lastH = HashMap<String, Double>()
@@ -336,24 +388,25 @@ object Composer {
         val cur = HashMap<String, Placement>(state0.feet)   // where every foot is in the world
         val acts = HashMap<String, Kind?>()                 // and what it did there last: a touch, a kick, or null, a step
         var state = startState
-        var free = leaderFree ?: state0.leaderFree
-        val startFree = free
+        var free = begin ?: Free(state0.leaderFree)
         var hands: List<String> = state0.hands
         var t = 0.0
         val steps = ArrayList<CStep>()
         val elements = ArrayList<CElement>()
+        var first: Element? = null
 
         fun add(elem: Element, item: SeqItem?, filler: Boolean) {
             val idx = elements.size
-            elements.add(CElement(elem.name, t, elem.beats, state, elem.endState, elem.leaderFreeStart, elem.endFree('L'), filler,
+            if (first == null) first = elem
+            elements.add(CElement(elem.name, t, elem.beats, state, elem.endState, elem.free, elem.endFree, filler,
                 item?.group, item?.annotation, item?.entryIndex ?: -1, item?.entryStart ?: false, item?.entryLabel ?: elem.name))
             val base = elem.baseCount()
             val changes = elem.hands.associate { it.first to it.second }
             val seen = HashSet<String>()
             // the element's headings assume its start state's: a foot that arrives wound by a full turn keeps it
             val stFeet = data.states[state]?.feet ?: state0.feet
-            // his and her weight-bearing foot: his is the one not free, hers is the one on his free foot's side (she is free on the other)
-            val weighted = listOf("L.${if (free == 'L') 'R' else 'L'}", "F.$free")
+            // his and her weight-bearing foot: the one that is not free (after a landing on both feet, the one this element leaves standing)
+            val weighted = listOf('L', 'F').map { d -> "$d.${otherFoot((if (free[d].length == 1) free else elem.free)[d][0])}" }
             frame = coupleFrame(stFeet, stood(cur, acts), frame, weighted)   // the join: the middle of the weighted feet and his-to-her direction stay
             val wind = HashMap<String, Double>()
             for ((k, h) in lastH) {
@@ -378,7 +431,7 @@ object Composer {
             }
             val ef = frame.apply(lx, ly, last.heading)
             frame = Frame(ef.x, ef.y, ef.h)
-            free = elem.endFree('L')
+            free = elem.endFree
             state = elem.endState
             t += elem.beats
         }
@@ -386,38 +439,46 @@ object Composer {
         // which version of each element (several may start alike and end apart, 2026-10-25): from the back, the conditions
         // from which the rest can still be danced; from the front, the first version that honours the pin and keeps the rest
         // possible (model.compose does the same)
-        val conds = data.states.keys.flatMap { st -> listOf(Pair(st, 'L'), Pair(st, 'R')) }
-        val feas = arrayOfNulls<Set<Pair<String, Char>>>(sequence.size + 1)   // null: anything may follow
+        // a condition: the state, his free foot, hers
+        val feas = arrayOfNulls<Set<Triple<String, Char, Char>>>(sequence.size + 1)   // null: anything may follow
+        fun keeps(c: Element, i: Int): Boolean {   // the rest after element i can be danced from where c ends
+            val after = feas[i + 1] ?: return true
+            return c.endFree.his.any { l -> c.endFree.hers.any { f -> Triple(c.endState, l, f) in after } }
+        }
+        fun pinned(c: Element, item: SeqItem) = (item.end == null || c.endState == item.end) && (item.free == null || c.free == item.free)
         for (i in sequence.indices.reversed()) {
-            val ok = HashSet<Pair<String, Char>>()
-            for (cd in conds) {
-                val pin = sequence[i].end
-                val any = data.candidates(sequence[i].name, cd.first, cd.second).any { c ->
-                    (pin == null || c.endState == pin) && (feas[i + 1]?.contains(Pair(c.endState, c.endFree('L'))) ?: true)
-                }
-                if (any) ok.add(cd)
-            }
+            val ok = HashSet<Triple<String, Char, Char>>()
+            for (c in data.variants(sequence[i].name)) if (pinned(c, sequence[i]) && keeps(c, i))
+                for (l in c.mayBegin.his) for (f in c.mayBegin.hers) ok.add(Triple(c.startState, l, f))
             feas[i] = ok
         }
+        if (begin == null && sequence.isNotEmpty()) {   // with whose feet it begins, when nobody says
+            val his = state0.leaderFree; val not = otherFoot(his)
+            listOf(Free(his), Free(not), Free(his, his), Free(not, not)).firstOrNull { Triple(startState, it.his[0], it.hers[0]) in feas[0]!! }?.let { free = it }
+        }
+        val startFree = free
         for ((i, item) in sequence.withIndex()) {
             val cs = data.candidates(item.name, state, free)
-            val csP = if (item.end != null) cs.filter { it.endState == item.end } else cs
-            if (cs.isNotEmpty() && csP.isEmpty()) { errors.add("no '${item.name}' from $state ending in ${item.end} (element ${i + 1} of ${sequence.size})"); break }
-            val elem = csP.firstOrNull { c -> feas[i + 1]?.contains(Pair(c.endState, c.endFree('L'))) ?: true } ?: csP.firstOrNull()
+            val csP = cs.filter { pinned(it, item) }
+            val where = " (element ${i + 1} of ${sequence.size})"
+            if (cs.isNotEmpty() && csP.isEmpty()) { errors.add("no '${item.name}' from $state ending in ${item.end}$where"); break }
+            val elem = csP.firstOrNull { keeps(it, i) } ?: csP.firstOrNull()
             if (elem == null) {
-                val other = data.find(item.name, state, if (free == 'L') 'R' else 'L')
-                val where = " (element ${i + 1} of ${sequence.size})"
-                errors.add(if (other != null) "'${item.name}' from $state needs the leader's ${other.leaderFreeStart} foot free, but his $free is free$where"
+                val other = data.variants(item.name).firstOrNull { it.startState == state }
+                errors.add(if (other != null) "'${item.name}' from $state begins with ${feetWords(other.mayBegin)}, but ${feetWords(free)} are free here$where"
                            else "no '${item.name}' starting from $state$where")
                 break
             }
             add(elem, item, false)
         }
+        // the feet that began it are free again
+        val opens = first?.mayBegin ?: startFree
+        fun back(): Boolean = listOf('L', 'F').all { d -> free[d].any { it in (if (opens[d].length == 2) opens else startFree)[d] } }
         // pad only a piece that ends where it started; one that ends elsewhere restarts from its start, unpadded (user 2026-10-25)
         if (padToLoop && errors.isEmpty() && sequence.isNotEmpty() && state == startState) {
             var fillers = 0
-            // only until the leader's free foot is back (user 2026-10-19: a rock step played alone stays a rock step)
-            while (free != startFree && fillers < 4) {
+            // only until the free feet are back (user 2026-10-19: a rock step played alone stays a rock step)
+            while (!back() && fillers < 4) {
                 val cs = data.candidates(FILLER, state, free)
                 val elem = cs.firstOrNull { it.endState == state } ?: cs.firstOrNull()   // one that stays in this state, so the loop closes
                 if (elem == null) break   // no filler for this condition: it plays unpadded, not an error
@@ -426,6 +487,7 @@ object Composer {
             }
         }
         steps.sortWith(compareBy({ it.t }, { it.dancer }))
-        return Composed(steps, elements, state0.feet, state0.hands, startState, startFree, state, free, t, errors)
+        return Composed(steps, elements, state0.feet, state0.hands, startState, startFree, state, free, t, errors,
+            closes = errors.isEmpty() && t > 0 && state == startState && back())
     }
 }

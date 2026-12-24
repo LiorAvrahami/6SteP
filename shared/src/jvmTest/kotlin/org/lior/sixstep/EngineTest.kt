@@ -54,7 +54,7 @@ class EngineTest {
      *  still say "underarm bringback", and must be danced as before. */
     @Test fun theUnderarmBringbackIsAFollowerUnderarmPassNow() {
         assertTrue(data.names.none { it == "underarm bringback" }, "the old name is gone from the elements")
-        val back = data.candidates("follower underarm pass", "facing", 'L')
+        val back = data.candidates("follower underarm pass", "facing", Free('L'))
         assertEquals(listOf("facing", "side"), back.map { it.endState }, "from face to face: the pass that stays face to face first, then the one back to side by side")
         // an entry under the old name: the new element, ending side by side; quiet and repeated as it was written
         val e = Entry.parse("(underarm bringback x2)")
@@ -118,12 +118,13 @@ class EngineTest {
 
     // ------------------------------------------------------------------ touches and kicks (the Charleston, 2026-12-24)
 
-    /** dance/editor/test/acts_ref.json: made-up elements with touches and kicks, and what the Python model and render.py make
-     *  of them (make_acts_ref.py). The editor's test compares itself with the same file. */
+    /** dance/editor/test/acts_ref.json: made-up elements with touches, kicks, jumps, held beats and both dancers on the same
+     *  foot, and what the Python model and render.py make of them (make_acts_ref.py). The editor's test compares itself with
+     *  the same file. */
     @Test fun touchesAndKicksMoveAsInThePythonModel() {
         val ref = Json.obj(File("../dance/editor/test/acts_ref.json").readText())
         val made = DanceData.parse(File("../dance/editor/test/acts_ref.json").readText())   // it has "states" and "elements" as skeletons.json has
-        assertEquals(2, made.elements.size, "both elements are read")
+        assertEquals(5, made.elements.size, "every element is read")
         val sw = ref.num("swing")
         val seqs = ref.arr("sequences")
         for (i in 0 until seqs.size) {
@@ -131,7 +132,10 @@ class EngineTest {
             val names = o.arr("elements").strings()
             val r = Composer.compose(made, names.map { SeqItem(it, null, null, 0, true, it) }, "side", sw)
             assertTrue(r.errors.isEmpty(), "$names: ${r.errors}")
-            assertEquals(o.str("end_free"), r.endFree.toString(), "$names: the leader's free foot at the end")
+            assertEquals(Free(o.str("start_free"), o.str("start_free_f")), r.startFree, "$names: the free feet at the start")
+            assertEquals(Free(o.str("end_free"), o.str("end_free_f")), r.endFree, "$names: the free feet at the end")
+            assertEquals(o.optBool("closes", false), r.closes, "$names: can it be danced again straight after itself")
+            close(r.length, o.num("length"), "$names: length")
             val ps = o.arr("steps")
             assertEquals(ps.size, r.steps.size, "$names: steps")
             val mine = r.steps.associateBy { "${(it.t * 1e6).toLong()} ${it.dancer} ${it.foot}" }
@@ -152,7 +156,7 @@ class EngineTest {
                     close(t.weights(d, b)[foot]!!, e.num(3), "$at: $d.$foot weight", 1e-4)
                     assertEquals(e.str(4), a?.kind?.word ?: "", "$at: $d.$foot does")
                     close(a?.lift ?: 0.0, e.num(5), "$at: $d.$foot lift", 1e-4); close(a?.touch ?: 0.0, e.num(6), "$at: $d.$foot touch", 1e-4)
-                    close(a?.ring ?: -1.0, e.num(7), "$at: $d.$foot ring", 1e-4)
+                    close(a?.ring ?: -1.0, e.num(7), "$at: $d.$foot ring", 1e-4); close(a?.line ?: 0.0, e.num(8), "$at: $d.$foot outline", 1e-4)
                 }
             }
         }
@@ -163,15 +167,41 @@ class EngineTest {
         val r = Composer.compose(made, listOf(SeqItem("test kicks", null, null, 0, true, "test kicks")), "side", swing)
         val t = Timeline(r, swing)
         val cells = cellsOf(t, stopsOf(t), Texts.START)
-        assertEquals(listOf("start", "1", "2", "3 kick", "4", "5 kick", "6 kick", "7 kick", "7& kick", "8"), cells.map { it.label })
+        assertEquals(listOf("start", "1", "2", "3 kick", "4", "5 kick", "6 kick", "7 kick", "7& kick", "8"), cells.map { it.words(small = false) })
+        assertEquals(listOf("start", "1", "2", "3", "4", "5", "6", "7", "7&", "8"), cells.map { it.words(small = true) }, "the small pictures of the explore page have only the count")
         for (c in cells) {
-            val kicks = c.label.endsWith("kick")
+            val kicks = c.what == "kick"
             assertEquals(if (kicks) 2 else 0, c.acts.values.count { it.kind == Kind.KICK && it.lift > 0.99 }, "${c.label}: one foot of each dancer is up when they kick, and none when they do not")
             assertTrue(c.acts.values.all { it.ring == null }, "a still picture has no ring")
         }
-        val s = Scene(emptyMap(), emptyMap(), kinds = mapOf('L' to Kind.KICK, 'F' to Kind.TOUCH))
-        assertEquals(listOf(Pair("kick", Colors.LEADER), Pair("touch", Colors.FOLLOWER)), s.kindWords())
-        assertEquals(listOf(Pair("kick", Colors.INK)), Scene(emptyMap(), emptyMap(), kinds = mapOf('L' to Kind.KICK, 'F' to Kind.KICK)).kindWords())
+        val s = Scene(emptyMap(), emptyMap(), does = mapOf('L' to "kick", 'F' to "touch"))
+        assertEquals(listOf(Pair("kick", Colors.LEADER), Pair("touch", Colors.FOLLOWER)), s.doing())
+        assertEquals(listOf(Pair("kick", Colors.INK)), Scene(emptyMap(), emptyMap(), does = mapOf('L' to "kick", 'F' to "kick")).doing())
+        val jumps = Timeline(Composer.compose(made, listOf(SeqItem("test jumps", null, null, 0, true, "test jumps")), "side", swing), swing)
+        assertEquals(listOf("start", "1 jump", "5 kick", "6", "6& jump", "7 touch", "8 jump"), cellsOf(jumps, stopsOf(jumps), Texts.START).map { it.words(small = false) })
+        for (c in cellsOf(jumps, stopsOf(jumps), Texts.START).filter { it.what == "jump" }) for (w in c.weights.values)
+            assertTrue(abs(w['L']!! - 0.5) < 1e-6 && abs(w['R']!! - 0.5) < 1e-6 && c.acts.isEmpty(), "${c.label}: after a landing on both feet each carries half: ${c.weights}")
+    }
+
+    /** the feet that a version begins with: hers is the mirror of his unless the element says otherwise, and a landing on both
+     *  feet may follow, or go before, either foot */
+    @Test fun whoseFeetAreFree() {
+        val made = DanceData.parse(File("../dance/editor/test/acts_ref.json").readText())
+        fun e(name: String) = made.elements.first { it.name == name }
+        assertEquals("L", e("test kicks").free.key); assertEquals("RR", e("test same foot").free.key)
+        assertEquals(Free("LR", "LR"), e("test jumps").mayBegin); assertEquals(Free("LR", "LR"), e("test jumps").endFree)
+        assertEquals(Free("L", "R"), e("test touches").endFree, "a touch at the end leaves the same foot free")
+        assertEquals("RR", e("test her change").endFree.key, "she takes one step more than he does")
+        assertEquals(1, made.candidates("test same foot", "side", Free("R", "R")).size)
+        assertEquals(0, made.candidates("test same foot", "side", Free("L", "R")).size, "not with his left foot free")
+        assertEquals(1, made.candidates("test same foot", "side", Free("LR", "LR")).size, "after a jump either foot may go")
+        fun compose(vararg names: String, begin: Free? = null) = Composer.compose(made, names.map { SeqItem(it, null, null, 0, true, it) }, "side", swing, begin)
+        val same = compose("test same foot")
+        assertTrue(same.errors.isEmpty() && same.closes, "nobody said with which feet it begins: with those that can dance it")
+        assertEquals("RR", same.startFree.key)
+        val wrong = compose("test kicks", "test same foot")
+        assertEquals(listOf("'test same foot' from side begins with his right and her right foot, but his left and her right foot are free here (element 2 of 2)"), wrong.errors)
+        assertEquals(listOf("left foot free", "right foot free", "both left feet free", "both right feet free"), listOf(Free('L'), Free('R'), Free('L', 'L'), Free('R', 'R')).map { Texts.free(it) })
     }
 
     /** an element in which a dancer only touches, or with a kind of step this app does not know, cannot be danced: it is left
@@ -194,7 +224,9 @@ class EngineTest {
         assertEquals(py.optArr("errors").strings(), r.errors, "$what: errors")
         close(r.length, py.num("length"), "$what: length")
         assertEquals(py.str("end_state"), r.endState, "$what: end state")
-        assertEquals(py.str("end_free"), r.endFree.toString(), "$what: end free foot")
+        assertEquals(Free(py.str("start_free"), py.str("start_free_f")), r.startFree, "$what: the free feet at the start")
+        assertEquals(Free(py.str("end_free"), py.str("end_free_f")), r.endFree, "$what: the free feet at the end")
+        assertEquals(py.optBool("closes", false), r.closes, "$what: closes on itself")
         val pe = py.arr("elements")
         assertEquals(pe.size, r.elements.size, "$what: number of elements")
         for (i in 0 until pe.size) {
@@ -244,7 +276,7 @@ class EngineTest {
         for (i in 0 until els.size) {
             val o = els.obj(i)
             val vs = data.variants(o.str("name"))
-            val k = vs.indexOfFirst { it.startState == o.str("start_state") && it.leaderFreeStart.toString() == o.str("free") && it.endState == o.str("end_state") }
+            val k = vs.indexOfFirst { it.startState == o.str("start_state") && it.free.key == o.str("free") && it.endState == o.str("end_state") }
             if (k < 0) fail("no element ${o.str("name")} from ${o.str("start_state")} (${o.str("free")}) to ${o.str("end_state")}")
             val p = Piece.find(data, store, Piece.ELEMENT, o.str("name"), k)!!
             compare("element ${p.name} from ${o.str("start_state")} ${o.str("free")} to ${o.str("end_state")}", p.compose(data, sw), o.obj("composed")); n++

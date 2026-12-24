@@ -64,10 +64,13 @@ class ExploreActivity : AppCompatActivity() {
             val c = p.compose(data, Piece.SWING)
             if (c.errors.isNotEmpty()) return null
             val t = Timeline(c, Piece.SWING)
-            val left = c.startFree == 'L'
-            return Version(p, c.startState.replace('_', ' ') + " → " + c.endState.replace('_', ' '),
-                getString(if (left) R.string.left_free else R.string.right_free),
-                getString(if (left) R.string.left_free_short else R.string.right_free_short), cellsOf(t, stopsOf(t), start),
+            val feet = when (c.startFree.key) {   // which feet it begins with: his, when hers is the mirror of it (Texts.free)
+                "L" -> Pair(R.string.left_free, R.string.left_free_short)
+                "R" -> Pair(R.string.right_free, R.string.right_free_short)
+                "LL" -> Pair(R.string.both_left_free, R.string.both_left_free_short)
+                else -> Pair(R.string.both_right_free, R.string.both_right_free_short)
+            }
+            return Version(p, c.startState.replace('_', ' ') + " → " + c.endState.replace('_', ' '), getString(feet.first), getString(feet.second), cellsOf(t, stopsOf(t), start),
                 c.startState, c.endState)
         }
         val elementRows = data.names.associateWith { name ->

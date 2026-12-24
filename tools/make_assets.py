@@ -20,7 +20,7 @@ for d in ['raw']:
 import sys as _sys
 _sys.path.insert(0, os.path.join(SW, 'dance'))
 import model as _model
-_unfinished = [f"{e['name']} [from {e['start_state']}, leader free {e.get('leader_free_start', 'L')}]: {_model.element_problem(e)}"
+_unfinished = [f"{e['name']} [from {e['start_state']}, free {_model.feet_key(_model.free_start(e))}]: {_model.element_problem(e)}"
                for e in _model.load()['elements'] if _model.element_problem(e)]
 if _unfinished:
     _sys.exit('REFUSING: elements not finished in the editor would reach the app:\n  ' + '\n  '.join(_unfinished))

@@ -6,6 +6,7 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.round
 import kotlin.math.sin
 
 /** A foot's curved path through the anchors the user set in the editor: a Catmull-Rom spline through the points (start,
@@ -45,31 +46,42 @@ object Curve {
     }
 }
 
-/** What a foot does at an instant that is not a step (Timeline.actsAt), for the drawing: a kick, `lift` of the way up (0 on
- *  the floor, 1 up); or a touch, whose sign is `touch` strong (0 gone, 1 plain), with a ring that has spread `ring` of its
- *  way from the ball of the foot (0 .. 1) just after the tap, or null. */
-data class FootAct(val kind: Kind, val lift: Double = 0.0, val touch: Double = 0.0, val ring: Double? = null) {
+/** What a foot does at an instant that is not a step (Timeline.actsAt), for the drawing: a kick (a jump too), `lift` of the way
+ *  up (0 on the floor, 1 up), its outline `line` plain; or a touch, whose sign is `touch` strong (0 gone, 1 plain), with a
+ *  ring that has spread `ring` of its way from the ball of the foot (0 .. 1) just after the tap, or null. A kick out of a
+ *  touch keeps the outline (`line` 1) while the touch's dot fades (`touch`). */
+data class FootAct(val kind: Kind, val lift: Double = 0.0, val touch: Double = 0.0, val ring: Double? = null, val line: Double = lift) {
     /** as a still picture shows it: no ring, which only means something while it moves */
     fun still() = if (ring == null) this else copy(ring = null)
 }
 
-/** Where every foot is and how much weight it carries at any beat: a foot lands on its count, its weight ramps up over
- *  the next 0.3 beat while the other foot's ramps down, and a foot travels only while its weight is zero. A touch and a
- *  kick land on their count like a step, and take no weight.
+/** Where every foot is and how much weight it carries at any beat (render.py's build_tracks, the editor's timeline): a foot
+ *  lands on its count, its weight ramps up over the next 0.3 beat while the other foot's ramps down, and a foot travels only
+ *  while its weight is zero. A touch and a kick land on their count like a step, and take no weight. Two steps of a dancer
+ *  on one count are a jump: both feet are in the air for JUMP beats at most, and share the weight after it.
+ *  What lands together settles together, by the dancer whose next step comes sooner: so there is an instant after every
+ *  count at which both stand (the pictures of the stops).
  *  Before the first step a dancer stands in the neutral stance with the weight on both feet; the weight moves onto the foot
- *  that stays over SHIFT beats, ending as the first foot leaves (user 2026-10-19). */
+ *  that stays over SHIFT beats, ending as the first foot leaves (user 2026-10-19), and so it does after a jump. */
 class Timeline(val composed: Composed, val swing: Double) {
     companion object {
         const val RAMP = 0.3
         const val RAMP_FRACTION = 0.45
         const val SHIFT = 0.3
+        const val SHIFT_FRACTION = 0.2   // at most this fraction of the gap between the dancer's landings (after a jump)
+        const val TRAVEL = 1.7           // the longest a foot is on its way: after a hold it waits where it is until then
+        const val JUMP = 0.6             // the longest a jump is in the air, and the first foot of the dance on its way
+        const val JUMP_LIFT = 0.6        // how high the feet are in the middle of a jump, of a kick's height
         const val KICK_DIP = 0.5      // between two kicks of one leg in a row it comes down this much
         const val TOUCH_FADE = 0.35   // a foot that leaves its touch has lost the touch's sign after this part of its way
         const val RING_BEATS = 0.5    // how long the ring of a tap spreads
         fun smoothstep(u0: Double): Double { val u = max(0.0, min(1.0, u0)); return u * u * (3 - 2 * u) }
+        /** the instant of a landing as a key: two at the same beat are one, whatever the last digits of their times */
+        private fun moment(t: Double): Double = round(t * 1e6) + 0.0
     }
 
-    class Landing(val tLand: Double, val tRelease: Double, val p: Placement, val via: List<Pair<Double, Double>> = emptyList(), val kind: Kind? = null)
+    /** `jump`: the dancer's other foot lands with it */
+    class Landing(val tLand: Double, val tRelease: Double, val p: Placement, val via: List<Pair<Double, Double>> = emptyList(), val kind: Kind? = null, val jump: Boolean = false)
     class FootTrack(start: Placement) {
         val landings = ArrayList<Landing>().apply { add(Landing(-1e9, -1e9, start)) }
         private var cursor = 0
@@ -100,23 +112,28 @@ class Timeline(val composed: Composed, val swing: Double) {
         /** what the foot shows at beat t besides its place and its weight (render.py's act_at, the editor's actAt), or null */
         fun actAt(t: Double): FootAct? {
             val i = indexAt(t)
-            val cur = landings[i]; val nx = landings.getOrNull(i + 1)
-            val going = nx != null && t >= nx.tRelease
-            val u = if (nx != null && going) (t - nx.tRelease) / max(1e-6, nx.tLand - nx.tRelease) else 0.0
-            val toKick = going && nx?.kind == Kind.KICK
-            if (cur.kind == Kind.KICK || toKick) {
+            val cur = landings[i]
+            val nx = landings.getOrNull(i + 1)?.takeIf { t >= it.tRelease }   // the landing it is on its way to
+            val u = if (nx != null) (t - nx.tRelease) / max(1e-6, nx.tLand - nx.tRelease) else 0.0
+            val touched = cur.kind == Kind.TOUCH; val kicked = cur.kind == Kind.KICK
+            val mark = if (nx != null) 1 - smoothstep(u / TOUCH_FADE) else 1.0
+            fun air(lift: Double, line: Double) = FootAct(Kind.KICK, lift, if (touched) mark else 0.0, null, if (touched) line else lift)
+            if (nx != null && nx.jump && !kicked) {   // both feet are off the floor: drawn as a low kick is
+                val lift = JUMP_LIFT * sin(PI * u)
+                if (lift > 0.001) return air(lift, max(lift, mark))
+            }
+            if (kicked || nx?.kind == Kind.KICK) {
                 val lift = when {
-                    !going -> 1.0
-                    cur.kind == Kind.KICK && toKick -> 1 - KICK_DIP * sin(PI * u)
-                    cur.kind == Kind.KICK -> 1 - smoothstep(u)
+                    nx == null -> 1.0
+                    kicked && nx.kind == Kind.KICK -> 1 - KICK_DIP * sin(PI * u)
+                    kicked -> 1 - smoothstep(u)
                     else -> smoothstep(u)
                 }
-                if (lift > 0.001) return FootAct(Kind.KICK, lift = lift)
+                if (lift > 0.001) return air(lift, 1.0)
             }
-            if (cur.kind == Kind.TOUCH) return FootAct(Kind.TOUCH, touch = if (going) 1 - smoothstep(u / TOUCH_FADE) else 1.0,
-                ring = if (t - cur.tLand < RING_BEATS) (t - cur.tLand) / RING_BEATS else null)
+            if (touched) return FootAct(Kind.TOUCH, touch = mark, ring = if (t - cur.tLand < RING_BEATS) (t - cur.tLand) / RING_BEATS else null)
             // a step where the foot touched: the sign goes as the weight comes
-            if (i > 0 && cur.kind == null && landings[i - 1].kind == Kind.TOUCH && cur.tRelease >= cur.tLand && t - cur.tLand < RAMP)
+            if (i > 0 && cur.kind == null && !cur.jump && landings[i - 1].kind == Kind.TOUCH && cur.tRelease >= cur.tLand && t - cur.tLand < RAMP)
                 return FootAct(Kind.TOUCH, touch = 1 - smoothstep((t - cur.tLand) / RAMP))
             return null
         }
@@ -126,68 +143,81 @@ class Timeline(val composed: Composed, val swing: Double) {
             return Pair(landings[i], landings.getOrNull(i + 1))
         }
     }
-    /** w0: the foot that carries the weight when the first foot leaves (the other one); shiftEnd: that moment. `settles`: every
-     *  landing and how long it takes to settle; `ramps`: those of them that take the weight, with their foot */
-    class DancerTracks(val tracks: Map<Char, FootTrack>, val ramps: List<Triple<Double, Double, Char>>, val w0: Char, val shiftEnd: Double, val settles: List<Pair<Double, Double>>)
+    /** the weight on its way between two beats: how much of it each foot carries afterwards (none of them in a jump) */
+    class Shift(val from: Double, val to: Double, val left: Double, val right: Double)
+    class DancerTracks(val tracks: Map<Char, FootTrack>, val shifts: List<Shift>)
 
     val dancers: Map<Char, DancerTracks>
     val length: Double get() = composed.length
     private val elementStarts: DoubleArray = composed.elements.map { it.start }.toDoubleArray()
     private val firstStep: Double = composed.steps.minOfOrNull { it.t } ?: 0.0
+    /** How long a landing takes to settle, by its moment: the weight moves onto a step for that long, and only then the next foot
+     *  leaves. What lands together settles together, by the dancer whose next step comes sooner. */
+    private val settles = HashMap<Double, Double>()
 
     init {
-        val m = HashMap<Char, DancerTracks>()
-        for (d in listOf('L', 'F')) {
-            val ds = composed.steps.filter { it.dancer == d }
-            val tr = mapOf('L' to FootTrack(composed.start["$d.L"] ?: Placement(0.0, 0.0, 0.0)), 'R' to FootTrack(composed.start["$d.R"] ?: Placement(20.0, 0.0, 0.0)))
-            // every landing takes this long to settle: the weight moves onto a step (not onto a touch or a kick) for that
-            // long, and only then the next foot leaves
-            val settles = ds.mapIndexed { i, s ->
-                val nxt = if (i + 1 < ds.size) ds[i + 1].t else s.t + 2.0
-                Pair(s.t, min(RAMP, RAMP_FRACTION * (nxt - s.t)))
+        // each dancer's steps by the moment they land: one, or two (a jump)
+        val rows = listOf('L', 'F').associateWith { d ->
+            val groups = ArrayList<ArrayList<CStep>>()
+            for (s in composed.steps) if (s.dancer == d) {
+                if (groups.isNotEmpty() && abs(groups.last()[0].t - s.t) < 1e-6) groups.last().add(s) else groups.add(arrayListOf(s))
             }
-            val ramps = ds.indices.filter { ds[it].kind == null }.map { Triple(ds[it].t, settles[it].second, ds[it].foot) }
-            ds.forEachIndexed { i, s ->
-                var release = if (i == 0) s.t - 0.6 else settles[i - 1].first + settles[i - 1].second
-                val track = tr[s.foot]!!
-                val was = track.landings.last(); val prev = was.p
-                if (hypot(prev.x - s.x, prev.y - s.y) < 0.5 && abs(prev.h - s.heading) < 0.5
-                    && s.kind != Kind.KICK && was.kind != Kind.KICK) release = s.t   // a kick on the spot does go up and down
-                track.landings.add(Landing(s.t, min(release, s.t), Placement(s.x, s.y, s.heading), s.via, s.kind))
-            }
-            val first = ds.firstOrNull()
-            val w0 = if (first == null) (if (d == 'L') 'R' else 'L') else if (first.foot == 'L') 'R' else 'L'
-            val shiftEnd = if (first == null) -1e9 else tr[first.foot]!!.landings[1].tRelease
-            m[d] = DancerTracks(tr, ramps, w0, shiftEnd, settles)
+            groups
         }
-        dancers = m
+        for (mine in rows.values) for ((i, g) in mine.withIndex()) {
+            val k = moment(g[0].t); val gap = if (i + 1 < mine.size) mine[i + 1][0].t - g[0].t else 2.0
+            settles[k] = min(settles[k] ?: RAMP, RAMP_FRACTION * gap)
+        }
+        dancers = rows.mapValues { (d, landings) ->
+            val tracks = mapOf('L' to FootTrack(composed.start["$d.L"] ?: Placement(0.0, 0.0, 0.0)), 'R' to FootTrack(composed.start["$d.R"] ?: Placement(20.0, 0.0, 0.0)))
+            val shifts = ArrayList<Shift>()
+            var left = 0.5; var right = 0.5          // the weight on each foot: at first the neutral stance
+            var was = Double.NaN; var settle = 0.0   // the landing before, and how long it took to settle
+            for (g in landings) {
+                val t = g[0].t; val moving = g.map { it.foot }.toSet(); val lands = g.filter { it.kind == null }.map { it.foot }.toSet()
+                val jump = lands.size == 2; val opening = was.isNaN()
+                // a foot leaves once the landing before it has settled; one that carries weight first gives it to the other
+                val loaded = moving.any { (if (it == 'L') left else right) > 0 }
+                val shift = when { opening -> SHIFT; loaded -> min(SHIFT, SHIFT_FRACTION * (t - was)); else -> 0.0 }
+                val release = if (opening) t - JUMP else max(was + settle + shift, t - (if (moving.size == 2) JUMP else TRAVEL))
+                var leaves = t
+                for (s in g) {
+                    val track = tracks[s.foot]!!; val prev = track.landings.last()
+                    // set down where it stands: no travel (a kick or a jump on the spot does go up and down)
+                    val still = hypot(prev.p.x - s.x, prev.p.y - s.y) < 0.5 && abs(prev.p.h - s.heading) < 0.5 && !jump && s.kind != Kind.KICK && prev.kind != Kind.KICK
+                    val away = if (still) t else min(release, t)
+                    track.landings.add(Landing(t, away, Placement(s.x, s.y, s.heading), s.via, s.kind, jump && s.kind == null)); leaves = min(leaves, away)
+                }
+                if (loaded) {   // onto the foot that stays
+                    left = if ('L' in moving) 0.0 else 1.0; right = if ('R' in moving) 0.0 else 1.0
+                    shifts.add(Shift(leaves - shift, leaves, left, right))
+                }
+                was = t; settle = settles[moment(t)]!!
+                if (lands.isNotEmpty()) {
+                    left = if ('L' in lands) 1.0 / lands.size else 0.0; right = if ('R' in lands) 1.0 / lands.size else 0.0
+                    shifts.add(Shift(t, t + settle, left, right))
+                }
+            }
+            DancerTracks(tracks, shifts)
+        }
     }
 
     fun placement(d: Char, foot: Char, t: Double): Placement = dancers[d]!!.tracks[foot]!!.placementAt(t)
 
     fun weights(d: Char, t: Double): Map<Char, Double> {
-        val dt = dancers[d]!!
-        val w = hashMapOf('L' to 0.0, 'R' to 0.0); w[dt.w0] = 1.0
-        if (t < dt.shiftEnd) {
-            val u = smoothstep((t - (dt.shiftEnd - SHIFT)) / SHIFT); val other = if (dt.w0 == 'L') 'R' else 'L'
-            w[dt.w0] = 0.5 + 0.5 * u; w[other] = 0.5 - 0.5 * u
-            return w
+        var left = 0.5; var right = 0.5
+        for (s in dancers[d]!!.shifts) {
+            if (t < s.from) break
+            val u = smoothstep((t - s.from) / max(1e-6, s.to - s.from))
+            left += (s.left - left) * u; right += (s.right - right) * u
         }
-        for ((tl, ramp, foot) in dt.ramps) {
-            if (t < tl) break
-            val u = smoothstep((t - tl) / max(1e-6, ramp))
-            val other = if (foot == 'L') 'R' else 'L'
-            if (u >= 1) { w[foot] = 1.0; w[other] = 0.0 } else { w[foot] = max(w[foot]!!, u); w[other] = min(w[other]!!, 1 - u) }
-        }
-        return w
+        return mapOf('L' to left, 'R' to right)
     }
 
-    /** the instant just after whatever landed at t has settled, the weight on it if it takes it (the longest of the landings at t) */
+    /** the instant just after whatever landed at t has settled, the weight on it if it takes it */
     fun settledAfter(t: Double): Double {
         if (t < firstStep - 1e-6) return t   // the neutral stance before the first step: shown as it is
-        var r = 0.0
-        for (d in dancers.values) for ((tl, settle) in d.settles) if (abs(tl - t) < 1e-6) r = max(r, settle)
-        return t + (if (r > 0) r else RAMP) + 1e-6
+        return t + (settles[moment(t)] ?: RAMP) + 1e-6
     }
 
     fun handsAt(t: Double): List<String> {
@@ -235,12 +265,12 @@ class Timeline(val composed: Composed, val swing: Double) {
         return m
     }
 
-    /** what each dancer does on the count that lands at t instead of stepping: nothing of a dancer who steps */
-    fun kindsAt(t: Double): Map<Char, Kind> {
-        val m = LinkedHashMap<Char, Kind>()
+    /** what each dancer does on the count that lands at t other than a step, in the app's words: a touch, a kick, a jump */
+    fun wordsAt(t: Double): Map<Char, String> {
+        val m = LinkedHashMap<Char, String>()
         for (d in listOf('L', 'F')) for (track in dancers[d]!!.tracks.values) {
-            val l = track.around(t).first
-            if (abs(l.tLand - t) < 1e-6 && l.kind != null) m[d] = l.kind
+            val l = track.around(t + 1e-6).first   // (a hair later: the same beat can be a rounding error earlier in a later round of a loop)
+            if (abs(l.tLand - t) < 1e-6) Texts.act(l.kind, l.jump)?.let { m[d] = it }
         }
         return m
     }
