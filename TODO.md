@@ -105,10 +105,12 @@ down without doing it. When one is finished, move it to "Done" with the date and
 
 ## Done
 
+- **2026-12-24, the editor (no release):** the page "from videos", with the footwork read from ten class videos to look at,
+  play and take over; `dance/from_videos/` does the next videos.
 - **2026-12-24, v85:** where two figures join, a foot left behind by half a turn on the spot no longer turns the next one;
   a figure's end goes by the foot that carries the weight.
 - **2026-12-24, v84:** the Charleston in the data, the checks, the editor, the videos, the web page and the app: touches,
-  kicks, jumps, standing on both feet, held beats, both dancers on the same foot. A page "from videos" in the editor.
+  kicks, jumps, standing on both feet, held beats, both dancers on the same foot.
 - **2026-11-25, v83:** "Share this app with this QR code!" above the share page's QR code.
 - **2026-11-25, v82:** a share button on the main page (right of help, left of full screen): a page with the web
   page's address as a QR code and, under it, as a link that copies itself; the main page's left column wider (52
