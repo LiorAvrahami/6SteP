@@ -490,13 +490,16 @@ class DanceFloor(
         }
         val el = t.elementAt(b)
         val s = settled(t, b)
-        return Scene(t.feetAt(s), weightsAt(t, s), titleOf(el, b, false), if (b < 0) "" else t.countLabel(b), arrows, banner, fillerColor(el))
+        return Scene(t.feetAt(s), weightsAt(t, s), titleOf(el, b, false), if (b < 0) "" else t.countLabel(b), arrows, banner, fillerColor(el),
+            t.actsAt(s).mapValues { it.value.still() }, t.kindsAt(b))
     }
 
     /** any instant of the dance as it moves: while it plays, and while the feet travel to a stop; no arrows */
     private fun flowScene(t: Timeline, b: Double, banner: String?, counting: Boolean): Scene {
         val el = t.elementAt(b)
-        return Scene(t.feetAt(b), weightsAt(t, b), titleOf(el, b, counting), if (b < 0) "" else t.countLabel(b), emptyList(), banner, fillerColor(el))
+        // the ring of a tap only while the dance plays: a travel to a stop ends in a still picture, which would cut it off
+        val acts = t.actsAt(b).let { a -> if (counting) a else a.mapValues { it.value.still() } }
+        return Scene(t.feetAt(b), weightsAt(t, b), titleOf(el, b, counting), if (b < 0) "" else t.countLabel(b), emptyList(), banner, fillerColor(el), acts)
     }
 
     /** stop k as a beat of the clock: in the loop of the last pause (the first loop before any) */
@@ -733,9 +736,11 @@ class DanceFloor(
         val k = main.composed.elements.indexOfFirst { kotlin.math.abs(it.start - start) < 1e-6 }
         if (k < 0) return null
         val e = main.composed.elements[k]
-        // where every foot stands just before the part: the place it last landed on
-        val stand = LinkedHashMap<String, Placement>()
-        for (d in listOf('L', 'F')) for (f in listOf('L', 'R')) stand["$d.$f"] = main.dancers[d]!!.tracks[f]!!.around(start - 1e-6).first.p
+        // where every foot stands just before the part: the place it last landed on (a foot that is out in a touch or a
+        // kick there: beside the other one, since it stands on it here)
+        val at = LinkedHashMap<String, Placement>(); val acts = HashMap<String, Kind?>()
+        for (d in listOf('L', 'F')) for (f in listOf('L', 'R')) main.dancers[d]!!.tracks[f]!!.around(start - 1e-6).first.let { at["$d.$f"] = it.p; acts["$d.$f"] = it.kind }
+        val stand = Composer.stood(at, acts)
         val hands = main.handsAt(start - 1e-6)
         val steps = ArrayList<CStep>()
         for (d in listOf('L', 'F')) {
@@ -762,7 +767,7 @@ class DanceFloor(
      *  beats, as any annotation does, because it covers the dancers) */
     private fun leadScene(a: Approach, lead: LeadIn, b: Double): Scene {
         val el = lead.tl.elementAt(b)
-        return Scene(lead.tl.feetAt(b), weightsAt(lead.tl, b), Texts.leadIn(el?.name ?: Composer.FILLER, a.name), lead.tl.countLabel(b), emptyList(), banner, Colors.FILLER)
+        return Scene(lead.tl.feetAt(b), weightsAt(lead.tl, b), Texts.leadIn(el?.name ?: Composer.FILLER, a.name), lead.tl.countLabel(b), emptyList(), banner, Colors.FILLER, lead.tl.actsAt(b))
     }
 
     /** a composition's annotations, by the clock itself (so the first can come up during the count-in): each comes up

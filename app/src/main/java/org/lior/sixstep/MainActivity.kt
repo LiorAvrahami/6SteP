@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity() {
             if (t != null && t.length > 0) {
                 val span = t.length + Piece.LEAD_IN
                 val b = ((SystemClock.uptimeMillis() - t0) / 60000.0 * bpm * SNIPPET_SPEED) % span - Piece.LEAD_IN
-                snippet.scene = Scene(t.feetAt(b), mapOf('L' to t.weights('L', b), 'F' to t.weights('F', b)))
+                snippet.scene = Scene(t.feetAt(b), mapOf('L' to t.weights('L', b), 'F' to t.weights('F', b)), acts = t.actsAt(b))
             }
             snippet.postOnAnimation(this)
         }

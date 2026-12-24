@@ -7,9 +7,11 @@
 Rules (handover-what-i-want.md): the feet alternate; a dancer's feet are never more than 70 cm apart; the two dancers' shoes
 stay 4 cm apart and their body circles (diam 20) never overlap, except on a step marked exempt (a close hold); the element
 ends in its end state; the counts span its beats. No correction layers: a failure means the data is wrong.
+A touch or a kick (model.KINDS) is done by the free foot too, and leaves it free: the same foot moves again next.
 (Until 2026-10-25 it also checked the steps against their lurklurk codes; the codes are gone, see old_elements/README.md.)
 """
 import sys, os, re, math, argparse
+from collections import namedtuple
 from PIL import Image, ImageDraw
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import model
@@ -21,10 +23,15 @@ OWN_FEET_MIN = 10.0   # own feet may touch; below this they overlap (agent thres
 END_TOL_CM, END_TOL_DEG = 3.0, 10.0
 FREE_FOOT_WARN = 30.0
 
+# after a count's landings: feet {'L.L': (x, y, h), ...}, weighted {'L': 'R', 'F': 'L'} (the foot that carries the weight),
+# exempt {'L.L': bool, ...}, acts {'L.L': None | 'touch' | 'kick', ...} (what each foot did last: None for a step)
+Moment = namedtuple('Moment', 'count feet weighted exempt acts')
+
 def moments(elem, states):
-    """Yield (count, feet) with feet = {'L.L':(x,y,h),...,'weighted':{'L':'R','F':'L'}, 'exempt':{'L.L':bool..}} after each count's landings."""
+    """A Moment per count of the element, in order."""
     feet = dict(model.state_feet({'states': states}, elem['start_state']))
     exempt = {k: False for k in feet}
+    acts = {k: None for k in feet}
     weighted = {'L': 'R' if elem.get('leader_free_start', 'L') == 'L' else 'L'}
     weighted['F'] = 'L' if weighted['L'] == 'R' else 'R'
     by_count = []
@@ -37,8 +44,15 @@ def moments(elem, states):
             key = f"{s['dancer']}.{s['foot']}"
             feet[key] = (s['x'], s['y'], s['heading'])
             exempt[key] = bool(s.get('exempt'))
-            weighted[s['dancer']] = s['foot']
-        yield count, dict(feet), dict(weighted), dict(exempt)
+            acts[key] = s.get('kind') or None
+            if model.takes_weight(s):
+                weighted[s['dancer']] = s['foot']
+        yield Moment(count, dict(feet), dict(weighted), dict(exempt), dict(acts))
+
+def bodies_at(m):
+    """Both dancers' body (centre and heading) at a Moment: over the standing foot while the other is out in a touch or a kick."""
+    f = model.stood(m.feet, m.acts)
+    return {d: draw.body({'L': f[f'{d}.L'], 'R': f[f'{d}.R']}) for d in 'LF'}
 
 def check_element(elem, states, out):
     errs, warns = [], []
@@ -48,17 +62,20 @@ def check_element(elem, states, out):
         errs.append(problem)
         out.append((name, errs, warns, []))
         return errs, warns
-    # 1. structure: the feet alternate (a step is on the free foot)
+    # 1. structure: the feet alternate (a step is on the free foot; a touch or a kick is made by it, and leaves it free)
     free = {'L': elem.get('leader_free_start', 'L')}
     free['F'] = 'R' if free['L'] == 'L' else 'L'
     for s in elem['steps']:
         d, f = s['dancer'], s['foot']
         if f != free[d]:
-            errs.append(f"count {s['count']}: {d} steps on {f} but the free foot is {free[d]}")
-        free[d] = 'R' if f == 'L' else 'L'
+            errs.append(f"count {s['count']}: {d} {'steps on' if model.takes_weight(s) else s['kind'] + ('es' if s['kind'] == 'touch' else 's') + ' with'} {f} but the free foot is {free[d]}")
+        free[d] = ('R' if f == 'L' else 'L') if model.takes_weight(s) else f
+    if free['L'] == free['F']:   # the next element starts with his free foot and her other one
+        errs.append(f"end: both dancers end with the {'left' if free['L'] == 'L' else 'right'} foot free; the next element needs one of each (a step, a touch or a kick too many for one of them?)")
     # 2. geometry at every count
     exempted = []
-    for count, feet, weighted, exempt in moments(elem, states):
+    for m in moments(elem, states):
+        count, feet, exempt = m.count, m.feet, m.exempt
         for d in 'LF':
             a, b = feet[f'{d}.L'], feet[f'{d}.R']
             sp = dist(a, b)
@@ -76,9 +93,8 @@ def check_element(elem, states, out):
                         exempted.append(f"count {count}: {lf} and {ff} shoes {dd:.1f} cm apart, exempt (close hold in the notes)")
                     else:
                         errs.append(f"count {count}: feet too close: the shoes of {lf} and {ff} are {dd:.1f} cm apart (min {MIN_GAP:.0f})")
-        bl = draw.body({'L': feet['L.L'], 'R': feet['L.R']})
-        bf = draw.body({'L': feet['F.L'], 'R': feet['F.R']})
-        bd = dist(bl, bf)
+        body = bodies_at(m)
+        bd = dist(body['L'], body['F'])
         if bd < BODY_DIAM - 1e-6:
             if anyex:
                 exempted.append(f"count {count}: bodies {bd:.0f} cm apart, exempt (close hold in the notes)")
@@ -87,10 +103,10 @@ def check_element(elem, states, out):
     # 3. hands reach
     hands = list(states[elem['start_state']].get('hands', []))
     changes = {str(h['count']): h['hands'] for h in elem.get('hands', [])}
-    for count, feet, weighted, exempt in moments(elem, states):
+    for m in moments(elem, states):
+        count, bodies = m.count, bodies_at(m)
         if count in changes:
             hands = list(changes[count])
-        bodies = {'L': draw.body({'L': feet['L.L'], 'R': feet['L.R']}), 'F': draw.body({'L': feet['F.L'], 'R': feet['F.R']})}
         for conn in hands:
             for (d, hs, sh, hand, raised, ok) in draw.resolve_hand(conn, bodies):
                 reach = dist(sh, hand)
@@ -99,9 +115,8 @@ def check_element(elem, states, out):
     # 4. end state
     end_frame = model.element_end_frame(elem)
     nom_end = model.state_feet({'states': states}, elem['end_state'])
-    last_feet = None
-    for count, feet, weighted, exempt in moments(elem, states):
-        last_feet, last_w = feet, weighted
+    last = list(moments(elem, states))[-1]
+    last_feet, last_w = last.feet, last.weighted
     for key, p in nom_end.items():
         wx, wy, wh = end_frame.apply(p)
         ax, ay, ah = last_feet[key]
@@ -110,7 +125,7 @@ def check_element(elem, states, out):
         if last_w[d] == f:
             if off > END_TOL_CM or dh > END_TOL_DEG:
                 errs.append(f"end: weighted foot {key} is at ({ax:.0f},{ay:.0f},{ah:.0f}) but the {elem['end_state']} state puts it at ({wx:.0f},{wy:.0f},{wh:.0f})")
-        else:
+        elif not last.acts[key]:   # a foot that is out in a touch or a kick is meant to be elsewhere
             if off > FREE_FOOT_WARN or dh > 45:
                 warns.append(f"end: free foot {key} rests at ({ax:.0f},{ay:.0f},{ah:.0f}), {off:.0f} cm from its {elem['end_state']} spot ({wx:.0f},{wy:.0f},{wh:.0f}); the next element moves it from there")
     # 5. beats vs counts
@@ -122,7 +137,7 @@ def check_element(elem, states, out):
 
 def storyboard(elem, states, path):
     frames = list(moments(elem, states))
-    allpts = [p for _, feet, _, _ in frames for p in feet.values()]
+    allpts = [p for m in frames for p in m.feet.values()]
     for v in model.state_feet({'states': states}, elem['start_state']).values():
         allpts.append(v)
     xs = [p[0] for p in allpts]; ys = [p[1] for p in allpts]
@@ -139,8 +154,13 @@ def storyboard(elem, states, path):
     start_feet = model.state_feet({'states': states}, elem['start_state'])
     w0 = {'L': 'R' if elem.get('leader_free_start', 'L') == 'L' else 'L'}
     w0['F'] = 'L' if w0['L'] == 'R' else 'R'
-    seq = [('start', start_feet, w0, {k: False for k in start_feet})] + frames
-    for i, (count, feet, weighted, exempt) in enumerate(seq):
+    seq = [Moment('start', start_feet, w0, {k: False for k in start_feet}, {k: None for k in start_feet})] + frames
+    landing = {}   # count -> the words for what is not a step on it
+    for s in elem['steps']:
+        if s.get('kind') and s['kind'] not in landing.setdefault(s['count'], []):
+            landing[s['count']].append(s['kind'])
+    for i, m in enumerate(seq):
+        count, feet, weighted, exempt = m.count, m.feet, m.weighted, m.exempt
         r, c = divmod(i, cols)
         sub = Image.new('RGBA', (panel, panel), (255, 255, 255, 255))
         view = draw.View(cx, cy, scale, panel, panel)
@@ -155,7 +175,7 @@ def storyboard(elem, states, path):
             p = view.px((0, y0)); d.line([(0, p[1]), (panel, p[1])], fill=(235, 235, 235)); y0 += g
         if count in changes and count != 'start':
             hands = list(changes[count])
-        bodies = {'L': draw.body({'L': feet['L.L'], 'R': feet['L.R']}), 'F': draw.body({'L': feet['F.L'], 'R': feet['F.R']})}
+        bodies = bodies_at(m)
         if draw.SHOW_BODIES:
             draw.draw_body(sub, view, bodies['L'], draw.LEADER_RGB)
             draw.draw_body(sub, view, bodies['F'], draw.FOLLOWER_RGB)
@@ -168,9 +188,9 @@ def storyboard(elem, states, path):
             # the start panel is the neutral stance: the weight on both feet (user 2026-10-19)
             wt = 0.5 if count == 'start' else (1.0 if weighted[dn] == f else 0.0)
             outline = (200, 0, 0) if exempt.get(key) else None
-            draw.draw_foot(sub, view, x, y, h, f, rgb, wt, outline=outline)
+            draw.draw_foot(sub, view, x, y, h, f, rgb, wt, outline=outline, act=m.acts[key])
         img.paste(sub, (c * panel, r * (panel + 24)))
-        label = 'start (neutral stance)' if count == 'start' else f"count {count}"
+        label = 'start (neutral stance)' if count == 'start' else ' '.join([f"count {count}"] + landing.get(count, []))
         ImageDraw.Draw(img).text((c * panel + 6, r * (panel + 24) + panel + 4), label, fill=(0, 0, 0), font=fnt)
     img.convert('RGB').save(path)
 

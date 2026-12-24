@@ -293,7 +293,7 @@ class FloorScreen(kind: String, name: String, variant: Int, autoplay: Boolean) :
         val sc = picture.scene
         val o: dynamic = js("({})")
         o.playing = floor.playing; o.loading = floor.loading; o.beat = App.player.beatNow(); o.bpm = App.player.bpm(); o.t = nowMs()
-        o.title = sc?.title; o.count = sc?.count; o.banner = sc?.banner; o.arrows = sc?.arrows?.size ?: 0
+        o.title = sc?.title; o.count = sc?.count; o.banner = sc?.banner; o.arrows = sc?.arrows?.size ?: 0; o.kinds = sc?.kindWords()?.joinToString(" ") { it.first } ?: ""
         o.current = strip.current; o.bars = floor.barsShown; o.song = floor.songLabel()
         o.hint = hint?.key; o.hintShowing = hintDrawn; o.peek = peek
         window.asDynamic().sixstep = o

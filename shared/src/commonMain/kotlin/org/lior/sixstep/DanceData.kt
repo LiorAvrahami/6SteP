@@ -10,10 +10,19 @@ import kotlin.math.sin
 /** cm, top view: x to the leader's starting right, y to his starting front; heading in degrees, clockwise from +y. */
 data class Placement(val x: Double, val y: Double, val h: Double)
 
+/** What a foot does on a count when it does not step (model.KINDS; the user, 2026-12-24, on the Charleston: "sometimes on a
+ *  beat, like you move the leg, but you don't transfer your weight to it"): a touch only taps the floor, a kick swings
+ *  through the air. The other foot keeps the weight, and the same foot moves again next. No kind: a step, which takes it. */
+enum class Kind(val word: String) {
+    TOUCH("touch"), KICK("kick");
+    companion object { fun of(word: String): Kind? = values().firstOrNull { it.word == word } }
+}
+
 data class Step(
     val count: String, val dancer: Char, val foot: Char, val code: String,
     val x: Double, val y: Double, val heading: Double, val exempt: Boolean, val note: String, val src: String,
-    val via: List<Pair<Double, Double>> = emptyList()   // the anchors of the foot's curved path from its previous place (the user's)
+    val via: List<Pair<Double, Double>> = emptyList(),   // the anchors of the foot's curved path from its previous place (the user's)
+    val kind: Kind? = null   // null: a step, which takes the weight
 )
 
 data class Element(
@@ -21,11 +30,10 @@ data class Element(
     val leaderFreeStart: Char, val source: String, val notes: String,
     val steps: List<Step>, val hands: List<Pair<String, List<String>>>
 ) {
+    /** the last step that takes the weight: a touch or a kick after it leaves it where it was */
+    fun lastStep(dancer: Char): Step = steps.last { it.dancer == dancer && it.kind == null }
     /** which foot is free for each dancer at the end */
-    fun endFree(dancer: Char): Char {
-        val last = steps.last { it.dancer == dancer }
-        return if (last.foot == 'L') 'R' else 'L'
-    }
+    fun endFree(dancer: Char): Char = if (lastStep(dancer).foot == 'L') 'R' else 'L'
     fun baseCount(): Double = steps.minOf { countTime(it.count, 0.0) }
 }
 
@@ -81,14 +89,17 @@ class DanceData(val states: Map<String, DanceState>, val elements: List<Element>
             for (i in 0 until ej.size) {
                 val e = ej.obj(i)
                 val steps = ArrayList<Step>()
+                var known = true   // every kind of step in it is one this app can dance
                 val stj = e.arr("steps")
                 for (k in 0 until stj.size) {
                     val s = stj.obj(k)
                     val via = ArrayList<Pair<Double, Double>>()
                     val vj = s.optArr("via")
                     if (vj != null) for (q in 0 until vj.size) { val a = vj.arr(q); via.add(Pair(a.num(0), a.num(1))) }
+                    val word = s.optStr("kind", ""); val kind = Kind.of(word)
+                    if (word.isNotEmpty() && kind == null) known = false
                     steps.add(Step(s.str("count"), s.str("dancer")[0], s.str("foot")[0], s.optStr("code", ""),
-                        s.num("x"), s.num("y"), s.num("heading"), s.optBool("exempt", false), s.optStr("note", ""), s.optStr("src", ""), via))
+                        s.num("x"), s.num("y"), s.num("heading"), s.optBool("exempt", false), s.optStr("note", ""), s.optStr("src", ""), via, kind))
                 }
                 val hands = ArrayList<Pair<String, List<String>>>()
                 val hj = e.optArr("hands")
@@ -97,8 +108,8 @@ class DanceData(val states: Map<String, DanceState>, val elements: List<Element>
                     hands.add(Pair(h.text("count"), h.optArr("hands").strings()))
                 }
                 // an element still being written in the editor, with no steps yet for one of the dancers, is left out
-                // until it has them (it could not be danced, and its end would be unknown)
-                if (steps.none { it.dancer == 'L' } || steps.none { it.dancer == 'F' }) continue
+                // until it has them (it could not be danced, and its end would be unknown); model.element_problem
+                if (!known || listOf('L', 'F').any { d -> steps.none { it.dancer == d && it.kind == null } }) continue
                 elements.add(Element(e.str("name"), e.str("start_state"), e.str("end_state"), e.int("beats"),
                     e.optStr("leader_free_start", "L").firstOrNull() ?: 'L', e.optStr("source", ""), e.optStr("notes", ""), steps, hands))
             }
@@ -262,7 +273,7 @@ class CompositionStore(private val shippedText: String, private val savedText: S
 data class CStep(
     val t: Double, val count: String, val dancer: Char, val foot: Char,
     val x: Double, val y: Double, val heading: Double, val element: Int, val hands: List<String>, val filler: Boolean,
-    val via: List<Pair<Double, Double>> = emptyList()
+    val via: List<Pair<Double, Double>> = emptyList(), val kind: Kind? = null
 )
 
 data class CElement(
@@ -299,6 +310,19 @@ object Composer {
         return Frame(c1x - rc.x, c1y - rc.y, h)
     }
 
+    /** The four feet as the dancers stand on them (model.stood): a foot that is out in a touch or a kick (`acts`: its key ->
+     *  what it did last) counts where it would stand beside the foot that carries the weight. */
+    fun stood(feet: Map<String, Placement>, acts: Map<String, Kind?>): Map<String, Placement> {
+        val out = HashMap(feet)
+        for ((k, kind) in acts) {
+            if (kind == null) continue
+            val on = feet["${k[0]}.${if (k[2] == 'R') 'L' else 'R'}"] ?: continue
+            val r = right(on.h); val side = if (k[2] == 'R') DanceData.STANCE else -DanceData.STANCE
+            out[k] = Placement(on.x + r.first * side, on.y + r.second * side, on.h)
+        }
+        return out
+    }
+
     fun compose(
         data: DanceData, sequence: List<SeqItem>, startState: String, swing: Double,
         leaderFree: Char? = null, padToLoop: Boolean = false
@@ -310,6 +334,7 @@ object Composer {
         val lastH = HashMap<String, Double>()
         for ((k, p) in state0.feet) lastH[k] = p.h
         val cur = HashMap<String, Placement>(state0.feet)   // where every foot is in the world
+        val acts = HashMap<String, Kind?>()                 // and what it did there last: a touch, a kick, or null, a step
         var state = startState
         var free = leaderFree ?: state0.leaderFree
         val startFree = free
@@ -329,7 +354,7 @@ object Composer {
             val stFeet = data.states[state]?.feet ?: state0.feet
             // his and her weight-bearing foot: his is the one not free, hers is the one on his free foot's side (she is free on the other)
             val weighted = listOf("L.${if (free == 'L') 'R' else 'L'}", "F.$free")
-            frame = coupleFrame(stFeet, cur, frame, weighted)   // the join: the middle of the weighted feet and his-to-her direction stay
+            frame = coupleFrame(stFeet, stood(cur, acts), frame, weighted)   // the join: the middle of the weighted feet and his-to-her direction stay
             val wind = HashMap<String, Double>()
             for ((k, h) in lastH) {
                 val nominal = frame.h + (stFeet[k]?.h ?: 0.0)
@@ -341,12 +366,12 @@ object Composer {
                 val key = "${s.dancer}.${s.foot}"
                 val wh = w.h + (wind[key] ?: 0.0)
                 lastH[key] = wh
-                cur[key] = Placement(w.x, w.y, wh)
+                cur[key] = Placement(w.x, w.y, wh); acts[key] = s.kind
                 val via = s.via.map { v -> val q = frame.apply(v.first, v.second, 0.0); Pair(q.x, q.y) }
-                steps.add(CStep(t + countTime(s.count, swing) - base, s.count, s.dancer, s.foot, w.x, w.y, wh, idx, hands, filler, via))
+                steps.add(CStep(t + countTime(s.count, swing) - base, s.count, s.dancer, s.foot, w.x, w.y, wh, idx, hands, filler, via, s.kind))
             }
             // the end frame: where the leader's left foot stands in natural stance after his last weighted step
-            val last = elem.steps.last { it.dancer == 'L' }
+            val last = elem.lastStep('L')
             val lx: Double; val ly: Double
             if (last.foot == 'L') { lx = last.x; ly = last.y } else {
                 val r = right(last.heading); lx = last.x - r.first * DanceData.STANCE; ly = last.y - r.second * DanceData.STANCE

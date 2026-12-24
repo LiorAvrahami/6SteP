@@ -78,14 +78,46 @@ class PhoneFeetPainter(ctx: Context) {
         while (y <= y1) { val sy = (oy - (y - cy) * scale).toFloat(); c.drawLine(l, sy, r, sy, gridPaint); y += GRID }
     }
 
-    /** the shoes, the lightest first so that the ones carrying weight are on top */
-    fun feet(c: Canvas, feet: Map<String, Placement>, weights: Map<Char, Map<Char, Double>>) {
-        for (k in feet.keys.sortedBy { k -> weights[k[0]]?.get(k[2]) ?: 0.0 }) {
+    /** the shoes, the lightest first so that the ones carrying weight are on top, and a kicking foot above them all.
+     *  `acts`: the feet that touch or kick (how they look, and the sizes: the shared FeetPainter) */
+    fun feet(c: Canvas, feet: Map<String, Placement>, weights: Map<Char, Map<Char, Double>>, acts: Map<String, FootAct> = emptyMap()) {
+        fun weight(k: String) = weights[k[0]]?.get(k[2]) ?: 0.0
+        for (k in feet.keys.sortedWith(compareBy({ if (acts[it]?.kind == Kind.KICK) 1 else 0 }, { weight(it) }))) {
             val p = feet[k] ?: continue
+            val act = acts[k]
+            if (act?.kind == Kind.KICK) { kicking(c, p, k[2], colorOf(k[0]), act.lift.coerceIn(0.0, 1.0)); continue }
             val shoe = shoePath(p, k[2])
             fill.color = withAlpha(grey, 0.2); c.drawPath(shoe, fill)
-            val w = weights[k[0]]?.get(k[2]) ?: 0.0
-            if (w > 0.001) { fill.color = withAlpha(if (k[0] == 'L') leader else follower, w); c.drawPath(shoe, fill) }
+            val w = weight(k)
+            if (w > 0.001) { fill.color = withAlpha(colorOf(k[0]), w); c.drawPath(shoe, fill) }
+            if (act != null) touching(c, p, shoe, colorOf(k[0]), act)
+        }
+    }
+
+    private fun actLine(): Float = max(FeetPainter.ACT_LINE_DP * density, FeetPainter.ACT_LINE * scale).toFloat()
+
+    /** a shoe above the floor, `lift` of the way up: its shadow, then the white shoe with its outline */
+    private fun kicking(c: Canvas, p: Placement, side: Char, color: Int, lift: Double) {
+        fill.color = withAlpha(grey, 0.2 + (FeetPainter.SHADOW_ALPHA - 0.2) * lift)
+        c.drawPath(shoePath(p, side, 1 + FeetPainter.KICK_GROW / 2 * lift, FeetPainter.KICK_SHADOW * lift * scale), fill)
+        val shoe = shoePath(p, side, 1 + FeetPainter.KICK_GROW * lift)
+        fill.color = withAlpha(Color.WHITE, lift); c.drawPath(shoe, fill)
+        stroke.pathEffect = null
+        stroke.color = withAlpha(color, lift); stroke.strokeWidth = actLine(); c.drawPath(shoe, stroke)
+    }
+
+    /** a touch: the shoe's outline, the dot under the ball of the foot, and the tap's ring */
+    private fun touching(c: Canvas, p: Placement, shoe: Path, color: Int, act: FootAct) {
+        val f = fwd(p.h); val q = px(p.x + f.first * FeetPainter.BALL_V, p.y + f.second * FeetPainter.BALL_V)
+        stroke.pathEffect = null; stroke.strokeWidth = actLine()
+        if (act.touch > 0.001) {
+            stroke.color = withAlpha(color, act.touch); c.drawPath(shoe, stroke)
+            fill.color = withAlpha(color, act.touch); c.drawCircle(q.x, q.y, (FeetPainter.BALL_R * scale).toFloat(), fill)
+        }
+        val ring = act.ring ?: return
+        if (ring < 1) {
+            stroke.color = withAlpha(color, 0.75 * (1 - ring))
+            c.drawCircle(q.x, q.y, ((FeetPainter.BALL_R + (FeetPainter.RING_R - FeetPainter.BALL_R) * ring) * scale).toFloat(), stroke)
         }
     }
 
@@ -218,10 +250,11 @@ class PhoneFeetPainter(ctx: Context) {
         -3.8, -9.5, -3.6, -6.5, -3.4, -4.4,
         -1.3, -4.1, 0.6, -4.1, 2.7, -4.4)
 
-    /** both pieces of the shoe at placement p on the screen (the transform is affine, so the curves map exactly) */
-    private fun shoePath(p: Placement, side: Char): Path {
+    /** both pieces of the shoe at placement p on the screen (the transform is affine, so the curves map exactly);
+     *  `grow` times its size around its middle, `off` px to the right and down */
+    private fun shoePath(p: Placement, side: Char, grow: Double = 1.0, off: Double = 0.0): Path {
         val f = fwd(p.h); val r = right(p.h); val m = if (side == 'L') 1.0 else -1.0
-        fun at(u: Double, v: Double): PointF = px(p.x + u * m * r.first + v * f.first, p.y + u * m * r.second + v * f.second)
+        fun at(u: Double, v: Double): PointF = px(p.x + (u * m * r.first + v * f.first) * grow, p.y + (u * m * r.second + v * f.second) * grow).apply { offset(off.toFloat(), off.toFloat()) }
         path.reset()
         for (o in listOf(sole, heel)) {
             val s0 = at(o[0], o[1]); path.moveTo(s0.x, s0.y)
@@ -408,7 +441,7 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         c.drawColor(floorColor)
         painter.grid(c, 0f, 0f, width.toFloat(), height.toFloat())
         if (s == null) return
-        painter.feet(c, s.feet, s.weights)
+        painter.feet(c, s.feet, s.weights, s.acts)
         painter.arrows(c, s.arrows, s.feet, sight())   // over the shoes (user 2026-10-28)
         if (showLabels) labels(c, s)
     }
@@ -429,6 +462,11 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         c.drawText(s.title, h * 0.03f, h * 0.03f + text.textSize, text)
         text.textAlign = Paint.Align.RIGHT; text.textSize = (h * 0.11f).coerceAtLeast(32f); text.color = Color.rgb(34, 34, 34)
         c.drawText(s.count, w - h * 0.03f, h * 0.03f + text.textSize * 0.85f, text)
+        val under = h * 0.03f + text.textSize * 0.85f
+        text.textSize = (h * 0.045f).coerceAtLeast(18f)
+        s.kindWords().forEachIndexed { i, (word, color) ->   // "kick" or "touch" under the count
+            text.color = color; c.drawText(word, w - h * 0.03f, under + text.textSize * (1.2f + 1.15f * i), text)
+        }
         val banner = s.banner
         if (!banner.isNullOrBlank()) {
             // the annotation as it always looked, at the top under the title and the count, out of the dancers' way (user 2026-10-26)

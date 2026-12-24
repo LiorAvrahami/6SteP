@@ -7,7 +7,7 @@ const ROOT = path.resolve(__dirname, '..', '..');   // dance/
 const html = fs.readFileSync(ROOT + '/editor/index.html', 'utf8');
 let js = html.match(/<script>([\s\S]*)<\/script>/)[1];
 js = js.replace('(function () {', 'globalThis.__editor = (function () {');
-js = js.replace(/\}\)\(\);\s*$/, '  return { get sel() { return sel; }, get data() { return data; }, get ei() { return ei; }, get view() { return view; }, get mode() { return mode; }, get compView() { return compView; }, get comps() { return comps; }, px, world, elem, flipTurn, curveAt, parseEntryFull, makeEntry, get arrowHits() { return arrowHits; }, get anchorHits() { return anchorHits; }, buildTimeline, placementAt, weightsAt, heelOf, get overlayKind() { return overlayKind; } };\n})();');
+js = js.replace(/\}\)\(\);\s*$/, '  return { get sel() { return sel; }, get data() { return data; }, get ei() { return ei; }, get view() { return view; }, get mode() { return mode; }, get compView() { return compView; }, get comps() { return comps; }, px, world, elem, flipTurn, curveAt, parseEntryFull, makeEntry, get arrowHits() { return arrowHits; }, get anchorHits() { return anchorHits; }, buildTimeline, placementAt, weightsAt, actAt, heelOf, get overlayKind() { return overlayKind; } };\n})();');
 
 class El {
   constructor(tag) { this.tagName = tag.toUpperCase(); this.listeners = {}; this.children = []; this._cls = new Set(); this.classList = { add: c => this._cls.add(c), remove: c => this._cls.delete(c), has: c => this._cls.has(c), toggle: (c, on) => on ? this._cls.add(c) : this._cls.delete(c) }; this.style = {}; this.value = ''; this.textContent = ''; this.title = ''; this.width = 1000; this.height = 700; this.disabled = false; this.src = ''; this.max = '0'; }
@@ -259,7 +259,9 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
   assert($('ctxMenu').style.display === 'block' && menu().length === 1, 'right-click on the column titles opens the menu');
   pick('insert the first count');
   $('rows').children[0].dispatch('contextmenu', { clientX: 10, clientY: 10 });
-  assert(menu().length === 5 && menu()[2].className === 'off' && menu()[4].textContent.startsWith('put her last step'), 'right-click on the only count: five choices ("half after previous" off; it is also the last count)');
+  const item = txt => menu().find(c => c.textContent.startsWith(txt)), off = txt => item(txt).className === 'off';
+  assert(off('make 1 half a count') && off('make 1 a step') && !off('make 1 a touch') && !off('make 1 a kick') && off('switch left and right after 1') && menu()[menu().length - 1].textContent.startsWith('put her last step'),
+    'right-click on the only count: "half after previous" and "a step" are off, a touch and a kick are offered (it is also the last count)');
   pick('insert a count after 1');
   const lineup = () => E.elem().steps.map(x => x.count + x.dancer + x.foot).join(' ');
   assert(lineup() === '1LL 1FR 2LR 2FL' && E.elem().beats === 2, 'add count twice: each dancer\'s free foot in place, alternating: ' + lineup());
@@ -459,6 +461,49 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
   const pe2 = E.parseEntryFull(E.comps[NC2].elements[0]);
   assert(pe2.name === 'triple step' && pe2.times === 2 && pe2.end === 'facing' && pe2.quiet && E.makeEntry(pe2) === '(triple step x2 → facing)', 'a quiet repeated pinned entry reads and writes back the same');
   els['deleteComp'].dispatch('click', {}); await tick(80);
+  // ---- touches and kicks (user 2026-12-24: on some beats of the Charleston the leg moves and the weight stays)
+  els['modeElements'].dispatch('click', {});
+  $('newElem').dispatch('click', {}); $('feName').value = 'kick test'; $('feStart').value = 'side'; $('feFree').value = 'L'; $('feEnd').value = 'side'; $('feFrom').value = '';
+  $('feOk').dispatch('click', {});
+  assert(E.elem().name === 'kick test' && !E.elem().steps.length, 'a new, empty element for the kicks');
+  $('head').dispatch('contextmenu', { clientX: 10, clientY: 10 }); pick('insert the first count');
+  const last = () => E.elem().steps.slice(-2), rowMenu = i => $('rows').children[i].dispatch('contextmenu', { clientX: 10, clientY: 10 }), feetOf = c => E.elem().steps.filter(s => s.count === c).map(s => s.dancer + s.foot).join(' ');
+  rowMenu(0); pick('insert a kick after 1');
+  assert(last().every(s => s.count === '2' && s.kind === 'kick') && feetOf('2') === 'LR FL', 'a kick is made by the free feet: ' + feetOf('2'));
+  rowMenu(2); pick('insert a count after 2');
+  assert(last().every(s => s.count === '3' && !s.kind) && feetOf('3') === 'LR FL', 'after a kick the same foot is still free: ' + feetOf('3'));
+  rowMenu(4); pick('insert a touch after 3'); rowMenu(6); pick('insert a triple step after 4');
+  assert(feetOf('4') === 'LL FR' && feetOf('5') === 'LL FR' && feetOf('5&') === 'LR FL' && feetOf('6') === 'LL FR', 'a touch keeps its foot free, and the triple step starts with it');
+  // the keys, and what they say about the later feet
+  $('rows').children[4].dispatch('click', {}); document.dispatchKey({ key: 't' });
+  assert(E.elem().steps[4].kind === 'touch' && E.elem().steps[5].kind === 'touch' && /count 4 moves his left foot, but the right one is free/.test($('status').textContent), 'the key t makes the count a touch, and the status says the later feet are now the wrong ones');
+  rowMenu(4); pick('switch left and right after 3');
+  assert(feetOf('4') === 'LR FL' && feetOf('5') === 'LR FL' && feetOf('6') === 'LR FL' && !/is free/.test($('status').textContent), '"switch left and right after" puts them right');
+  document.dispatchKey({ key: 'z', ctrlKey: true }); $('rows').children[4].dispatch('click', {}); document.dispatchKey({ key: 's' });
+  assert(!('kind' in E.elem().steps[4]) && feetOf('4') === 'LL FR', 'ctrl-z brings the feet back, and the key s makes the count a step again');
+  $('rows').children[4].children[3].dispatch('dblclick', {});
+  assert(E.elem().steps[4].kind === 'touch' && !E.elem().steps[5].kind && $('rows').children[4].children[3].textContent === 'touch', 'a double-click on "does" changes that foot alone: step, touch, kick, step');
+  $('rows').children[4].children[3].dispatch('dblclick', {}); assert(E.elem().steps[4].kind === 'kick', '... kick'); $('rows').children[4].children[3].dispatch('dblclick', {}); assert(!E.elem().steps[4].kind, '... and a step again');
+  $('mirrorChk').checked = true; $('mirrorChk').dispatch('change', {}); $('rows').children[4].children[3].dispatch('dblclick', {});
+  assert(E.elem().steps[5].kind === 'touch', 'with "follower mirrors leader" her step becomes a touch with his');
+  await tick(500);
+  assert(saved && saved.elements.find(e => e.name === 'kick test').steps.filter(s => s.kind === 'kick').length === 2, 'the kinds are saved with the element');
+  // the end position goes by the last steps that carry the weight, not by a touch after them
+  rowMenu(E.elem().steps.length - 1); pick('insert a touch after 6'); rowMenu(E.elem().steps.length - 1);
+  const f6 = E.elem().steps.filter(s => s.count === '6'); f6[1].x += 20; pick('put her last step');
+  assert(near(f6[1].x - f6[0].x, 54, 0.2) && E.elem().steps.slice(-1)[0].count === '7', '"put her last step ..." moves her last step, not the touch after it');
+  $('deleteElem').dispatch('click', {});
+  // the moving picture is the one render.py makes (acts_ref.json, from make_acts_ref.py)
+  const aref = JSON.parse(fs.readFileSync(path.join(__dirname, 'acts_ref.json'), 'utf8'));
+  for (const sq of aref.sequences) {
+    const tl = E.buildTimeline(aref.swing, JSON.parse(JSON.stringify(sq.composed))); let worst = 0, wrong = 0;
+    for (const f of sq.frames) for (const k of ['L.L', 'L.R', 'F.L', 'F.R']) {
+      const [d, s] = k.split('.'), p = E.placementAt(tl.tracks[d].tracks[s], f.b), w = E.weightsAt(tl.tracks[d], f.b)[s], a = E.actAt(tl.tracks[d].tracks[s], f.b), r = f[k];
+      worst = Math.max(worst, Math.abs(p[0] - r[0]), Math.abs(p[1] - r[1]), Math.abs(p[2] - r[2]), Math.abs(w - r[3]), Math.abs((a.lift || 0) - r[5]), Math.abs((a.touch || 0) - r[6]), Math.abs((a.ring === undefined || a.ring === null ? -1 : a.ring) - r[7]));
+      if ((a.act || '') !== r[4]) wrong++;
+    }
+    assert(worst < 2e-3 && !wrong, `${sq.elements.join(' + ')}: ${sq.frames.length} moments as render.py makes them (worst difference ${worst.toExponential(1)}, ${wrong} other signs)`);
+  }
   // ---- opening a composition composes it afresh, after saving an element edit that was still waiting
   els['modeElements'].dispatch('click', {});
   els['element'].dispatch('change', { target: { value: 'rock step' } });

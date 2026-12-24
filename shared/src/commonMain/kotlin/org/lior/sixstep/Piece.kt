@@ -44,13 +44,15 @@ fun stopIndex(stops: List<Double>, b: Double): Int {
     return ans
 }
 
-/** one picture of a strip of steps: the feet at a stop, their weights once settled, the count */
-class StepCell(val feet: Map<String, Placement>, val weights: Map<Char, Map<Char, Double>>, val count: String)
+/** one picture of a strip of steps: the feet at a stop, their weights once settled, the feet that touch or kick, and its label:
+ *  the count, and "touch" or "kick" after it when that is what a foot does there */
+class StepCell(val feet: Map<String, Placement>, val weights: Map<Char, Map<Char, Double>>, val label: String, val acts: Map<String, FootAct> = emptyMap())
 
 /** a picture per stop: the feet where they landed, the weights once they have settled on them, the count */
 fun cellsOf(tl: Timeline, stops: List<Double>, startLabel: String): List<StepCell> = stops.map { s ->
     val w = tl.settledAfter(s)
-    StepCell(tl.feetAt(s), mapOf('L' to tl.weights('L', w), 'F' to tl.weights('F', w)), if (s < 0) startLabel else tl.countLabel(s))
+    val label = if (s < 0) startLabel else (listOf(tl.countLabel(s)) + tl.kindsAt(s).values.distinct().map { Texts.kind(it) }).joinToString(" ")
+    StepCell(tl.feetAt(s), mapOf('L' to tl.weights('L', w), 'F' to tl.weights('F', w)), label, tl.actsAt(w).mapValues { it.value.still() })
 }
 
 /** How unusual a pose is, for the explore page's rows, which open centred on the step of their piece that stands out

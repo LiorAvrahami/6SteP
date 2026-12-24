@@ -190,7 +190,7 @@ class Launcher : Screen {
         if (t != null && t.length > 0 && stage.width > 0) {
             val span = t.length + Piece.LEAD_IN
             val b = ((nowMs() - t0) / 60000.0 * bpm * SNIPPET_SPEED) % span - Piece.LEAD_IN
-            picture.setScene(Scene(t.feetAt(b), mapOf('L' to t.weights('L', b), 'F' to t.weights('F', b))), nowMs())
+            picture.setScene(Scene(t.feetAt(b), mapOf('L' to t.weights('L', b), 'F' to t.weights('F', b)), acts = t.actsAt(b)), nowMs())
             picture.draw(stage.draw, nowMs())
         }
         window.requestAnimationFrame { tick() }

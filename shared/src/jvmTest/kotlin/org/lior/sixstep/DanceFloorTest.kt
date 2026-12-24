@@ -90,7 +90,8 @@ class DanceFloorTest {
         }
     }
 
-    private fun rig(name: String, kind: String = Piece.COMPOSITION, autoplay: Boolean = false, tempo: Double = 120.0, known: HashSet<String>? = null): Rig {
+    private fun rig(name: String, kind: String = Piece.COMPOSITION, autoplay: Boolean = false, tempo: Double = 120.0, known: HashSet<String>? = null,
+                    data: DanceData = this.data, store: CompositionStore = this.store): Rig {
         val clock = Clock(); val host = Host(clock); val player = Player(clock, tempo)
         host.known = known
         val floor = DanceFloor(data, store, kind, name, 0, autoplay, player, host)
@@ -666,5 +667,55 @@ class DanceFloorTest {
         r.run(15000.0)   // 60 beats: ten times round a six-beat element
         assertTrue(r.floor.playing, "an element goes on until it is paused")
         assertTrue(r.player.beatNow() > 50)
+    }
+
+    // ------------------------------------------------------------------ touches and kicks (the Charleston, 2026-12-24)
+
+    /** made-up elements with touches and kicks (dance/editor/test/make_acts_ref.py) */
+    private val made = DanceData.parse(File("../dance/editor/test/acts_ref.json").readText())
+    private fun dance(vararg entries: String) = CompositionStore("""{"compositions": [{"name": "it", "start_state": "side", "elements": [${entries.joinToString { "\"$it\"" }}]}], "sub_compositions": []}""")
+
+    @Test fun aStopSaysWhenAFootKicksInsteadOfStepping() {
+        val r = rig("it", data = made, store = dance("test kicks"))
+        repeat(3) { r.floor.swipe(true); r.run(300.0) }
+        var sc = r.host.scene!!
+        assertEquals("3", sc.count)
+        assertEquals(listOf(Pair(Texts.KICK, Colors.INK)), sc.kindWords(), "both kick on 3: one word under the count")
+        assertEquals(setOf("L.L", "F.R"), sc.acts.keys, "his left and her right are up")
+        assertTrue(sc.acts.values.all { it.kind == Kind.KICK && it.lift > 0.99 && it.ring == null })
+        assertEquals(2, sc.arrows.size, "an arrow for each foot that swung out")
+        assertTrue(sc.weights['L']!!['R']!! > 0.99 && sc.weights['F']!!['L']!! > 0.99, "the weight stays on the other foot: ${sc.weights}")
+        r.floor.swipe(true); r.run(300.0); sc = r.host.scene!!
+        assertEquals("4", sc.count)
+        assertTrue(sc.kindWords().isEmpty() && sc.acts.isEmpty(), "on 4 the same feet step: ${sc.acts}")
+        assertTrue(sc.weights['L']!!['L']!! > 0.99, "and take the weight")
+    }
+
+    @Test fun aTapShowsItsRingOnlyWhileTheDancePlays() {
+        val r = rig("it", data = made, store = dance("test touches"))
+        repeat(2) {
+            r.floor.swipe(true)
+            r.run(300.0) { assertTrue(r.host.scene!!.acts.values.all { a -> a.ring == null }, "no ring while the feet travel to a stop") }
+        }
+        assertEquals(listOf(Pair(Texts.TOUCH, Colors.INK)), r.host.scene!!.kindWords())
+        r.floor.swipe(false); r.run(300.0)
+        r.floor.playPause()
+        var most = -1.0; var words = 0
+        r.run(1000.0) { val sc = r.host.scene!!; for (a in sc.acts.values) a.ring?.let { most = maxOf(most, it) }; words += sc.kindWords().size }
+        assertTrue(most > 0.9, "the ring spreads after the tap: $most")
+        assertEquals(0, words, "no word under the count while it plays: it would come and go too fast to read")
+    }
+
+    @Test fun aLeadInStandsOnAFootThatWasOnlyTouchingBefore() {
+        val r = rig("it", data = made, store = dance("test touches", "test touches", "test touches"))
+        r.floor.playPause(); r.run(3000.0)
+        r.floor.swipe(true); r.run(50.0)
+        val sc = r.host.scene!!
+        assertTrue(sc.title.contains(Texts.LEAD_IN_SUFFIX), "on the way into the second part: ${sc.title}")
+        for (d in listOf('L', 'F')) {
+            val a = sc.feet["$d.L"]!!; val b = sc.feet["$d.R"]!!
+            assertTrue(abs(kotlin.math.hypot(a.x - b.x, a.y - b.y) - DanceData.STANCE) < 1e-6, "the touching foot of $d stands beside the other one: $a, $b")
+        }
+        assertTrue(sc.acts.isEmpty())
     }
 }

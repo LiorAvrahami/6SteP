@@ -118,9 +118,9 @@ class StripPainter(private val density: Double) {
             painter.ox = (l + r) / 2; painter.oy = (ct + b) / 2
             painter.cx = centres[2 * k]; painter.cy = centres[2 * k + 1]; painter.scale = pictureScale
             painter.grid(c, l, ct, r, b)
-            painter.feet(c, cell.feet, cell.weights)
+            painter.feet(c, cell.feet, cell.weights, cell.acts)
             c.restore()
-            c.text(cell.count, l + 4 * d, ct + labelSize + 2 * d, labelSize, Colors.LABEL, FontWeight.SEMIBOLD)
+            c.text(cell.label, l + 4 * d, ct + labelSize + 2 * d, labelSize, Colors.LABEL, FontWeight.SEMIBOLD)
             if (separators && k < n - 1) c.line(r + gap() / 2, ct + 4 * d, r + gap() / 2, b - 4 * d, Colors.SEPARATOR, d)
             if (k == current) {
                 val inset = 1.25 * d

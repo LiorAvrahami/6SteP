@@ -57,6 +57,9 @@ object Texts {
     /** the floor's title during those triple steps: what is danced, and the part it leads to, so that the screen says
      *  where a swipe went from its first moment ("triple step — lead-in to send out and bring back") */
     fun leadIn(element: String, part: String): String = element + LEAD_IN_SUFFIX + (if (part.isEmpty()) "" else " to $part")
+    const val TOUCH = "touch"   // under the count, and in the bottom bar's pictures: what the foot does instead of a step
+    const val KICK = "kick"
+    fun kind(k: Kind): String = if (k == Kind.KICK) KICK else TOUCH
     const val DONE = "Done!"
     const val NOTHING_TO_SHOW = "nothing to show"
     const val LOADING_MUSIC = "Loading the music…"   // the web front only: a song that has not arrived yet

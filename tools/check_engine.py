@@ -24,7 +24,7 @@ def composed(r):
         'errors': r['errors'], 'length': r['length'], 'end_state': r['end_state'], 'end_free': r['end_free'],
         'elements': [{'name': e['name'], 'start': e['start'], 'beats': e['beats'], 'start_state': e['start_state'], 'end_state': e['end_state']} for e in r['elements']],
         'steps': [{'t': s['t'], 'count': s['count'], 'dancer': s['dancer'], 'foot': s['foot'], 'x': s['x'], 'y': s['y'], 'heading': s['heading'],
-                   'element': s['element'], 'via': s.get('via') or []} for s in r['steps']],
+                   'element': s['element'], 'via': s.get('via') or [], 'kind': s.get('kind') or ''} for s in r['steps']],
     }
 
 

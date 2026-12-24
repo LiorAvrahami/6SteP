@@ -12,6 +12,9 @@ unless --start-bar is given. One bar of the start position is shown before the f
 Weight and travel: a foot lands on its count and its weight ramps up over the next 0.3 beat (or less if the next
 step comes sooner) while the other foot's weight ramps down; a foot travels only while its weight is zero, from the
 moment it is released until it lands. Opacity = weight over a grey base of 0.2 (user Q7).
+A touch and a kick (model.KINDS) take no weight: the other foot keeps it, and the foot that touched or kicked stays there
+as long as a step takes to settle, then moves on to its next landing. A kick rises on its way and comes down on the next.
+The same timing is in the editor (index.html) and the app (Timeline.kt).
 """
 import sys, os, json, math, argparse, subprocess, glob
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -56,24 +59,49 @@ def smoothstep(u):
     u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
 
 class FootTrack:
-    """Landings of one foot: list of (t_land, t_release_prev, placement, via). Travel happens in [t_release_prev, t_land],
-    along the curve through the anchors via (the user's, in the editor)."""
+    """Landings of one foot: list of (t_land, t_release_prev, placement, via, kind). Travel happens in [t_release_prev, t_land],
+    along the curve through the anchors via (the user's, in the editor). kind: None for a step, 'touch' or 'kick'."""
     def __init__(self, start_placement):
-        self.landings = [(-1e9, -1e9, start_placement, [])]
-    def placement_at(self, t):
-        # find the last landing with t_land <= t, and whether we are travelling toward the next one
+        self.landings = [(-1e9, -1e9, start_placement, [], None)]
+    def index_at(self, t):
+        """the last landing with t_land <= t"""
         i = 0
-        for j, (tl, tr, p, _v) in enumerate(self.landings):
-            if tl <= t: i = j
-        tl, tr, p, _v = self.landings[i]
-        if i + 1 < len(self.landings):
-            ntl, ntr, npl, via = self.landings[i + 1]
+        for j, l in enumerate(self.landings):
+            if l[0] <= t: i = j
+        return i
+    def placement_at(self, t):
+        i = self.index_at(t); p = self.landings[i][2]
+        if i + 1 < len(self.landings):   # are we travelling toward the next one?
+            ntl, ntr, npl, via, _k = self.landings[i + 1]
             if t >= ntr and t < ntl:
                 u = smoothstep((t - ntr) / max(1e-6, ntl - ntr))
                 dh = npl[2] - p[2]   # the raw difference: the stored winding chooses the way round
                 x, y = model.curve_at([p] + list(via) + [npl], u)
                 return (x, y, p[2] + dh * u)
         return p
+    def act_at(self, t):
+        """What the foot shows without weight: {'act': None | 'touch' | 'kick', 'lift', 'touch', 'ring'} as draw.draw_foot takes them.
+        A kick's height grows on the way to it and goes on the way to the next landing (between two kicks it dips half way);
+        a touch shows from its landing until the foot is on its way again, or until the weight comes onto it where it is."""
+        i = self.index_at(t); tl, tr, p, _v, kind = self.landings[i]
+        nxt = self.landings[i + 1] if i + 1 < len(self.landings) else None
+        going = nxt is not None and t >= nxt[1]
+        u = (t - nxt[1]) / max(1e-6, nxt[0] - nxt[1]) if going else 0.0
+        if kind == 'kick' or (going and nxt[4] == 'kick'):
+            s = smoothstep(u)
+            lift = 1.0 if not going else (1 - KICK_DIP * math.sin(math.pi * u) if kind == 'kick' and nxt[4] == 'kick' else (1 - s if kind == 'kick' else s))
+            if lift > 0.001:
+                return {'act': 'kick', 'lift': lift}
+        if kind == 'touch':
+            mark = 1 - smoothstep(u / TOUCH_FADE) if going else 1.0
+            return {'act': 'touch', 'touch': mark, 'ring': (t - tl) / RING_BEATS if t - tl < RING_BEATS else None}
+        if i > 0 and kind is None and self.landings[i - 1][4] == 'touch' and tr >= tl and t - tl < RAMP:   # a step where it touched
+            return {'act': 'touch', 'touch': 1 - smoothstep((t - tl) / RAMP), 'ring': None}
+        return {'act': None}
+
+KICK_DIP = 0.5        # how far a foot comes down between two kicks, of a kick's height
+TOUCH_FADE = 0.35     # of its way to the next landing: by then a touch's mark is gone
+RING_BEATS = 0.5      # a tap's ring spreads for this long
 
 def build_tracks(comp, swing):
     """Per dancer: foot tracks and the weight function."""
@@ -83,22 +111,22 @@ def build_tracks(comp, swing):
         steps.sort(key=lambda s: s['t'])
         tracks = {'L': FootTrack(comp['start'][f'{d}.L']), 'R': FootTrack(comp['start'][f'{d}.R'])}
         w0 = 'R' if d == 'L' else 'L'   # leader starts weight on R, follower on L (6-beat_rhythm.html)
-        # ramps: (t_land, ramp, foot gaining)
-        ramps = []
+        # how long each landing takes to settle: the weight moves onto a step for that long, and only then the next foot leaves
+        settle = []
         for i, s in enumerate(steps):
             nxt = steps[i + 1]['t'] if i + 1 < len(steps) else s['t'] + 2.0
-            ramp = min(RAMP, RAMP_FRACTION * (nxt - s['t']))
-            ramps.append((s['t'], ramp, s['foot']))
+            settle.append(min(RAMP, RAMP_FRACTION * (nxt - s['t'])))
+        ramps = [(s['t'], settle[i], s['foot']) for i, s in enumerate(steps) if model.takes_weight(s)]   # (t_land, ramp, foot gaining)
         for i, s in enumerate(steps):
             if i == 0:
                 release = s['t'] - 0.6   # the first step: the free foot starts moving just before its count
             else:
-                release = ramps[i - 1][0] + ramps[i - 1][1]
+                release = steps[i - 1]['t'] + settle[i - 1]
             tr = tracks[s['foot']]
-            prev = tr.landings[-1][2]
-            if dist(prev, (s['x'], s['y'])) < 0.5 and abs(prev[2] - s['heading']) < 0.5:
-                release = s['t']  # replace: no travel
-            tr.landings.append((s['t'], min(release, s['t']), (s['x'], s['y'], s['heading']), list(s.get('via') or [])))
+            prev, kind = tr.landings[-1][2], s.get('kind') or None
+            if dist(prev, (s['x'], s['y'])) < 0.5 and abs(prev[2] - s['heading']) < 0.5 and 'kick' not in (kind, tr.landings[-1][4]):
+                release = s['t']  # replace: no travel (a kick on the spot does go up and down)
+            tr.landings.append((s['t'], min(release, s['t']), (s['x'], s['y'], s['heading']), list(s.get('via') or []), kind))
         # before the first step: the neutral stance, weight on both feet; it moves onto the foot that stays (the other one
         # steps first) over SHIFT beats, ending as the first foot leaves (user 2026-10-19)
         if steps:
@@ -265,10 +293,10 @@ def main():
         y0 = math.floor((cy - H / scale / 2) / g) * g
         while y0 < cy + H / scale / 2:
             p = view.px((0, y0)); d.line([(0, p[1]), (W, p[1])], fill=(232, 229, 220)); y0 += g
-        feet = {}; weights = {}
+        feet = {}; weights = {}; acts = {}
         for dn in 'LF':
             for fo in 'LR':
-                feet[f'{dn}.{fo}'] = tracks[dn]['tracks'][fo].placement_at(b)
+                feet[f'{dn}.{fo}'] = tracks[dn]['tracks'][fo].placement_at(b); acts[f'{dn}.{fo}'] = tracks[dn]['tracks'][fo].act_at(b)
             weights[dn] = weights_at(tracks[dn], b)
         bodies = {'L': draw.body({'L': feet['L.L'], 'R': feet['L.R']}), 'F': draw.body({'L': feet['F.L'], 'R': feet['F.R']})}
         if draw.SHOW_BODIES:
@@ -278,11 +306,11 @@ def main():
             for (dn, hs, sh, hand, raised, ok) in draw.resolve_hand(conn, bodies):
                 draw.draw_arm(img, view, dn, hs, sh, hand, raised, ok, alpha=230)
         # draw the travelling (weightless) feet first so landed feet sit on top
-        order = sorted(feet.keys(), key=lambda k: weights[k[0]][k[2]])
+        order = sorted(feet.keys(), key=lambda k: (acts[k]['act'] == 'kick', weights[k[0]][k[2]]))   # a kicking foot is above them all
         for key in order:
             dn, fo = key.split('.')
             x, y, h = feet[key]
-            draw.draw_foot(img, view, x, y, h, fo, draw.LEADER_RGB if dn == 'L' else draw.FOLLOWER_RGB, weights[dn][fo])
+            draw.draw_foot(img, view, x, y, h, fo, draw.LEADER_RGB if dn == 'L' else draw.FOLLOWER_RGB, weights[dn][fo], **acts[key])
         name, e = label_at(comp, b)
         if b < 0:
             name = 'ready: ' + comp['elements'][0]['start_state'].replace('_', ' ') + ' position'
@@ -292,7 +320,7 @@ def main():
         d.text((24, 18), name, fill=(30, 30, 30), font=font)
         if e is not None:
             d.text((W - 24, 12), count_label(comp, b, swing), fill=(30, 30, 30), font=big, anchor='ra')
-        d.text((24, H - 30), 'leader blue, follower pink; opacity = weight; the pointed toe is on the big-toe side', fill=(110, 110, 110), font=small)
+        d.text((24, H - 30), 'leader blue, follower pink; filled = the weight, outlined = a touch (dot) or a kick (shadow); the pointed toe is on the big-toe side', fill=(110, 110, 110), font=small)
         frame = img.convert('RGB')
         try:
             proc.stdin.write(frame.tobytes())

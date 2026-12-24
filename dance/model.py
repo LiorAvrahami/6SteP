@@ -5,7 +5,9 @@ leader's starting front. Heading in degrees, 0 = facing +y, positive =
 clockwise seen from above (lurklurk's "R" rotation is positive).
 
 A placement is (x, y, heading) of one foot's centre. A step moves one foot to a
-placement and transfers the weight to it on its count.
+placement and transfers the weight to it on its count. A touch and a kick (the
+Charleston's, user 2026-12-24) move a foot too, but the weight stays where it was:
+see KINDS.
 """
 import json, math, copy, os, re
 
@@ -49,6 +51,17 @@ BODY_DIAM = 20.0     # collision circle at each dancer's midpoint (user rule)
 SHOULDER_HALF = 18.0 # shoulder offset from the body centre, each side (agent guess)
 ARM_MAX = 65.0       # shoulder to hand, upper 32.5 + forearm 32.5 (agent guess)
 DEFAULT_SWING = 0.67 # where the "&" lands inside its beat (music/README.md)
+
+# What a row of an element's "steps" does (user 2026-12-24: in the Charleston "sometimes on a beat you move the leg, but you
+# don't transfer your weight to it"). Without a "kind" it is a step: the foot lands and takes the weight. With one, the other
+# foot keeps the weight and the SAME foot moves again in the dancer's next row:
+#   "touch"  the foot only touches the floor at its placement (a tap)
+#   "kick"   the leg swings through the air; the placement is the place above the floor that the foot reaches on the count
+KINDS = ('touch', 'kick')
+
+def takes_weight(step):
+    """Whether a row of an element's steps is a step (the foot takes the weight), not a touch or a kick."""
+    return not step.get('kind')
 
 def fwd(h):
     r = math.radians(h); return (math.sin(r), math.cos(r))
@@ -209,9 +222,12 @@ def element_problem(elem):
     bad = [s.get('count') for s in steps if not COUNT_RE.match(str(s.get('count', '')))]
     if bad:
         return f"count {bad[0]!r} is not a count label (1, 2, 3&, ...)"
+    odd = [s for s in steps if s.get('kind') and s['kind'] not in KINDS]
+    if odd:
+        return f"count {odd[0]['count']}: {odd[0]['kind']!r} is not a kind of step ({', '.join(KINDS)}, or none for a step that takes the weight)"
     for d, who in (('L', 'leader'), ('F', 'follower')):
-        if not any(s.get('dancer') == d and not s.get('noweight') for s in steps):
-            return f"no steps for the {who} yet"
+        if not any(s.get('dancer') == d and takes_weight(s) for s in steps):
+            return f"no steps for the {who} yet" + (' (a touch or a kick alone does not take the weight)' if any(s.get('dancer') == d for s in steps) else '')
     return None
 
 def element_base_count(elem):
@@ -228,15 +244,27 @@ def nominal_left_frame(foot, placement):
 
 def element_end_frame(elem):
     """Frame at the end of an element (local coords of that element), from the leader's last weighted foot."""
-    last = [s for s in elem['steps'] if s['dancer'] == 'L' and not s.get('noweight')][-1]
+    last = [s for s in elem['steps'] if s['dancer'] == 'L' and takes_weight(s)][-1]
     return nominal_left_frame(last['foot'], (last['x'], last['y'], last['heading']))
 
 def element_free_feet_end(elem):
     """Which foot is free for each dancer at the end of an element."""
     out = {}
     for d in 'LF':
-        last = [s for s in elem['steps'] if s['dancer'] == d and not s.get('noweight')][-1]   # a kick or a point keeps the weight
+        last = [s for s in elem['steps'] if s['dancer'] == d and takes_weight(s)][-1]   # a touch or a kick keeps the weight where it was
         out[d] = 'R' if last['foot'] == 'L' else 'L'
+    return out
+
+def stood(feet, acts):
+    """The four feet as the dancers stand on them: a foot that is out in a touch or a kick (acts: its key -> the kind) counts
+    where it would stand beside the foot that carries the weight. The body is over the standing foot, not half way to a leg
+    that is swung out, so this is what the bodies' distance (check.py) and the join of two elements (couple_frame) go by."""
+    out = dict(feet)
+    for k, kind in acts.items():
+        if kind:
+            d, f = k.split('.'); x, y, h = feet[f"{d}.{'R' if f == 'L' else 'L'}"][:3]
+            nx, ny = add((x, y), right(h), STANCE if f == 'R' else -STANCE)
+            out[k] = (nx, ny, h)
     return out
 
 def unwrap_element(data, e):
@@ -292,13 +320,14 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
     step played alone must not turn into rock, triple, triple; the earlier rule also padded to at least a bar).
     Each element joins the previous one by the couple: see couple_frame (the only rule since 2026-10-26).
 
-    Returns dict with 'steps' (t beats, dancer, foot, x, y, heading, element index, count, code, exempt, hands),
+    Returns dict with 'steps' (t beats, dancer, foot, x, y, heading, kind, element index, count, exempt, hands),
     'elements' (name, start beat, beats, states, free feet, filler flag), 'start' (feet at t=0), 'start_hands', 'end_state',
     'end_free', 'length', 'errors' (list of str).
     """
     errors = []
     feet = {k: v for k, v in state_feet(data, start_state).items()}
     cur = {k: list(v) for k, v in feet.items()}   # where every foot is in the world
+    acts = {}                                     # what every foot did last: key -> 'touch', 'kick' or None (a step)
     last_h = {k: v[2] for k, v in feet.items()}   # each foot's last world heading, winding included
     frame = Frame(0, 0, 0)
     state = start_state
@@ -319,7 +348,7 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
         seen = []
         st = state_feet(data, state)
         weighted = ['L.' + ('R' if free['L'] == 'L' else 'L'), 'F.' + ('R' if free['F'] == 'L' else 'L')]   # his and her weight-bearing foot
-        frame = couple_frame(st, cur, frame, weighted)   # the join: the middle of the weighted feet and his-to-her direction stay
+        frame = couple_frame(st, stood(cur, acts), frame, weighted)   # the join: the middle of the weighted feet and his-to-her direction stay
         # an element's headings assume its start state's headings: a foot that arrives wound by a full turn keeps it, instead of
         # spinning back on its first step
         wind = {k: 360.0 * round((last_h[k] - (frame.h + st[k][2])) / 360.0) for k in last_h}
@@ -331,10 +360,10 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
             k_ = f"{s['dancer']}.{s['foot']}"
             wh += wind[k_]
             via = [list(frame.apply((v[0], v[1], 0.0))[:2]) for v in (s.get('via') or [])]   # the path's anchors, in the world
-            last_h[k_] = wh; cur[k_] = [wx, wy, wh]
+            last_h[k_] = wh; cur[k_] = [wx, wy, wh]; acts[k_] = s.get('kind')
             steps.append({'t': t + count_time(c, swing) - base, 'count': c, 'dancer': s['dancer'], 'foot': s['foot'],
                           'x': wx, 'y': wy, 'heading': wh, 'element': len(elements) - 1,
-                          'exempt': bool(s.get('exempt')), 'hands': list(hands), 'filler': is_filler, 'noweight': bool(s.get('noweight')), 'via': via})
+                          'exempt': bool(s.get('exempt')), 'hands': list(hands), 'filler': is_filler, 'kind': s.get('kind') or None, 'via': via})
         ef = element_end_frame(elem)
         frame = Frame(*frame.apply((ef.x, ef.y, ef.h)))   # only a fallback for the next join (see couple_frame)
         free = element_free_feet_end(elem)

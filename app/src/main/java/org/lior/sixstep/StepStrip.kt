@@ -163,9 +163,9 @@ class StepStrip @JvmOverloads constructor(context: Context, attrs: AttributeSet?
             painter.ox = (l + r) / 2; painter.oy = (ct + b) / 2
             painter.cx = centres[2 * k]; painter.cy = centres[2 * k + 1]; painter.scale = pictureScale
             painter.grid(c, l, ct, r, b)
-            painter.feet(c, cell.feet, cell.weights)
+            painter.feet(c, cell.feet, cell.weights, cell.acts)
             c.restore()
-            c.drawText(cell.count, l + 4 * d, ct + label.textSize + 2 * d, label)
+            c.drawText(cell.label, l + 4 * d, ct + label.textSize + 2 * d, label)
             if (separators && k < n - 1) {
                 paint.color = Color.rgb(128, 128, 128); paint.strokeWidth = d
                 c.drawLine(r + gap() / 2, ct + 4 * d, r + gap() / 2, b - 4 * d, paint)

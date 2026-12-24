@@ -23,13 +23,23 @@ class Scene(
     val count: String = "",
     val arrows: List<Arrow> = emptyList(),
     val banner: String? = null,
-    val titleColor: Int? = null
-)
+    val titleColor: Int? = null,
+    val acts: Map<String, FootAct> = emptyMap(),   // the feet that touch or kick (Timeline.actsAt)
+    val kinds: Map<Char, Kind> = emptyMap()        // at a stop: who touches or kicks on its count, written under it
+) {
+    /** the words under the count and their colours: one word when both dancers do the same, else each in the dancer's colour */
+    fun kindWords(): List<Pair<String, Int>> = when {
+        kinds.size == 2 && kinds.values.distinct().size == 1 -> listOf(Pair(Texts.kind(kinds.values.first()), Colors.INK))
+        else -> kinds.map { (d, k) -> Pair(Texts.kind(k), if (d == 'L') Colors.LEADER else Colors.FOLLOWER) }
+    }
+}
 
 /** The dancers' feet seen from above, through a camera: the world point (cx, cy) in cm is drawn at the screen point
  *  (ox, oy), `scale` px per cm. Shoes are dancing-shoe soles (the dancer's colour with the weight as its opacity, over a
  *  grey silhouette; the pointed toe shows the heading), a stop's dashed step arrows along the feet's paths with their
- *  turn marks, the 50 cm grid.
+ *  turn marks, the 50 cm grid. A foot that touches the floor without weight is the outline of its shoe with a dot under
+ *  the ball of the foot; a foot that kicks is a white shoe with the outline, bigger and with its shadow beside it, because
+ *  it is above the floor (2026-12-24, for the Charleston; dance/draw.py and the editor draw them the same way).
  *  The one drawing of the dancers: the dance floor, the strips of step pictures and the launcher's little floor all use
  *  it. `density`: screen px per dp (1 on a web page, whose px already are that). */
 class FeetPainter(private val density: Double) {
@@ -52,6 +62,15 @@ class FeetPainter(private val density: Double) {
         val MARK_ALONG = doubleArrayOf(0.5, 0.35, 0.65, 0.2, 0.8)     // where along its arrow a mark may sit: the middle first
         val MARK_BESIDE = doubleArrayOf(5.5, 8.0, 11.0)               // and how far beside it (cm from the path to the mark's centre)
         val SHOE_SPOTS = doubleArrayOf(-11.0, -5.5, 0.0, 5.5, 11.0)   // a shoe as five discs of 5 cm along its length (the room around a mark)
+        // a touch and a kick (cm of floor)
+        const val ACT_LINE = 0.9          // the outline
+        const val ACT_LINE_DP = 1.2       // and never thinner than this on the screen
+        const val BALL_V = 5.0            // the ball of the foot, ahead of its middle
+        const val BALL_R = 1.7            // a touch's dot there
+        const val RING_R = 9.0            // how far the ring of a tap spreads
+        const val KICK_GROW = 0.22        // how much bigger a shoe is at the top of a kick
+        const val KICK_SHADOW = 3.4       // and how far its shadow lies to the right and below
+        const val SHADOW_ALPHA = 0.38
 
         /** the sole of a dancing shoe seen from below, in cm, for a LEFT foot: u across (+ towards the inner, big-toe
          *  side), v along (+ towards the toe), centred on the foot's placement, 26 cm long. The front sole runs from a
@@ -95,15 +114,43 @@ class FeetPainter(private val density: Double) {
         while (y <= y1) { val py = sy(y); d.line(l, py, r, py, Colors.FLOOR_GRID, pixel); y += GRID }
     }
 
-    /** the shoes, the lightest first so that the ones carrying weight are on top */
-    fun feet(d: Draw, feet: Map<String, Placement>, weights: Map<Char, Map<Char, Double>>) {
-        for (k in feet.keys.sortedBy { k -> weights[k[0]]?.get(k[2]) ?: 0.0 }) {
+    /** the shoes, the lightest first so that the ones carrying weight are on top, and a kicking foot above them all.
+     *  `acts`: the feet that touch or kick */
+    fun feet(d: Draw, feet: Map<String, Placement>, weights: Map<Char, Map<Char, Double>>, acts: Map<String, FootAct> = emptyMap()) {
+        fun weight(k: String) = weights[k[0]]?.get(k[2]) ?: 0.0
+        for (k in feet.keys.sortedWith(compareBy({ if (acts[it]?.kind == Kind.KICK) 1 else 0 }, { weight(it) }))) {
             val p = feet[k] ?: continue
+            val act = acts[k]
+            if (act?.kind == Kind.KICK) { kicking(d, p, k[2], colorOf(k[0]), act.lift.coerceIn(0.0, 1.0)); continue }
             shoePath(d, p, k[2])
             d.fillPath(withAlpha(Colors.SHOE_GREY, 0.2))
-            val w = weights[k[0]]?.get(k[2]) ?: 0.0
-            if (w > 0.001) d.fillPath(withAlpha(if (k[0] == 'L') Colors.LEADER else Colors.FOLLOWER, w))
+            val w = weight(k)
+            if (w > 0.001) d.fillPath(withAlpha(colorOf(k[0]), w))
+            if (act != null) touching(d, p, colorOf(k[0]), act)
         }
+    }
+
+    private fun actLine(): Double = max(ACT_LINE_DP * density, ACT_LINE * scale)
+
+    /** a shoe above the floor, `lift` of the way up: its shadow, then the white shoe with its outline */
+    private fun kicking(d: Draw, p: Placement, side: Char, color: Int, lift: Double) {
+        shoePath(d, p, side, 1 + KICK_GROW / 2 * lift, KICK_SHADOW * lift * scale)
+        d.fillPath(withAlpha(Colors.SHOE_GREY, 0.2 + (SHADOW_ALPHA - 0.2) * lift))
+        shoePath(d, p, side, 1 + KICK_GROW * lift)
+        d.fillPath(withAlpha(Colors.WHITE, lift))
+        d.strokePath(withAlpha(color, lift), actLine())
+    }
+
+    /** a touch, on the shoe whose path was made last: its outline, the dot under the ball of the foot, and the tap's ring */
+    private fun touching(d: Draw, p: Placement, color: Int, act: FootAct) {
+        val f = fwd(p.h); val x = sx(p.x + f.first * BALL_V); val y = sy(p.y + f.second * BALL_V)
+        if (act.touch > 0.001) {
+            d.strokePath(withAlpha(color, act.touch), actLine())
+            val r = BALL_R * scale
+            d.strokeArc(x, y, r / 2, 0.0, 360.0, withAlpha(color, act.touch), r)   // a line as wide as the radius: a disc
+        }
+        val ring = act.ring ?: return
+        if (ring < 1) d.strokeArc(x, y, (BALL_R + (RING_R - BALL_R) * ring) * scale, 0.0, 360.0, withAlpha(color, 0.75 * (1 - ring)), actLine())
     }
 
     /** a stop's step arrows, over the shoes: each follows the path its foot really takes (through the anchors set in
@@ -218,11 +265,12 @@ class FeetPainter(private val density: Double) {
         return out
     }
 
-    /** both pieces of the shoe at placement p as the canvas's path (the transform is affine, so the curves map exactly) */
-    private fun shoePath(d: Draw, p: Placement, side: Char) {
+    /** both pieces of the shoe at placement p as the canvas's path (the transform is affine, so the curves map exactly);
+     *  `grow` times its size around its middle, `off` px to the right and down */
+    private fun shoePath(d: Draw, p: Placement, side: Char, grow: Double = 1.0, off: Double = 0.0) {
         val f = fwd(p.h); val r = right(p.h); val m = if (side == 'L') 1.0 else -1.0
-        fun ax(u: Double, v: Double): Double = sx(p.x + u * m * r.first + v * f.first)
-        fun ay(u: Double, v: Double): Double = sy(p.y + u * m * r.second + v * f.second)
+        fun ax(u: Double, v: Double): Double = sx(p.x + (u * m * r.first + v * f.first) * grow) + off
+        fun ay(u: Double, v: Double): Double = sy(p.y + (u * m * r.second + v * f.second) * grow) + off
         d.beginPath()
         for (o in listOf(SOLE, HEEL)) {
             d.moveTo(ax(o[0], o[1]), ay(o[0], o[1]))
@@ -423,7 +471,7 @@ class FloorPicture(density: Double) {
         d.fillAll(Colors.FLOOR)
         painter.grid(d, 0.0, 0.0, width, height)
         if (s == null) return again
-        painter.feet(d, s.feet, s.weights)
+        painter.feet(d, s.feet, s.weights, s.acts)
         painter.arrows(d, s.arrows, s.feet, sight())   // over the shoes (user 2026-10-28)
         if (showLabels) labels(d, s)
         return again
@@ -445,6 +493,9 @@ class FloorPicture(density: Double) {
         d.text(s.title, h * 0.03, h * 0.03 + titleSize, titleSize, s.titleColor ?: Colors.INK, FontWeight.BOLD, TextAlign.LEFT)
         val countSize = max(h * 0.11, 32.0 * pixel)
         d.text(s.count, w - h * 0.03, h * 0.03 + countSize * 0.85, countSize, Colors.INK, FontWeight.BOLD, TextAlign.RIGHT)
+        s.kindWords().forEachIndexed { i, (word, color) ->   // "kick" or "touch" under the count
+            d.text(word, w - h * 0.03, h * 0.03 + countSize * 0.85 + titleSize * (1.2 + 1.15 * i), titleSize, color, FontWeight.BOLD, TextAlign.RIGHT)
+        }
         val banner = s.banner
         if (!banner.isNullOrBlank()) {
             // the annotation as it always looked, at the top under the title and the count, out of the dancers' way (user 2026-10-26)

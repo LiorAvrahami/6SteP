@@ -116,9 +116,79 @@ class EngineTest {
         }
     }
 
+    // ------------------------------------------------------------------ touches and kicks (the Charleston, 2026-12-24)
+
+    /** dance/editor/test/acts_ref.json: made-up elements with touches and kicks, and what the Python model and render.py make
+     *  of them (make_acts_ref.py). The editor's test compares itself with the same file. */
+    @Test fun touchesAndKicksMoveAsInThePythonModel() {
+        val ref = Json.obj(File("../dance/editor/test/acts_ref.json").readText())
+        val made = DanceData.parse(File("../dance/editor/test/acts_ref.json").readText())   // it has "states" and "elements" as skeletons.json has
+        assertEquals(2, made.elements.size, "both elements are read")
+        val sw = ref.num("swing")
+        val seqs = ref.arr("sequences")
+        for (i in 0 until seqs.size) {
+            val o = seqs.obj(i)
+            val names = o.arr("elements").strings()
+            val r = Composer.compose(made, names.map { SeqItem(it, null, null, 0, true, it) }, "side", sw)
+            assertTrue(r.errors.isEmpty(), "$names: ${r.errors}")
+            assertEquals(o.str("end_free"), r.endFree.toString(), "$names: the leader's free foot at the end")
+            val ps = o.arr("steps")
+            assertEquals(ps.size, r.steps.size, "$names: steps")
+            val mine = r.steps.associateBy { "${(it.t * 1e6).toLong()} ${it.dancer} ${it.foot}" }
+            for (k in 0 until ps.size) {
+                val b = ps.arr(k)
+                val a = mine["${(b.num(0) * 1e6).toLong()} ${b.str(2)} ${b.str(3)}"] ?: fail("$names: no ${b.str(2)}.${b.str(3)} at beat ${b.num(0)}")
+                close(a.x, b.num(4), "$names: x at ${a.t}", 2e-6); close(a.y, b.num(5), "$names: y at ${a.t}", 2e-6); close(a.heading, b.num(6), "$names: heading at ${a.t}", 2e-6)
+                assertEquals(b.str(7), a.kind?.word ?: "", "$names: what the foot does at ${a.t}")
+            }
+            val t = Timeline(r, sw)
+            val frames = o.arr("frames")
+            for (k in 0 until frames.size) {
+                val f = frames.obj(k); val b = f.num("b"); val at = "$names at beat $b"
+                val acts = t.actsAt(b)
+                for (d in listOf('L', 'F')) for (foot in listOf('L', 'R')) {
+                    val e = f.arr("$d.$foot"); val p = t.placement(d, foot, b); val a = acts["$d.$foot"]
+                    close(p.x, e.num(0), "$at: $d.$foot x", 1e-4); close(p.y, e.num(1), "$at: $d.$foot y", 1e-4); close(p.h, e.num(2), "$at: $d.$foot heading", 1e-4)
+                    close(t.weights(d, b)[foot]!!, e.num(3), "$at: $d.$foot weight", 1e-4)
+                    assertEquals(e.str(4), a?.kind?.word ?: "", "$at: $d.$foot does")
+                    close(a?.lift ?: 0.0, e.num(5), "$at: $d.$foot lift", 1e-4); close(a?.touch ?: 0.0, e.num(6), "$at: $d.$foot touch", 1e-4)
+                    close(a?.ring ?: -1.0, e.num(7), "$at: $d.$foot ring", 1e-4)
+                }
+            }
+        }
+    }
+
+    @Test fun aStripSaysWhichStepsAreTouchesAndKicks() {
+        val made = DanceData.parse(File("../dance/editor/test/acts_ref.json").readText())
+        val r = Composer.compose(made, listOf(SeqItem("test kicks", null, null, 0, true, "test kicks")), "side", swing)
+        val t = Timeline(r, swing)
+        val cells = cellsOf(t, stopsOf(t), Texts.START)
+        assertEquals(listOf("start", "1", "2", "3 kick", "4", "5 kick", "6 kick", "7 kick", "7& kick", "8"), cells.map { it.label })
+        for (c in cells) {
+            val kicks = c.label.endsWith("kick")
+            assertEquals(if (kicks) 2 else 0, c.acts.values.count { it.kind == Kind.KICK && it.lift > 0.99 }, "${c.label}: one foot of each dancer is up when they kick, and none when they do not")
+            assertTrue(c.acts.values.all { it.ring == null }, "a still picture has no ring")
+        }
+        val s = Scene(emptyMap(), emptyMap(), kinds = mapOf('L' to Kind.KICK, 'F' to Kind.TOUCH))
+        assertEquals(listOf(Pair("kick", Colors.LEADER), Pair("touch", Colors.FOLLOWER)), s.kindWords())
+        assertEquals(listOf(Pair("kick", Colors.INK)), Scene(emptyMap(), emptyMap(), kinds = mapOf('L' to Kind.KICK, 'F' to Kind.KICK)).kindWords())
+    }
+
+    /** an element in which a dancer only touches, or with a kind of step this app does not know, cannot be danced: it is left
+     *  out, as model.element_problem says */
+    @Test fun anElementItCannotDanceIsLeftOut() {
+        fun count(his: String, hers: String): Int {
+            fun step(d: Char, f: Char, x: Int, kind: String) = """{"count": "1", "dancer": "$d", "foot": "$f", "x": $x, "y": 10, "heading": 0, "kind": $kind}"""
+            return DanceData.parse("""{"states": {}, "elements": [{"name": "a", "start_state": "side", "end_state": "side", "beats": 1, "steps": [${step('L', 'L', 0, his)}, ${step('F', 'R', 54, hers)}]}]}""").elements.size
+        }
+        assertEquals(1, count("null", "null"), "two steps")
+        assertEquals(0, count("null", "\"touch\""), "she never takes a step")
+        assertEquals(0, count("\"hop\"", "null"), "an unknown kind")
+    }
+
     // ------------------------------------------------------------------ against the Python model
 
-    private fun close(a: Double, b: Double, what: String) { if (abs(a - b) > 1e-6) fail("$what: Kotlin $a, Python $b") }
+    private fun close(a: Double, b: Double, what: String, by: Double = 1e-6) { if (abs(a - b) > by) fail("$what: Kotlin $a, Python $b") }
 
     private fun compare(what: String, r: Composed, py: JsonObj) {
         assertEquals(py.optArr("errors").strings(), r.errors, "$what: errors")
@@ -145,6 +215,7 @@ class EngineTest {
             val at = "$what: step at beat ${a.t} ${a.dancer}.${a.foot}"
             close(a.x, b.num("x"), "$at x"); close(a.y, b.num("y"), "$at y"); close(a.heading, b.num("heading"), "$at heading")
             assertEquals(b.int("element"), a.element, "$at element")
+            assertEquals(b.optStr("kind", ""), a.kind?.word ?: "", "$at: a step, a touch or a kick")
             val via = b.optArr("via")
             assertEquals(via?.size ?: 0, a.via.size, "$at anchors of the path")
             if (via != null) for (q in 0 until via.size) { close(a.via[q].first, via.arr(q).num(0), "$at anchor $q x"); close(a.via[q].second, via.arr(q).num(1), "$at anchor $q y") }
