@@ -23,6 +23,8 @@ A figure starts and ends in one of these positions (middle of each shoe, heading
 | `side` | 0, 0, 0 | 20, 0, 0 | 34, 0, 0 | 54, 0, 0 | side by side, both facing the same way, she on his right |
 | `facing` | 0, 0, 0 | 20, 0, 0 | 20, 31, 180 | 0, 31, 180 | face to face, toes almost touching |
 | `reversed_side` | 0, 0, 0 | 20, 0, 0 | -34, 0, 0 | -14, 0, 0 | side by side, she on his left |
+| `hand_to_hand` | 0, 0, 0 | 20, 0, 0 | 54, 0, 180 | 34, 0, 180 | right side to right side, facing opposite ways, right hand in right hand (Charleston) |
+| `apart` | 0, 0, 0 | 20, 0, 0 | 20, 110, 180 | 0, 110, 180 | face to face, far apart, no hands |
 
 At the end of the figure the table is read from the leader's last stand: his last foot and its heading say where his left foot would be and where he faces, and her
 feet are then where the table puts them from there.
@@ -32,12 +34,20 @@ feet are then where the table puts them from there.
 - A **step** lands and takes the weight. The feet alternate: the other foot is free now and moves next. A step on the spot is still a step.
 - A **touch** (`"kind": "touch"`) puts the free foot on the floor without weight, a **kick** (`"kind": "kick"`) swings it through the air (its place is the point of the floor
   under it at the count). The same foot stays free and moves again next.
+- A step after which the weight is on **both** feet, the other foot having stayed where it is (the start of a mess around, a squat): one row, `"kind": "both"`. Either foot may go next.
 - A count on which a dancer moves nothing has no row for that dancer. A figure may end on such counts: `beats` counts them (a hold on 8: `beats` 8, no row on 8).
 - Usually she moves the mirrored foot: his left is free when her right is. When both begin with the **same** foot, say so: `"follower_free_start": "L"` beside `"leader_free_start": "L"`.
 - A jump that lands on **both** feet: two rows for that dancer on that count. After it either foot may go next.
 - `3&` lands two thirds of the way from 3 to 4. Triple step = three steps in two counts (3 3& 4). Rock step = the free foot steps back on 1, the other in its place on 2.
 
 ## How to do it
+
+There are two ways of working; your task says which one it is.
+
+- **Measured**: the couple turns, travels or changes places. All six steps below.
+- **Plain**: the two stay on the spot (or walk straight on and back) and do not turn. Nothing needs to be measured: look at stills of every count (and two or three between the counts), at both
+  times the figure is danced and in both views, decide for every count which foot does what, and write it with the numbers of the house style. Steps 1, 2 (without the ruler) and 6 below, and
+  `review.py --side` instead of `floor/`.
 
 `KIT` is the folder given to you; run the tools with `python3 KIT/dance/from_videos/NAME.py`; their first lines explain every option. Work in the folder you are told to write in.
 Read `KIT/examples/pass/README.md` and `KIT/examples/cutoff/README.md` first: two figures from the stills to the finished footwork. In the first he only keeps time while she is
@@ -93,10 +103,39 @@ the partner, how far round, who travels and who stays**. Then write it like this
 - **Headings** as measured on the count at which the foot lands, to 5 degrees; feet that point within 30 degrees of straight are straight. A foot that lands and then goes on turning on its ball:
   write the heading in the middle of that, or let the next landing of the foot show it. At the end of a turn the feet are parallel and straight (0, 90, 180 …). A dancer's two feet
   are rarely more than 90 degrees apart, so a half turn goes on over several steps (0, 80, 155, 180).
+  "Straight" holds at the start, at the end and for one who does not turn; in the middle of a turn write what is measured.
+- **The end always wins.** When a third of the travel, the partner's distance and the end position do not fit together, keep the end position and let the steps before it give way.
+- To and fro face to face (pulled in, pushed out: a yoyo, a sugar push) both keep real steps forward and back at about half their size: he about 20 cm, she the same or a little more, the two 31 to
+  40 cm apart, and up to 60 where they stretch.
+- A standing foot that slides or turns by less than 10 cm or 30 degrees is left out: it has no row.
 - Round to whole centimetres.
 - A foot that goes round something (round the other foot, round the partner) has its way as `"via": [[x, y], …]`, one or two points it passes through.
 - A touch lands where it is measured, 20 to 45 cm from the standing foot; a kick's place is the point of the floor under the shoe at its furthest, 35 to 45 cm in front of the standing foot
   (or behind it).
+
+### The Charleston
+
+Much of it is danced on one leg while the other swings. The same movement is always written with the same numbers, whoever reads it:
+
+| the free foot | its place |
+|---|---|
+| kick in front | 40 cm ahead of the standing foot, on the free foot's own line (20 cm beside the standing foot's) |
+| kick behind ("up behind", "hooks back", the knee bent) | 32 cm behind the standing foot, on its own line |
+| kick across | in front, 35 cm ahead, moved 20 cm across the standing foot, pointing 25 degrees outwards |
+| touch in front | 28 cm ahead of the standing foot, up to 8 cm in from its own line |
+| touch behind | 28 cm behind the standing foot, on its own line |
+
+"Ahead" is where the dancer faces, at that moment. A foot kicks and touches in the direction in which it points.
+
+- A row for every count on which the leg clearly **arrives** somewhere: up behind, in front, across, a tap. None for a foot that only lifts a little on its way to its next step, and none for a bounce
+  of the standing leg. Kick or touch: a touch is on the floor on the count, with the heel or the toe, for a tenth of a second at least; a foot that brushes past is a kick.
+- **A standing foot has no row, so it cannot turn.** When the body goes on turning on it and it then stands through several counts, write the landing with the heading it has when it stands (not the
+  one at which it touched down): stepping onto the right foot with half a turn, facing 0 before and 180 after, is a landing at heading 180.
+- **Half a turn on the spot**: the new foot lands behind the standing one, heel to heel, pointing the other way: he stands on L (0, 0, 0) and turns onto R (0, -26, 180); she the same on her side. So the
+  next half turn brings him back to (0, 0), and nobody drifts.
+- The legs that swing side by side keep to their own lines: at least 14 cm between his line and hers.
+- Walks forward or back side by side: 22 cm each, the feet 20 cm apart sideways.
+- The last count is often a kick or a touch: write it. The end position goes by the foot that carries the weight.
 
 ## The draft
 
@@ -107,3 +146,4 @@ the partner, how far round, who travels and who stays**. Then write it like this
 ```
 
 `dancer` L = leader, F = follower; rows in the order of the counts, the leader's before the follower's; `leader_free_start` = the foot he moves first; `beats` = the figure's length in counts. A step that takes the weight has no `kind`. `hands` stays empty.
+Both on the same foot: `"follower_free_start"` beside it. A foot that swings goes `{"count": "4", "dancer": "L", "foot": "R", "x": 20, "y": -32, "heading": 0, "kind": "kick"}`.

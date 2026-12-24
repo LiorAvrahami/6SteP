@@ -24,7 +24,10 @@ MAX_W, MAX_H = 2000, 1500          # a sheet no bigger than this is shown to you
 
 def event(d):
     e = json.load(open(os.path.join(d, 'event.json'), encoding='utf-8'))
-    for v in e['views'].values(): v['path'] = os.path.join(d, v['file'])
+    for v in e['views'].values():
+        v['path'] = os.path.join(d, v['file']); f = os.path.join(d, 'frames', os.path.splitext(v['file'])[0], '00001.jpg')
+        if os.path.exists(f):   # the stills know their own size (a video filmed upright says it lying down)
+            with Image.open(f) as im: v['size'] = list(im.size)
     p = os.path.join(d, 'beats.json'); e['beats'] = json.load(open(p, encoding='utf-8'))['beats'] if os.path.exists(p) else []
     return e
 
@@ -116,7 +119,7 @@ def main():
             c = Image.new('RGB', (w, h + 24), (20, 20, 20)); d = ImageDraw.Draw(c); x = 0
             for v, im in tiles: c.paste(im, (x, 24)); x += im.width + 4
             d.text((4, 3), f"{'count ' + names[i] + '  ' if names[i] else ''}{'/'.join(views)}  {t:.2f}s{beat_text(e['beats'], t)}", fill=(255, 235, 120), font=font); cells.append(c)
-        cw = max(c.width for c in cells) + 8; ch = max(c.height for c in cells) + 6; rows = o.rows or max(1, MAX_H // ch); per = cols * rows
+        cw = max(c.width for c in cells) + 8; ch = max(c.height for c in cells) + 6; rows = max(1, min(o.rows or 99, MAX_H // ch)); per = cols * rows
         for s in range(0, len(cells), per):
             part = cells[s:s + per]; sh = Image.new('RGB', (cw * min(cols, len(part)), ch * ((len(part) + cols - 1) // cols)), (0, 0, 0))
             for i, c in enumerate(part): sh.paste(c, ((i % cols) * cw, (i // cols) * ch))
