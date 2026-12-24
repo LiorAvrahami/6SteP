@@ -5,7 +5,7 @@
  "beats": 6,
  "leader_free_start": "L",
  "source": "new09 d1, d3",
- "notes": "",
+ "notes": "Rock step, then step, kick, step, kick; the kick on 6 goes straight into the next rock step.",
  "hands": [],
  "steps": [
   {
@@ -89,6 +89,24 @@
    "x": 34,
    "y": 0,
    "heading": 0
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
   }
  ],
  "winding": true

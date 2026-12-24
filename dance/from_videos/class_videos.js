@@ -73,7 +73,7 @@ ${data}`, { label: `read:${d.folder}:${figs.map(f => f.id).join(',')}`, phase: '
   (x, d) => x && agent(`Put one dance together. The figures are written; read the first lines of ${T}/routine.py, ${T}/check_drafts.py and ${T}/figures.py.
 ${where(d)}
 1. python3 ${T}/routine.py ${d.event} ${work}/orders/${d.folder}.json --out ${DRAFTS}/${d.folder}/routine.json    must say that everything fits together
-2. python3 ${T}/check_drafts.py ${DRAFTS}    no fault in ${d.folder} (faults in other folders are not yours: another dance may be unfinished)
+2. python3 ${T}/check_drafts.py ${DRAFTS}    no fault in ${d.folder} (faults in other folders are not yours: another dance may be unfinished); for a LOOK line of ${d.folder} look at the stills of that last count: a free foot that swings or touches then gets its row
 3. python3 ${T}/figures.py ${DRAFTS}/${d.folder} --out ${d.event}/sheets
 Where something does not fit (a name spelt differently, a wrong free foot, another length or end), find out from ${d.event}/watched.json and the readers' remarks below which side is right, and correct the order file or the figure's head; never change a step without looking at the stills (look.py).
 The writer said: ${JSON.stringify({ left_out: x.o.left_out, new_positions: x.o.new_positions, doubts: x.o.doubts })}

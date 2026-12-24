@@ -157,7 +157,8 @@ def check_element(elem, states, out):
     if span > elem['beats']:
         errs.append(f"counts span {span:g} beats but the element says {elem['beats']}")
     elif span < elem['beats']:
-        warns.append(f"end: nothing moves on the last {'beat' if elem['beats'] - span == 1 else f'{elem['beats'] - span:g} beats'} (a hold)")
+        rest = elem['beats'] - span
+        warns.append(f"end: nothing moves on the last {'beat' if rest == 1 else f'{rest:g} beats'} (a hold)")
     out.append((name, errs, warns, exempted))
     return errs, warns
 

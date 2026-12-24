@@ -17,7 +17,7 @@ nor does a flourish. Then use its name and write nothing. The same figure with a
 The watcher's words are a careful guess. Look at the stills of every dance yourself (`look.py`, two or three stills per count, both phones), above all where he is unsure and between two figures.
 
 - Lindy Hop figures have 6 or 8 counts and mostly begin with the rock step (1 = the step back); triple steps on the spot are single building blocks of 2 counts. Charleston figures have 8 counts, sometimes 16.
-- No count may be left over: where one figure ends the next begins. A kick or a tap on the last count belongs to the figure that has it.
+- No count may be left over: where one figure ends the next begins. A kick or a tap on the last count belongs to the figure that has it, also when the foot swings straight on into the next step.
 - **Which foot is free** for each of them after every figure? In the Charleston both often stand on the same foot (`"RR"`, `"LL"`). Follow it through the whole dance: this is where most mistakes come from.
 - **How do they stand** between two figures? One of the positions in READER.md's table; look at a still of that very moment. `facing_offset` and `hand_to_hand` are easily mixed up.
 - Leave out what one of them shows alone, and the end where they come to a stop.

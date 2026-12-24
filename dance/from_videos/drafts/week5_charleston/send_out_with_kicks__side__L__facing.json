@@ -89,6 +89,24 @@
    "x": -27,
    "y": 8,
    "heading": -270
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "L",
+   "x": 36,
+   "y": -12,
+   "heading": -90,
+   "kind": "kick"
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": -59,
+   "y": -12,
+   "heading": -270,
+   "kind": "kick"
   }
  ],
  "winding": true

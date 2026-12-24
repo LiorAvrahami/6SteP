@@ -143,7 +143,8 @@ Much of it is danced on one leg while the other swings. The same movement is alw
   | both step on the left foot, half a turn anticlockwise | L 0, 0, 0 | as in the first row | L 54, -26, 180 | as in the first row |
 - The legs that swing side by side keep to their own lines: at least 14 cm between his line and hers.
 - Walks forward or back side by side: 22 cm each, the feet 20 cm apart sideways.
-- The last count is often a kick or a touch: write it. The end position goes by the foot that carries the weight.
+- The last count is often a kick or a touch: write it, also when the foot swings straight on into the first step of the next figure (rock step, step, kick, step, **kick**). Left out, the foot stays
+  lying where it stood last, and the next figure begins turned. The end position goes by the foot that carries the weight.
 
 ## The draft
 

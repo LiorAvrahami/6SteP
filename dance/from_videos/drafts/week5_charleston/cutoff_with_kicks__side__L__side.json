@@ -5,7 +5,7 @@
  "beats": 6,
  "leader_free_start": "L",
  "source": "new09 d2",
- "notes": "A cutoff with a kick behind in place of the triple step.",
+ "notes": "A cutoff with step, kick, step, kick in place of the two triple steps; the kick on 6 goes straight into the next rock step.",
  "hands": [],
  "steps": [
   {
@@ -89,6 +89,24 @@
    "x": 20,
    "y": 16,
    "heading": 180
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "L",
+   "x": 54,
+   "y": 48,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 48,
+   "heading": 180,
+   "kind": "kick"
   }
  ],
  "winding": true

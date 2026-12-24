@@ -24,6 +24,8 @@ import model, beside
 NOTE = 'The dance the teachers show at the end of the class, as it was read from the video.'
 
 
+beat = lambda count: int(count.rstrip('&'))   # '11&' -> 11
+
 def seconds(watched, said):
     """the counts of 'd1' or 'd6:1-10 d7:1-4', numbered through from 1: ({count: second}, how many counts, the dances' names)"""
     out, n, ids = {}, 0, []
@@ -66,7 +68,7 @@ def main():
             t, n, ids = seconds(watched, f['from']); times = f.get('times', 1)
             if n % times: sys.exit(f"{f['from']}: {n} counts cannot be {times} x {f['name']}")
             for k in range(times):
-                a = n // times; mine = {f"{int(re.match(r'\d+', c)[0]) - k * a}{'&' if c.endswith('&') else ''}": s for c, s in t.items() if k * a < int(re.match(r'\d+', c)[0]) <= (k + 1) * a}
+                a = n // times; mine = {f"{beat(c) - k * a}{'&' * c.endswith('&')}": s for c, s in t.items() if k * a < beat(c) <= (k + 1) * a}
                 figures.append({'name': f['name'], 'end': f['end'], 'beats': f.get('beats', a), 'faces': f.get('faces'), 'from': '+'.join(ids), 'times': mine})
         passages.append({'start_state': p['start_state'], 'free': p['free'], 'figures': figures})
     os.makedirs(os.path.dirname(os.path.abspath(o.out)), exist_ok=True)
