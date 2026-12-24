@@ -1,0 +1,175 @@
+{
+ "title": "Week 2 Charleston: turning in and out",
+ "view": "A",
+ "passages": [
+  {
+   "start_state": "side",
+   "free": "L",
+   "figures": [
+    {
+     "name": "twenties charleston, touch behind first",
+     "end": "side",
+     "beats": 8,
+     "faces": 180,
+     "from": "d1",
+     "times": {
+      "1": 13.01,
+      "3": 13.74,
+      "5": 14.34,
+      "7": 14.97
+     }
+    },
+    {
+     "name": "twenties kick and turn out",
+     "end": "reversed_side",
+     "beats": 8,
+     "faces": 180,
+     "from": "d2",
+     "times": {
+      "1": 15.6,
+      "3": 16.37,
+      "5": 16.93,
+      "7": 17.62
+     }
+    },
+    {
+     "name": "twenties turn in and out",
+     "end": "reversed_side",
+     "beats": 8,
+     "faces": 0,
+     "from": "d3",
+     "times": {
+      "1": 18.25,
+      "3": 18.9,
+      "5": 19.53,
+      "7": 20.2
+     }
+    },
+    {
+     "name": "twenties turn in, high kick",
+     "end": "side",
+     "beats": 8,
+     "faces": 0,
+     "from": "d4",
+     "times": {
+      "1": 20.83,
+      "3": 21.47,
+      "5": 22.17,
+      "7": 22.74
+     }
+    },
+    {
+     "name": "dip, kick and turn out",
+     "end": "reversed_side",
+     "beats": 8,
+     "faces": 180,
+     "from": "d5",
+     "times": {
+      "1": 23.46,
+      "3": 24.12,
+      "5": 24.74,
+      "7": 25.44
+     }
+    },
+    {
+     "name": "twenties turn in and out, quarter line",
+     "end": "facing",
+     "beats": 8,
+     "faces": 0,
+     "from": "d6",
+     "times": {
+      "1": 26.07,
+      "3": 26.72,
+      "5": 27.32,
+      "7": 28.02
+     }
+    },
+    {
+     "name": "twenties turn in",
+     "end": "side",
+     "beats": 6,
+     "faces": 0,
+     "from": "d7",
+     "times": {
+      "1": 28.74,
+      "3": 29.32,
+      "5": 29.97
+     }
+    },
+    {
+     "name": "twenties charleston, touch behind first",
+     "end": "side",
+     "beats": 8,
+     "faces": 270,
+     "from": "d8",
+     "times": {
+      "1": 30.62,
+      "3": 31.32,
+      "5": 31.94,
+      "7": 32.58
+     }
+    },
+    {
+     "name": "twenties kick and turn out",
+     "end": "reversed_side",
+     "beats": 8,
+     "faces": 270,
+     "from": "d9",
+     "times": {
+      "1": 33.22,
+      "3": 33.9,
+      "5": 34.53,
+      "7": 35.21
+     }
+    },
+    {
+     "name": "twenties turn in and out",
+     "end": "reversed_side",
+     "beats": 8,
+     "faces": 90,
+     "from": "d10",
+     "times": {
+      "1": 35.86,
+      "3": 36.53,
+      "5": 37.18,
+      "7": 37.83
+     }
+    },
+    {
+     "name": "twenties turn in, high kick",
+     "end": "side",
+     "beats": 8,
+     "faces": 90,
+     "from": "d11",
+     "times": {
+      "1": 38.48,
+      "3": 39.11,
+      "5": 39.83,
+      "7": 40.41
+     }
+    }
+   ]
+  }
+ ],
+ "compositions": [
+  {
+   "name": "Week 2 Charleston: turning in and out",
+   "start_state": "side",
+   "repeat": 1,
+   "elements": [
+    "twenties charleston, touch behind first",
+    "twenties kick and turn out",
+    "twenties turn in and out",
+    "twenties turn in, high kick",
+    "dip, kick and turn out",
+    "twenties turn in and out, quarter line",
+    "twenties turn in",
+    "twenties charleston, touch behind first",
+    "twenties kick and turn out",
+    "twenties turn in and out",
+    "twenties turn in, high kick"
+   ],
+   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
+  }
+ ]
+}

@@ -1,0 +1,85 @@
+{
+ "name": "half turn together",
+ "start_state": "side",
+ "end_state": "side",
+ "beats": 6,
+ "leader_free_start": "L",
+ "source": "new02 d8",
+ "notes": "The couple turns half round as one block. In the video it travels about a metre; here half of that.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 52,
+   "y": 43,
+   "heading": 150,
+   "via": [
+    [
+     12,
+     26
+    ]
+   ]
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 48,
+   "y": 3,
+   "heading": 75
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 34,
+   "y": 50,
+   "heading": 180,
+   "via": [
+    [
+     33,
+     22
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 50,
+   "heading": 180,
+   "via": [
+    [
+     22,
+     -8
+    ],
+    [
+     9,
+     16
+    ]
+   ]
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "L",
+   "x": 54,
+   "y": 78,
+   "heading": 180,
+   "kind": "touch"
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 78,
+   "heading": 180,
+   "kind": "touch"
+  }
+ ],
+ "winding": true
+}

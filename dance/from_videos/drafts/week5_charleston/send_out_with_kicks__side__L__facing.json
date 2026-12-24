@@ -1,0 +1,95 @@
+{
+ "name": "send out with kicks",
+ "start_state": "side",
+ "end_state": "facing",
+ "beats": 6,
+ "leader_free_start": "L",
+ "source": "new09 d5",
+ "notes": "Her step on 3 is really more than a metre long, across in front of him, and the one on 5 a clear step back; here the two stay close.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 21,
+   "y": -31,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": 4,
+   "y": -12,
+   "heading": -75
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": -22,
+   "y": -4,
+   "heading": -215
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 40,
+   "y": -1,
+   "heading": -75,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "L",
+   "x": -30.5,
+   "y": 32.5,
+   "heading": -225,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 4,
+   "y": 8,
+   "heading": -90
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": -27,
+   "y": 8,
+   "heading": -270
+  }
+ ],
+ "winding": true
+}

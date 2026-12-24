@@ -1,0 +1,99 @@
+{
+ "name": "twenties turn in, high kick",
+ "start_state": "reversed_side",
+ "end_state": "side",
+ "beats": 8,
+ "leader_free_start": "L",
+ "source": "new04 d4, d11",
+ "notes": "On 5 only his kick is high and straight; hers is low, across the standing leg.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": 35,
+   "heading": 25,
+   "kind": "kick"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": -34,
+   "y": 35,
+   "heading": -25,
+   "kind": "kick"
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": -26,
+   "heading": -180
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": -34,
+   "y": -26,
+   "heading": 180
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": 6,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": 6,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -66,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": -34,
+   "y": -61,
+   "heading": 205,
+   "kind": "kick"
+  },
+  {
+   "count": "7",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -26,
+   "heading": -180
+  },
+  {
+   "count": "7",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": -26,
+   "heading": 180
+  }
+ ],
+ "winding": true
+}

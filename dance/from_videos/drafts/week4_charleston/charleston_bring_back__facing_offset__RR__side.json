@@ -1,0 +1,117 @@
+{
+ "name": "charleston bring back",
+ "start_state": "facing_offset",
+ "end_state": "side",
+ "beats": 6,
+ "leader_free_start": "R",
+ "source": "new07 d5",
+ "notes": "He stays on his left foot until 5, touching with the right on 1 and 3; she steps: that brings them back to opposite feet.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": 61,
+   "heading": 180
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": 50,
+   "y": 31,
+   "heading": 90
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -26,
+   "heading": 0
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -26,
+   "heading": 0
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -58,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -58,
+   "heading": 0,
+   "kind": "kick"
+  }
+ ],
+ "winding": true,
+ "follower_free_start": "R"
+}

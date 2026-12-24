@@ -1,0 +1,361 @@
+{
+ "title": "Week 5 Charleston: breakaway and boogie",
+ "view": "A",
+ "passages": [
+  {
+   "start_state": "side",
+   "free": "L",
+   "figures": [
+    {
+     "name": "basic with kicks",
+     "end": "side",
+     "beats": 6,
+     "faces": 180,
+     "from": "d1",
+     "times": {
+      "1": 5.517,
+      "2": 5.853,
+      "3": 6.192,
+      "4": 6.529,
+      "5": 6.865,
+      "6": 7.198
+     }
+    },
+    {
+     "name": "cutoff with kicks",
+     "end": "side",
+     "beats": 6,
+     "faces": 180,
+     "from": "d2",
+     "times": {
+      "1": 7.527,
+      "2": 7.861,
+      "3": 8.195,
+      "4": 8.529,
+      "5": 8.863,
+      "6": 9.196
+     }
+    },
+    {
+     "name": "basic with kicks",
+     "end": "side",
+     "beats": 6,
+     "faces": 0,
+     "from": "d3",
+     "times": {
+      "1": 9.53,
+      "2": 9.864,
+      "3": 10.198,
+      "4": 10.532,
+      "5": 10.866,
+      "6": 11.199
+     }
+    },
+    {
+     "name": "cutoff with kicks",
+     "end": "side",
+     "beats": 6,
+     "faces": 0,
+     "from": "d4",
+     "times": {
+      "1": 11.533,
+      "2": 11.867,
+      "3": 12.201,
+      "4": 12.531,
+      "5": 12.864,
+      "6": 13.198
+     }
+    },
+    {
+     "name": "send out with kicks",
+     "end": "facing",
+     "beats": 6,
+     "faces": 180,
+     "from": "d5",
+     "times": {
+      "1": 13.531,
+      "2": 13.863,
+      "3": 14.199,
+      "4": 14.53,
+      "5": 14.861,
+      "6": 15.192
+     }
+    },
+    {
+     "name": "bring back with kicks",
+     "end": "side",
+     "beats": 6,
+     "faces": 90,
+     "from": "d6",
+     "times": {
+      "1": 15.521,
+      "2": 15.848,
+      "3": 16.172,
+      "4": 16.504,
+      "5": 16.836,
+      "6": 17.168
+     }
+    },
+    {
+     "name": "cutoff with kicks",
+     "end": "side",
+     "beats": 6,
+     "faces": 180,
+     "from": "d7",
+     "times": {
+      "1": 17.501,
+      "2": 17.834,
+      "3": 18.167,
+      "4": 18.5,
+      "5": 18.835,
+      "6": 19.168
+     }
+    },
+    {
+     "name": "send out with kicks",
+     "end": "facing",
+     "beats": 6,
+     "faces": 270,
+     "from": "d8",
+     "times": {
+      "1": 19.505,
+      "2": 19.839,
+      "3": 20.172,
+      "4": 20.504,
+      "5": 20.838,
+      "6": 21.168
+     }
+    },
+    {
+     "name": "bring back with kicks",
+     "end": "side",
+     "beats": 6,
+     "faces": 270,
+     "from": "d9",
+     "times": {
+      "1": 21.501,
+      "2": 21.833,
+      "3": 22.166,
+      "4": 22.499,
+      "5": 22.831,
+      "6": 23.164
+     }
+    },
+    {
+     "name": "send out with kicks",
+     "end": "facing",
+     "beats": 6,
+     "faces": 270,
+     "from": "d10",
+     "times": {
+      "1": 23.5,
+      "2": 23.835,
+      "3": 24.171,
+      "4": 24.508,
+      "5": 24.844,
+      "6": 25.179
+     }
+    },
+    {
+     "name": "breakaway",
+     "end": "facing",
+     "beats": 6,
+     "faces": 270,
+     "from": "d11",
+     "times": {
+      "1": 25.512,
+      "2": 25.844,
+      "3": 26.175,
+      "4": 26.506,
+      "5": 26.834,
+      "6": 27.158
+     }
+    },
+    {
+     "name": "boogie back",
+     "end": "apart",
+     "beats": 6,
+     "faces": 270,
+     "from": "d12",
+     "times": {
+      "1": 27.49,
+      "2": 27.823,
+      "3": 28.155,
+      "4": 28.488,
+      "5": 28.82,
+      "6": 29.14,
+      "2&": 27.9,
+      "4&": 28.56,
+      "6&": 29.29
+     }
+    },
+    {
+     "name": "boogie forward",
+     "end": "side",
+     "beats": 8,
+     "faces": 270,
+     "from": "d13",
+     "times": {
+      "1": 29.485,
+      "2": 29.85,
+      "3": 30.15,
+      "4": 30.5,
+      "5": 30.815,
+      "6": 31.15,
+      "7": 31.48,
+      "8": 31.83
+     }
+    },
+    {
+     "name": "playing on the spot",
+     "end": "side",
+     "beats": 8,
+     "faces": 180,
+     "from": "d14",
+     "times": {
+      "1": 32.145,
+      "2": 32.478,
+      "3": 32.81,
+      "4": 33.143,
+      "5": 33.473,
+      "6": 33.811,
+      "7": 34.147,
+      "8": 34.5
+     }
+    },
+    {
+     "name": "side by side charleston",
+     "end": "side",
+     "beats": 8,
+     "faces": 180,
+     "from": "d15",
+     "times": {
+      "1": 34.81,
+      "2": 35.139,
+      "3": 35.472,
+      "4": 35.801,
+      "5": 36.137,
+      "6": 36.468,
+      "7": 36.802,
+      "8": 37.133
+     }
+    },
+    {
+     "name": "send out with kicks",
+     "end": "facing",
+     "beats": 6,
+     "faces": 180,
+     "from": "d16",
+     "times": {
+      "1": 37.465,
+      "2": 37.794,
+      "3": 38.126,
+      "4": 38.452,
+      "5": 38.784,
+      "6": 39.113
+     }
+    },
+    {
+     "name": "breakaway",
+     "end": "facing",
+     "beats": 6,
+     "faces": 90,
+     "from": "d17",
+     "times": {
+      "1": 39.443,
+      "2": 39.771,
+      "3": 40.101,
+      "4": 40.427,
+      "5": 40.755,
+      "6": 41.1
+     }
+    },
+    {
+     "name": "boogie back, 4 jumps",
+     "end": "apart",
+     "beats": 8,
+     "faces": 90,
+     "from": "d18",
+     "times": {
+      "1": 41.403,
+      "2": 41.719,
+      "3": 42.056,
+      "4": 42.38,
+      "5": 42.73,
+      "6": 43.042,
+      "7": 43.376,
+      "8": 43.74,
+      "2&": 41.87,
+      "4&": 42.54,
+      "6&": 43.2,
+      "8&": 43.9
+     }
+    },
+    {
+     "name": "boogie forward, he waits",
+     "end": "facing",
+     "beats": 8,
+     "faces": 90,
+     "from": "d19",
+     "times": {
+      "1": 44.06,
+      "2": 44.4,
+      "3": 44.68,
+      "4": 45.03,
+      "5": 45.333,
+      "6": 45.68,
+      "7": 45.991,
+      "8": 46.309
+     }
+    },
+    {
+     "name": "boogie forward into side by side",
+     "end": "side",
+     "beats": 8,
+     "faces": 90,
+     "from": "d20",
+     "times": {
+      "1": 46.634,
+      "2": 47,
+      "3": 47.279,
+      "4": 47.61,
+      "5": 47.947,
+      "6": 48.278,
+      "7": 48.612,
+      "8": 48.932
+     }
+    }
+   ]
+  }
+ ],
+ "compositions": [
+  {
+   "name": "Week 5 Charleston: breakaway and boogie",
+   "start_state": "side",
+   "repeat": 1,
+   "elements": [
+    "basic with kicks",
+    "cutoff with kicks",
+    "basic with kicks",
+    "cutoff with kicks",
+    "send out with kicks",
+    "bring back with kicks",
+    "cutoff with kicks",
+    "send out with kicks",
+    "bring back with kicks",
+    "send out with kicks",
+    "breakaway",
+    "boogie back",
+    "boogie forward",
+    "playing on the spot",
+    "side by side charleston",
+    "send out with kicks",
+    "breakaway",
+    "boogie back, 4 jumps",
+    "boogie forward, he waits",
+    "boogie forward into side by side"
+   ],
+   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
+  }
+ ]
+}

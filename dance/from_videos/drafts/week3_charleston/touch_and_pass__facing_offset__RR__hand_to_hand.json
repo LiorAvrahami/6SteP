@@ -1,0 +1,100 @@
+{
+ "name": "touch and pass",
+ "start_state": "facing_offset",
+ "end_state": "hand_to_hand",
+ "beats": 8,
+ "leader_free_start": "R",
+ "source": "new06 d10, d13, d15",
+ "notes": "From 5 on each walks straight ahead on their own line and turns once round to the left: they pass each other back to back. In the video they begin almost a metre apart.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": 63,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 17,
+   "y": 30,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 37,
+   "y": 1,
+   "heading": 180,
+   "kind": "touch"
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": 59,
+   "heading": 180,
+   "kind": "touch"
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 30,
+   "heading": -180
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": 1,
+   "heading": 0
+  },
+  {
+   "count": "8",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 28.5,
+   "heading": -360
+  },
+  {
+   "count": "8",
+   "dancer": "F",
+   "foot": "L",
+   "x": 54,
+   "y": 2.5,
+   "heading": -180
+  }
+ ],
+ "winding": true,
+ "follower_free_start": "R"
+}

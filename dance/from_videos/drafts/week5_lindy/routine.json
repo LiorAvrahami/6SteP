@@ -1,0 +1,166 @@
+{
+ "title": "Week 5 Lindy: sugar push",
+ "view": "A",
+ "passages": [
+  {
+   "start_state": "facing",
+   "free": "L",
+   "figures": [
+    {
+     "name": "sugar push, small",
+     "end": "facing",
+     "beats": 6,
+     "faces": 270,
+     "from": "d1",
+     "times": {
+      "1": 14.03,
+      "2": 14.58,
+      "3": 15.1,
+      "4": 15.7,
+      "5": 16.23,
+      "6": 16.77,
+      "3&": 15.44,
+      "5&": 16.56
+     }
+    },
+    {
+     "name": "sugar push, small",
+     "end": "facing",
+     "beats": 6,
+     "faces": 270,
+     "from": "d2",
+     "times": {
+      "1": 17.28,
+      "2": 17.83,
+      "3": 18.28,
+      "4": 18.83,
+      "5": 19.35,
+      "6": 19.9,
+      "3&": 18.6,
+      "5&": 19.65
+     }
+    },
+    {
+     "name": "sugar push",
+     "end": "facing",
+     "beats": 6,
+     "faces": 270,
+     "from": "d3",
+     "times": {
+      "1": 20.37,
+      "2": 20.98,
+      "3": 21.45,
+      "4": 22.02,
+      "5": 22.55,
+      "6": 23.08,
+      "3&": 21.76,
+      "5&": 22.83
+     }
+    },
+    {
+     "name": "sugar push",
+     "end": "facing",
+     "beats": 6,
+     "faces": 270,
+     "from": "d4",
+     "times": {
+      "1": 23.5,
+      "2": 24.1,
+      "3": 24.58,
+      "4": 25.17,
+      "5": 25.68,
+      "6": 26.28,
+      "3&": 24.88,
+      "5&": 25.97
+     }
+    }
+   ]
+  },
+  {
+   "start_state": "facing",
+   "free": "L",
+   "figures": [
+    {
+     "name": "sugar push, small",
+     "end": "facing",
+     "beats": 6,
+     "faces": 90,
+     "from": "d5",
+     "times": {
+      "1": 30.57,
+      "2": 31.1,
+      "3": 31.63,
+      "4": 32.18,
+      "5": 32.7,
+      "6": 33.27,
+      "3&": 31.97,
+      "5&": 33.03
+     }
+    },
+    {
+     "name": "sugar push, small",
+     "end": "facing",
+     "beats": 6,
+     "faces": 90,
+     "from": "d6",
+     "times": {
+      "1": 33.8,
+      "2": 34.32,
+      "3": 34.83,
+      "4": 35.38,
+      "5": 35.87,
+      "6": 36.4,
+      "3&": 35.13,
+      "5&": 36.17
+     }
+    },
+    {
+     "name": "sugar push",
+     "end": "facing",
+     "beats": 6,
+     "faces": 90,
+     "from": "d7",
+     "times": {
+      "1": 36.96,
+      "2": 37.55,
+      "3": 38.02,
+      "4": 38.54,
+      "5": 39.05,
+      "6": 39.6,
+      "3&": 38.3,
+      "5&": 39.38
+     }
+    },
+    {
+     "name": "sugar push",
+     "end": "facing",
+     "beats": 6,
+     "faces": 90,
+     "from": "d8",
+     "times": {
+      "1": 40.1,
+      "2": 40.67,
+      "3": 41.12,
+      "4": 41.66,
+      "5": 42.15,
+      "6": 42.7,
+      "3&": 41.42,
+      "5&": 42.45
+     }
+    }
+   ]
+  }
+ ],
+ "compositions": [
+  {
+   "name": "Week 5 Lindy: sugar push",
+   "start_state": "facing",
+   "repeat": 1,
+   "elements": [
+    "sugar push, small x2",
+    "sugar push x2"
+   ],
+   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
+  }
+ ]
+}

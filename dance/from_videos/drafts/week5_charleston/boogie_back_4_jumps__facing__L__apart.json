@@ -1,0 +1,151 @@
+{
+ "name": "boogie back, 4 jumps",
+ "start_state": "facing",
+ "end_state": "apart",
+ "beats": 8,
+ "leader_free_start": "L",
+ "source": "new09 d18",
+ "notes": "They jump back on 1, 3, 5 and 7. On the last jump she lands on her left foot only; on 8 only she kicks.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -10,
+   "heading": 0
+  },
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -10,
+   "heading": 0
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 41,
+   "heading": 180
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 41,
+   "heading": 180
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -20,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -20,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 51,
+   "heading": 180
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 51,
+   "heading": 180
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 61,
+   "heading": 180
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 61,
+   "heading": 180
+  },
+  {
+   "count": "7",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -40,
+   "heading": 0
+  },
+  {
+   "count": "7",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -40,
+   "heading": 0
+  },
+  {
+   "count": "7",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 70,
+   "heading": 180
+  },
+  {
+   "count": "7",
+   "dancer": "F",
+   "foot": "R",
+   "x": 4,
+   "y": 75,
+   "heading": 180,
+   "kind": "touch"
+  },
+  {
+   "count": "8",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 30,
+   "heading": 180,
+   "kind": "kick"
+  }
+ ],
+ "winding": true
+}

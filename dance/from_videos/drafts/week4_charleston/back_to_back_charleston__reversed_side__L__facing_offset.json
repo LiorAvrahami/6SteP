@@ -1,0 +1,294 @@
+{
+ "name": "back to back charleston",
+ "start_state": "reversed_side",
+ "end_state": "facing_offset",
+ "beats": 16,
+ "leader_free_start": "L",
+ "source": "new07 d2",
+ "notes": "On 1 he only touches behind; she steps, and turns half round on that foot: from 2 on both kick with the same foot. On 13 they turn less than half and end face to face, right shoulder to right shoulder.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": -34,
+   "y": -26,
+   "heading": 180
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": 6,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 40,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": -66,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": 6,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": -26,
+   "heading": -180
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": -34,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": 6,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": -14,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "7",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -66,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "7",
+   "dancer": "F",
+   "foot": "R",
+   "x": -14,
+   "y": 40,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "8",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": 6,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "8",
+   "dancer": "F",
+   "foot": "R",
+   "x": -14,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "9",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "9",
+   "dancer": "F",
+   "foot": "R",
+   "x": -34,
+   "y": -26,
+   "heading": 180
+  },
+  {
+   "count": "10",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "10",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": 6,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "11",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 40,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "11",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": -66,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "12",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "12",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": 6,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "13",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": -28.6,
+   "heading": -120
+  },
+  {
+   "count": "13",
+   "dancer": "F",
+   "foot": "L",
+   "x": -34,
+   "y": 2.6,
+   "heading": 60
+  },
+  {
+   "count": "14",
+   "dancer": "L",
+   "foot": "R",
+   "x": 37.7,
+   "y": 4.7,
+   "heading": -120,
+   "kind": "kick"
+  },
+  {
+   "count": "14",
+   "dancer": "F",
+   "foot": "R",
+   "x": -51.7,
+   "y": -30.7,
+   "heading": 60,
+   "kind": "kick"
+  },
+  {
+   "count": "15",
+   "dancer": "L",
+   "foot": "R",
+   "x": -24.6,
+   "y": -31.3,
+   "heading": -120,
+   "kind": "kick"
+  },
+  {
+   "count": "15",
+   "dancer": "F",
+   "foot": "R",
+   "x": 10.6,
+   "y": 5.3,
+   "heading": 60,
+   "kind": "kick"
+  },
+  {
+   "count": "16",
+   "dancer": "L",
+   "foot": "R",
+   "x": 37.7,
+   "y": 4.7,
+   "heading": -120,
+   "kind": "kick"
+  },
+  {
+   "count": "16",
+   "dancer": "F",
+   "foot": "R",
+   "x": -51.7,
+   "y": -30.7,
+   "heading": 60,
+   "kind": "kick"
+  }
+ ],
+ "winding": true
+}

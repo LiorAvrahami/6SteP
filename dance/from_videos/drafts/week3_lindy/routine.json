@@ -1,0 +1,100 @@
+{
+ "title": "Week 3 Lindy: swing out",
+ "view": "A",
+ "passages": [
+  {
+   "start_state": "side",
+   "free": "L",
+   "figures": [
+    {
+     "name": "swing out",
+     "end": "facing",
+     "beats": 8,
+     "faces": 270,
+     "from": "d1",
+     "times": {
+      "1": 10.9,
+      "2": 11.42,
+      "3": 11.89,
+      "4": 12.41,
+      "5": 12.91,
+      "6": 13.42,
+      "7": 13.93,
+      "8": 14.42,
+      "3&": 12.19,
+      "7&": 14.2
+     }
+    },
+    {
+     "name": "swing out",
+     "end": "facing",
+     "beats": 8,
+     "faces": 270,
+     "from": "d2",
+     "times": {
+      "1": 14.91,
+      "2": 15.42,
+      "3": 15.9,
+      "4": 16.43,
+      "5": 16.93,
+      "6": 17.45,
+      "7": 17.93,
+      "8": 18.43,
+      "3&": 16.18,
+      "7&": 18.22
+     }
+    },
+    {
+     "name": "swing out",
+     "end": "facing",
+     "beats": 8,
+     "faces": 270,
+     "from": "d3",
+     "times": {
+      "1": 18.88,
+      "2": 19.39,
+      "3": 19.88,
+      "4": 20.41,
+      "5": 20.92,
+      "6": 21.43,
+      "7": 21.92,
+      "8": 22.4,
+      "3&": 20.15,
+      "7&": 22.18
+     }
+    },
+    {
+     "name": "Circle",
+     "end": "side",
+     "beats": 8,
+     "faces": 270,
+     "from": "d4",
+     "times": {
+      "1": 22.85,
+      "2": 23.34,
+      "3": 23.8,
+      "4": 24.3,
+      "5": 24.79,
+      "6": 25.27,
+      "7": 25.75,
+      "8": 26.23,
+      "3&": 24.06,
+      "7&": 26.03
+     }
+    }
+   ]
+  }
+ ],
+ "compositions": [
+  {
+   "name": "Week 3 Lindy: swing out",
+   "start_state": "side",
+   "repeat": 1,
+   "elements": [
+    "swing out x3",
+    "Circle"
+   ],
+   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
+  }
+ ]
+}

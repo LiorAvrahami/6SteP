@@ -1,0 +1,334 @@
+{
+ "title": "Week 4 Charleston: the routine",
+ "view": "A",
+ "passages": [
+  {
+   "start_state": "side",
+   "free": "L",
+   "figures": [
+    {
+     "name": "side by side charleston, half turn",
+     "end": "reversed_side",
+     "beats": 10,
+     "faces": 270,
+     "from": "d1",
+     "times": {
+      "1": 13.42,
+      "2": 13.73,
+      "3": 14.04,
+      "4": 14.35,
+      "5": 14.67,
+      "6": 14.98,
+      "7": 15.3,
+      "8": 15.61,
+      "9": 15.92,
+      "10": 16.23
+     }
+    },
+    {
+     "name": "back to back charleston",
+     "end": "facing_offset",
+     "beats": 16,
+     "faces": 90,
+     "from": "d2",
+     "times": {
+      "1": 16.54,
+      "2": 16.85,
+      "3": 17.17,
+      "4": 17.48,
+      "5": 17.8,
+      "6": 18.11,
+      "7": 18.43,
+      "8": 18.74,
+      "9": 19.07,
+      "10": 19.39,
+      "11": 19.7,
+      "12": 20.01,
+      "13": 20.33,
+      "14": 20.63,
+      "15": 20.95,
+      "16": 21.25
+     }
+    },
+    {
+     "name": "hand to hand, turning out",
+     "end": "facing",
+     "beats": 16,
+     "faces": 335,
+     "from": "d3",
+     "times": {
+      "1": 21.58,
+      "2": 21.89,
+      "3": 22.21,
+      "4": 22.52,
+      "5": 22.84,
+      "6": 23.15,
+      "7": 23.46,
+      "8": 23.77,
+      "9": 24.09,
+      "10": 24.4,
+      "11": 24.72,
+      "12": 25.03,
+      "13": 25.34,
+      "14": 25.65,
+      "15": 25.96,
+      "16": 26.27
+     }
+    },
+    {
+     "name": "change of places and back to back",
+     "end": "facing_offset",
+     "beats": 16,
+     "faces": 75,
+     "from": "d4",
+     "times": {
+      "1": 26.58,
+      "2": 26.89,
+      "3": 27.21,
+      "4": 27.52,
+      "5": 27.84,
+      "6": 28.15,
+      "7": 28.46,
+      "8": 28.76,
+      "9": 29.08,
+      "10": 29.39,
+      "11": 29.7,
+      "12": 30.01,
+      "13": 30.32,
+      "14": 30.64,
+      "15": 30.96,
+      "16": 31.26
+     }
+    },
+    {
+     "name": "charleston bring back",
+     "end": "side",
+     "beats": 6,
+     "faces": 180,
+     "from": "d5",
+     "times": {
+      "1": 31.59,
+      "2": 31.91,
+      "3": 32.23,
+      "4": 32.54,
+      "5": 32.85,
+      "6": 33.16
+     }
+    },
+    {
+     "name": "squat and jump",
+     "end": "facing",
+     "beats": 14,
+     "faces": 180,
+     "from": "d6+d7",
+     "times": {
+      "1": 33.47,
+      "2": 33.79,
+      "3": 34.1,
+      "4": 34.4,
+      "5": 34.69,
+      "6": 34.97,
+      "7": 35.29,
+      "8": 35.6,
+      "9": 35.94,
+      "10": 36.27,
+      "11": 36.59,
+      "12": 36.91,
+      "13": 37.22,
+      "14": 37.53
+     }
+    },
+    {
+     "name": "back to back, from a stand",
+     "end": "facing_offset",
+     "beats": 12,
+     "faces": 180,
+     "from": "d7",
+     "times": {
+      "1": 37.84,
+      "2": 38.17,
+      "3": 38.51,
+      "4": 38.85,
+      "5": 39.19,
+      "6": 39.51,
+      "7": 39.81,
+      "8": 40.11,
+      "9": 40.39,
+      "10": 40.7,
+      "11": 41.01,
+      "12": 41.33
+     }
+    },
+    {
+     "name": "hand to hand, turning out",
+     "end": "facing",
+     "beats": 16,
+     "faces": 180,
+     "from": "d8",
+     "times": {
+      "1": 41.66,
+      "2": 41.97,
+      "3": 42.28,
+      "4": 42.58,
+      "5": 42.86,
+      "6": 43.15,
+      "7": 43.48,
+      "8": 43.8,
+      "9": 44.13,
+      "10": 44.45,
+      "11": 44.76,
+      "12": 45.06,
+      "13": 45.34,
+      "14": 45.63,
+      "15": 45.95,
+      "16": 46.27
+     }
+    },
+    {
+     "name": "underarm turn and lunges",
+     "end": "side",
+     "beats": 18,
+     "faces": 270,
+     "from": "d9",
+     "times": {
+      "1": 46.61,
+      "2": 46.93,
+      "3": 47.26,
+      "4": 47.59,
+      "5": 47.93,
+      "6": 48.24,
+      "7": 48.56,
+      "8": 48.87,
+      "9": 49.17,
+      "10": 49.49,
+      "11": 49.79,
+      "12": 50.09,
+      "13": 50.37,
+      "14": 50.65,
+      "15": 50.96,
+      "16": 51.28,
+      "17": 51.63,
+      "18": 51.97
+     }
+    },
+    {
+     "name": "side by side charleston",
+     "end": "side",
+     "beats": 8,
+     "faces": 225,
+     "from": "d10",
+     "times": {
+      "1": 52.29,
+      "2": 52.59,
+      "3": 52.87,
+      "4": 53.16,
+      "5": 53.46,
+      "6": 53.77,
+      "7": 54.11,
+      "8": 54.45
+     }
+    },
+    {
+     "name": "squat and jump",
+     "end": "facing",
+     "beats": 14,
+     "faces": 270,
+     "from": "d11+d12",
+     "times": {
+      "1": 54.77,
+      "2": 55.06,
+      "3": 55.35,
+      "4": 55.63,
+      "5": 55.92,
+      "6": 56.24,
+      "7": 56.56,
+      "8": 56.87,
+      "9": 57.18,
+      "10": 57.49,
+      "11": 57.79,
+      "12": 58.1,
+      "13": 58.42,
+      "14": 58.75
+     }
+    },
+    {
+     "name": "turning out, from a stand",
+     "end": "facing",
+     "beats": 12,
+     "faces": 270,
+     "from": "d12",
+     "times": {
+      "1": 59.11,
+      "2": 59.45,
+      "3": 59.76,
+      "4": 60.06,
+      "5": 60.34,
+      "6": 60.62,
+      "7": 60.94,
+      "8": 61.27,
+      "9": 61.6,
+      "10": 61.93,
+      "11": 62.25,
+      "12": 62.54
+     }
+    },
+    {
+     "name": "charleston bring back",
+     "end": "side",
+     "beats": 6,
+     "faces": 270,
+     "from": "d13",
+     "times": {
+      "1": 62.82,
+      "2": 63.11,
+      "3": 63.42,
+      "4": 63.74,
+      "5": 64.09,
+      "6": 64.42
+     }
+    },
+    {
+     "name": "side by side charleston",
+     "end": "side",
+     "beats": 8,
+     "faces": 270,
+     "from": "d14",
+     "times": {
+      "1": 64.74,
+      "2": 65.05,
+      "3": 65.36,
+      "4": 65.67,
+      "5": 65.98,
+      "6": 66.29,
+      "7": 66.59,
+      "8": 66.89
+     }
+    }
+   ]
+  }
+ ],
+ "compositions": [
+  {
+   "name": "Week 4 Charleston: the routine",
+   "start_state": "side",
+   "repeat": 1,
+   "elements": [
+    "side by side charleston, half turn",
+    "back to back charleston",
+    "hand to hand, turning out",
+    "change of places and back to back",
+    "charleston bring back",
+    "squat and jump",
+    "back to back, from a stand",
+    "hand to hand, turning out",
+    "underarm turn and lunges",
+    "side by side charleston",
+    "squat and jump",
+    "turning out, from a stand",
+    "charleston bring back",
+    "side by side charleston"
+   ],
+   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
+  }
+ ]
+}

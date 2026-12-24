@@ -1,0 +1,249 @@
+{
+ "name": "underarm turn and lunges",
+ "start_state": "facing",
+ "end_state": "side",
+ "beats": 18,
+ "leader_free_start": "R",
+ "follower_free_start": "R",
+ "source": "new07 d9",
+ "notes": "The lunges on 5 and 9 are really almost twice as long.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 61,
+   "heading": 180
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 31,
+   "heading": 180
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": -6,
+   "y": 28,
+   "heading": -100
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 40,
+   "y": 22,
+   "heading": 60,
+   "via": [
+    [
+     7,
+     42
+    ],
+    [
+     20,
+     13
+    ]
+   ]
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -26,
+   "heading": -180
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": 36,
+   "y": -27,
+   "heading": -180
+  },
+  {
+   "count": "7",
+   "dancer": "L",
+   "foot": "R",
+   "x": -6,
+   "y": 28,
+   "heading": -135
+  },
+  {
+   "count": "7",
+   "dancer": "F",
+   "foot": "R",
+   "x": 40,
+   "y": 22,
+   "heading": -135
+  },
+  {
+   "count": "9",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -26,
+   "heading": -180
+  },
+  {
+   "count": "9",
+   "dancer": "F",
+   "foot": "L",
+   "x": 36,
+   "y": -27,
+   "heading": -180
+  },
+  {
+   "count": "11",
+   "dancer": "L",
+   "foot": "R",
+   "x": -6,
+   "y": 28,
+   "heading": -135
+  },
+  {
+   "count": "11",
+   "dancer": "F",
+   "foot": "R",
+   "x": 40,
+   "y": 22,
+   "heading": -135
+  },
+  {
+   "count": "12",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -12,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "12",
+   "dancer": "F",
+   "foot": "L",
+   "x": 36,
+   "y": -18,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "13",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -4,
+   "heading": -270
+  },
+  {
+   "count": "13",
+   "dancer": "F",
+   "foot": "L",
+   "x": 37,
+   "y": -10,
+   "heading": -180
+  },
+  {
+   "count": "14",
+   "dancer": "L",
+   "foot": "R",
+   "x": -14,
+   "y": 28,
+   "heading": -200,
+   "kind": "kick"
+  },
+  {
+   "count": "15",
+   "dancer": "F",
+   "foot": "R",
+   "x": 46,
+   "y": 8,
+   "heading": -60
+  },
+  {
+   "count": "16",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -36,
+   "heading": -360,
+   "kind": "kick",
+   "via": [
+    [
+     -32,
+     -4
+    ],
+    [
+     -10,
+     -34
+    ]
+   ]
+  },
+  {
+   "count": "16",
+   "dancer": "F",
+   "foot": "L",
+   "x": 64,
+   "y": -25,
+   "heading": -60,
+   "kind": "kick"
+  },
+  {
+   "count": "17",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -22,
+   "heading": -360
+  },
+  {
+   "count": "17",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -22,
+   "heading": 0
+  },
+  {
+   "count": "18",
+   "dancer": "L",
+   "foot": "L",
+   "x": 3,
+   "y": 6,
+   "heading": -360,
+   "kind": "touch"
+  },
+  {
+   "count": "18",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 18,
+   "heading": 0,
+   "kind": "kick"
+  }
+ ],
+ "winding": true
+}

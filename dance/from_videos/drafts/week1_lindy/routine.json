@@ -1,0 +1,489 @@
+{
+ "title": "Week 1 Lindy: circle and passes",
+ "view": "A",
+ "passages": [
+  {
+   "start_state": "side",
+   "free": "R",
+   "figures": [
+    {
+     "name": "kick steps",
+     "end": "side",
+     "beats": 6,
+     "faces": 90,
+     "from": "d1",
+     "times": {
+      "1": 11.39,
+      "2": 11.8,
+      "3": 12.24,
+      "4": 12.65,
+      "5": 13.1,
+      "6": 13.54
+     }
+    },
+    {
+     "name": "send out",
+     "end": "facing",
+     "beats": 6,
+     "faces": 90,
+     "from": "d2",
+     "times": {
+      "1": 14,
+      "2": 14.43,
+      "3": 14.88,
+      "4": 15.31,
+      "5": 15.755,
+      "6": 16.18,
+      "3&": 15.17,
+      "5&": 16.04
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 90,
+     "from": "d3",
+     "times": {
+      "1": 16.6,
+      "2": 17.04,
+      "1&": 16.9
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 90,
+     "from": "d3",
+     "times": {
+      "1": 17.47,
+      "2": 17.91,
+      "1&": 17.76
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 90,
+     "from": "d3",
+     "times": {
+      "1": 18.33,
+      "2": 18.76,
+      "1&": 18.61
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 90,
+     "from": "d3",
+     "times": {
+      "1": 19.19,
+      "2": 19.61,
+      "1&": 19.47
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 90,
+     "from": "d3",
+     "times": {
+      "1": 20.05,
+      "2": 20.47,
+      "1&": 20.33
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 90,
+     "from": "d3",
+     "times": {
+      "1": 20.89,
+      "2": 21.33,
+      "1&": 21.18
+     }
+    },
+    {
+     "name": "Circle",
+     "end": "side",
+     "beats": 8,
+     "faces": 90,
+     "from": "d4",
+     "times": {
+      "1": 21.76,
+      "2": 22.2,
+      "3": 22.63,
+      "4": 23.06,
+      "5": 23.5,
+      "6": 23.92,
+      "7": 24.35,
+      "8": 24.79,
+      "3&": 22.91,
+      "7&": 24.64
+     }
+    },
+    {
+     "name": "send out",
+     "end": "facing",
+     "beats": 6,
+     "faces": 90,
+     "from": "d5",
+     "times": {
+      "1": 25.23,
+      "2": 25.67,
+      "3": 26.08,
+      "4": 26.49,
+      "5": 26.9,
+      "6": 27.3,
+      "3&": 26.36,
+      "5&": 27.17
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 90,
+     "from": "d6",
+     "times": {
+      "1": 27.71,
+      "2": 28.155,
+      "1&": 28.01
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 90,
+     "from": "d6",
+     "times": {
+      "1": 28.6,
+      "2": 29.04,
+      "1&": 28.9
+     }
+    },
+    {
+     "name": "follower underarm pass",
+     "end": "side",
+     "beats": 6,
+     "faces": 90,
+     "from": "d7",
+     "times": {
+      "1": 29.5,
+      "2": 29.94,
+      "3": 30.395,
+      "4": 30.86,
+      "5": 31.32,
+      "6": 31.76,
+      "3&": 30.7,
+      "5&": 31.61
+     }
+    },
+    {
+     "name": "rock step",
+     "end": "side",
+     "beats": 2,
+     "faces": 90,
+     "from": "d8",
+     "times": {
+      "1": 32.19,
+      "2": 32.64
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "side",
+     "beats": 2,
+     "faces": 90,
+     "from": "d8",
+     "times": {
+      "1": 33.08,
+      "2": 33.51,
+      "1&": 33.37
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "side",
+     "beats": 2,
+     "faces": 90,
+     "from": "d8",
+     "times": {
+      "1": 33.925,
+      "2": 34.36,
+      "1&": 34.22
+     }
+    },
+    {
+     "name": "rock back cutoff",
+     "end": "side",
+     "beats": 6,
+     "faces": 90,
+     "from": "d9",
+     "times": {
+      "1": 34.8,
+      "2": 35.23,
+      "3": 35.66,
+      "4": 36.11,
+      "5": 36.55,
+      "6": 37,
+      "3&": 35.96,
+      "5&": 36.85
+     }
+    },
+    {
+     "name": "send out",
+     "end": "facing",
+     "beats": 6,
+     "faces": 270,
+     "from": "d10",
+     "times": {
+      "1": 37.435,
+      "2": 37.865,
+      "3": 38.315,
+      "4": 38.73,
+      "5": 39.17,
+      "6": 39.6,
+      "3&": 38.59,
+      "5&": 39.46
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 270,
+     "from": "d11",
+     "times": {
+      "1": 40.035,
+      "2": 40.48,
+      "1&": 40.33
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 270,
+     "from": "d11",
+     "times": {
+      "1": 40.91,
+      "2": 41.35,
+      "1&": 41.2
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 270,
+     "from": "d11",
+     "times": {
+      "1": 41.79,
+      "2": 42.21,
+      "1&": 42.07
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 270,
+     "from": "d11",
+     "times": {
+      "1": 42.65,
+      "2": 43.08,
+      "1&": 42.94
+     }
+    },
+    {
+     "name": "Circle",
+     "end": "side",
+     "beats": 8,
+     "faces": 270,
+     "from": "d12",
+     "times": {
+      "1": 43.51,
+      "2": 43.93,
+      "3": 44.36,
+      "4": 44.78,
+      "5": 45.21,
+      "6": 45.62,
+      "7": 46.03,
+      "8": 46.445,
+      "3&": 44.64,
+      "7&": 46.31
+     }
+    },
+    {
+     "name": "send out",
+     "end": "facing",
+     "beats": 6,
+     "faces": 270,
+     "from": "d13",
+     "times": {
+      "1": 46.88,
+      "2": 47.3,
+      "3": 47.74,
+      "4": 48.15,
+      "5": 48.54,
+      "6": 48.94,
+      "3&": 48.01,
+      "5&": 48.81
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 270,
+     "from": "d14",
+     "times": {
+      "1": 49.37,
+      "2": 49.765,
+      "1&": 49.63
+     }
+    },
+    {
+     "name": "triple step",
+     "end": "facing",
+     "beats": 2,
+     "faces": 270,
+     "from": "d14",
+     "times": {
+      "1": 50.21,
+      "2": 50.65,
+      "1&": 50.5
+     }
+    },
+    {
+     "name": "underarm pass and turn on together",
+     "end": "side",
+     "beats": 8,
+     "faces": 270,
+     "from": "d15",
+     "times": {
+      "1": 51.085,
+      "2": 51.53,
+      "3": 51.97,
+      "4": 52.42,
+      "5": 52.84,
+      "6": 53.28,
+      "7": 53.69,
+      "8": 54.12,
+      "3&": 52.27,
+      "7&": 53.97
+     }
+    },
+    {
+     "name": "send out",
+     "end": "facing",
+     "beats": 6,
+     "faces": 90,
+     "from": "d16",
+     "times": {
+      "1": 54.54,
+      "2": 55,
+      "3": 55.46,
+      "4": 55.9,
+      "5": 56.34,
+      "6": 56.77,
+      "3&": 55.75,
+      "5&": 56.63
+     }
+    },
+    {
+     "name": "Circle",
+     "end": "side",
+     "beats": 8,
+     "faces": 90,
+     "from": "d17",
+     "times": {
+      "1": 57.205,
+      "2": 57.64,
+      "3": 58.08,
+      "4": 58.53,
+      "5": 58.96,
+      "6": 59.4,
+      "7": 59.83,
+      "8": 60.26,
+      "3&": 58.38,
+      "7&": 60.12
+     }
+    },
+    {
+     "name": "send out",
+     "end": "facing",
+     "beats": 6,
+     "faces": 90,
+     "from": "d18",
+     "times": {
+      "1": 60.7,
+      "2": 61.14,
+      "3": 61.6,
+      "4": 62.03,
+      "5": 62.46,
+      "6": 62.89,
+      "3&": 61.88,
+      "5&": 62.75
+     }
+    },
+    {
+     "name": "follower underarm pass",
+     "end": "side",
+     "beats": 6,
+     "faces": 90,
+     "from": "d19",
+     "times": {
+      "1": 63.31,
+      "2": 63.72,
+      "3": 64.14,
+      "4": 64.59,
+      "5": 65.04,
+      "6": 65.51,
+      "3&": 64.44,
+      "5&": 65.35
+     }
+    }
+   ]
+  }
+ ],
+ "compositions": [
+  {
+   "name": "Week 1 Lindy: circle and passes",
+   "start_state": "side",
+   "repeat": 1,
+   "elements": [
+    "kick steps",
+    "send out",
+    "triple step x6",
+    "Circle",
+    "send out",
+    "triple step x2",
+    "follower underarm pass → side",
+    "rock step",
+    "triple step x2",
+    "rock back cutoff",
+    "send out",
+    "triple step x4",
+    "Circle",
+    "send out",
+    "triple step x2",
+    "underarm pass and turn on together",
+    "send out",
+    "Circle",
+    "send out",
+    "follower underarm pass → side"
+   ],
+   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
+  }
+ ]
+}

@@ -1,0 +1,189 @@
+{
+ "name": "swing out",
+ "start_state": "side",
+ "end_state": "facing",
+ "beats": 8,
+ "leader_free_start": "L",
+ "source": "new05 d1",
+ "notes": "Her second step really goes half a metre further back, and she ends more than a metre away, at arm's length.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -40,
+   "heading": 90
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": 36,
+   "y": -63,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": 42,
+   "y": -2,
+   "heading": 125
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 50,
+   "y": -33,
+   "heading": 0
+  },
+  {
+   "count": "3&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 12,
+   "y": 0,
+   "heading": 150
+  },
+  {
+   "count": "3&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 16,
+   "y": -33,
+   "heading": 0
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "L",
+   "x": 38,
+   "y": 14,
+   "heading": 165
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": 32,
+   "y": -20,
+   "heading": 0
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 40,
+   "y": 34,
+   "heading": 255
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": -12,
+   "y": 18,
+   "heading": 60,
+   "via": [
+    [
+     -10,
+     -10
+    ]
+   ]
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "L",
+   "x": 7,
+   "y": 0,
+   "heading": 290
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": 2,
+   "y": 34,
+   "heading": 180,
+   "via": [
+    [
+     0,
+     -22
+    ],
+    [
+     -30,
+     12
+    ]
+   ]
+  },
+  {
+   "count": "7",
+   "dancer": "L",
+   "foot": "R",
+   "x": 22,
+   "y": -2,
+   "heading": 360
+  },
+  {
+   "count": "7",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 40,
+   "heading": 180
+  },
+  {
+   "count": "7&",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 0,
+   "heading": 360
+  },
+  {
+   "count": "7&",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 31,
+   "heading": 180
+  },
+  {
+   "count": "8",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 360
+  },
+  {
+   "count": "8",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 31,
+   "heading": 180
+  }
+ ],
+ "winding": true
+}

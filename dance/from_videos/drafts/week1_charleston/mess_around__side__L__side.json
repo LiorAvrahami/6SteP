@@ -1,0 +1,49 @@
+{
+ "name": "mess around",
+ "start_state": "side",
+ "end_state": "side",
+ "beats": 16,
+ "leader_free_start": "L",
+ "source": "new02 d4",
+ "notes": "From 1 on both feet stand, hip wide, and the hips circle (about twice).",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": -4,
+   "y": 6,
+   "heading": 0,
+   "kind": "both"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 58,
+   "y": 6,
+   "heading": 0,
+   "kind": "both"
+  },
+  {
+   "count": "15",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "15",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  }
+ ],
+ "winding": true
+}

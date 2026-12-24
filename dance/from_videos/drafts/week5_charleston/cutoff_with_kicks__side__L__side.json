@@ -1,0 +1,95 @@
+{
+ "name": "cutoff with kicks",
+ "start_state": "side",
+ "end_state": "side",
+ "beats": 6,
+ "leader_free_start": "L",
+ "source": "new09 d2",
+ "notes": "A cutoff with a kick behind in place of the triple step.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 21,
+   "y": -31,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": 35,
+   "y": -29,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": 55,
+   "y": 21,
+   "heading": 120
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 55,
+   "y": -22,
+   "heading": 80
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 17,
+   "y": 20,
+   "heading": 120,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": -8,
+   "heading": 80,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 34,
+   "y": 16,
+   "heading": 180
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 16,
+   "heading": 180
+  }
+ ],
+ "winding": true
+}

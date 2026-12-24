@@ -1,0 +1,72 @@
+{
+ "name": "twenties turn in",
+ "start_state": "facing",
+ "end_state": "side",
+ "beats": 6,
+ "leader_free_start": "L",
+ "source": "new04 d7",
+ "notes": "The least sure of all: she is hidden behind him, her steps on 3 and 5 are guessed. On 1 she touches out to her side. Danced once.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 16,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": -22,
+   "y": 42,
+   "heading": 270,
+   "kind": "touch"
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -11.5,
+   "heading": -90
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 42.5,
+   "heading": 270
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 32,
+   "y": 8.5,
+   "heading": -90,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 26,
+   "y": 8.5,
+   "heading": -90
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": 26,
+   "y": 22.5,
+   "heading": 270
+  }
+ ],
+ "winding": true
+}

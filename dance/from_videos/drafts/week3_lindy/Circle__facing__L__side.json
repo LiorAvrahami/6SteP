@@ -1,0 +1,179 @@
+{
+ "name": "Circle",
+ "start_state": "facing",
+ "end_state": "side",
+ "beats": 8,
+ "leader_free_start": "L",
+ "source": "new05 d4",
+ "notes": "From face to face: she walks to him on 1 and 2, no rock step.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 11,
+   "heading": 180
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 21,
+   "y": -31,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": 30,
+   "y": 3,
+   "heading": 180
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": 1,
+   "y": 7,
+   "heading": 90
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 38,
+   "y": -19,
+   "heading": 300
+  },
+  {
+   "count": "3&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 5,
+   "y": -13,
+   "heading": 130
+  },
+  {
+   "count": "3&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 35,
+   "y": -51,
+   "heading": 310
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "L",
+   "x": 36,
+   "y": -4,
+   "heading": 135
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": 28,
+   "y": -34,
+   "heading": 380
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 26,
+   "y": -14,
+   "heading": 255
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": -10,
+   "y": 14,
+   "heading": 450
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "L",
+   "x": -18,
+   "y": -28,
+   "heading": 335,
+   "via": [
+    [
+     22,
+     -34
+    ]
+   ]
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": -6,
+   "heading": 560
+  },
+  {
+   "count": "7",
+   "dancer": "L",
+   "foot": "R",
+   "x": 3,
+   "y": -42,
+   "heading": 360
+  },
+  {
+   "count": "7",
+   "dancer": "F",
+   "foot": "L",
+   "x": 24,
+   "y": -18,
+   "heading": 660
+  },
+  {
+   "count": "7&",
+   "dancer": "L",
+   "foot": "L",
+   "x": -17,
+   "y": -32,
+   "heading": 360
+  },
+  {
+   "count": "7&",
+   "dancer": "F",
+   "foot": "R",
+   "x": 37,
+   "y": -6,
+   "heading": 720
+  },
+  {
+   "count": "8",
+   "dancer": "L",
+   "foot": "R",
+   "x": 3,
+   "y": -32,
+   "heading": 360
+  },
+  {
+   "count": "8",
+   "dancer": "F",
+   "foot": "L",
+   "x": 17,
+   "y": -32,
+   "heading": 720
+  }
+ ],
+ "winding": true
+}
