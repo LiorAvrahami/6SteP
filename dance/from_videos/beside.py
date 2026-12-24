@@ -18,8 +18,8 @@ The whole dance runs once at full speed and then once slowly (--slow 0: only onc
 The videos show people: neither they nor what this makes of them go into the repository.
 """
 import argparse, glob, json, math, os, subprocess, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
-import model, draw, render
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
+import model, draw, render, positions
 from PIL import Image, ImageDraw
 
 SWING = 0.67
@@ -29,13 +29,11 @@ KIND = {'touch': 'touch', 'kick': 'kick', 'both': 'both feet'}
 def load_data(folder):
     """the user's elements, and before them the drafts of all the dances (a folder with a routine.json is one); the positions with the
     proposed ones"""
-    data = model.load(); states = dict(data['states'])
-    for k, v in json.load(open(os.path.join(HERE, 'positions.json'), encoding='utf-8'))['states'].items(): states.setdefault(k, v)
-    drafts = []
+    data, drafts = model.load(), []
     for r in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(folder)), '*', 'routine.json'))):
         for f in sorted(glob.glob(os.path.join(os.path.dirname(r), '*.json'))):
             if f != r: e = json.load(open(f, encoding='utf-8')); e['draft'] = True; drafts.append(e)
-    return {'states': states, 'elements': drafts + data['elements']}
+    return {'states': positions.states(), 'elements': drafts + data['elements']}
 
 class Passage:
     """figures danced one after the other without a break: the footwork as one chain, and which beat of it belongs to which second"""

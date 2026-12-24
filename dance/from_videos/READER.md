@@ -23,7 +23,8 @@ A figure starts and ends in one of these positions (middle of each shoe, heading
 | `side` | 0, 0, 0 | 20, 0, 0 | 34, 0, 0 | 54, 0, 0 | side by side, both facing the same way, she on his right |
 | `facing` | 0, 0, 0 | 20, 0, 0 | 20, 31, 180 | 0, 31, 180 | face to face, toes almost touching |
 | `reversed_side` | 0, 0, 0 | 20, 0, 0 | -34, 0, 0 | -14, 0, 0 | side by side, she on his left |
-| `hand_to_hand` | 0, 0, 0 | 20, 0, 0 | 54, -26, 180 | 34, -26, 180 | right side to right side, facing opposite ways, each half a step past the other, right hand in right hand (Charleston) |
+| `hand_to_hand` | 0, 0, 0 | 20, 0, 0 | 54, -26, 180 | 34, -26, 180 | right side to right side, facing opposite ways, each half a step PAST the other, looking away from each other, right hand in right hand (Charleston) |
+| `facing_offset` | 0, 0, 0 | 20, 0, 0 | 54, 31, 180 | 34, 31, 180 | face to face but not in one line: right shoulder to right shoulder, not yet past each other, right hand in right hand (Charleston) |
 | `apart` | 0, 0, 0 | 20, 0, 0 | 20, 110, 180 | 0, 110, 180 | face to face, far apart, no hands |
 
 At the end of the figure the table is read from the leader's last stand: his last foot and its heading say where his left foot would be and where he faces, and her

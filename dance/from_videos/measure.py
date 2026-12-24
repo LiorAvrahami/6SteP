@@ -34,7 +34,7 @@ from scipy.optimize import least_squares
 from scipy.optimize._numdiff import approx_derivative, group_columns
 from scipy.sparse import csr_matrix
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..')); sys.path.insert(0, HERE)
-import model, draw, shoe, look
+import model, draw, shoe, look, positions
 from PIL import Image, ImageDraw, ImageFont
 
 FEET = ('L.L', 'L.R', 'F.L', 'F.R')
@@ -276,7 +276,7 @@ def HOME(state):
     return [np.array([h[k][0] + BALL * math.sin(math.radians(h[k][2])), h[k][1] + BALL * math.cos(math.radians(h[k][2])), math.radians(h[k][2])]) for k in FEET]
 
 
-STATES = json.load(open(os.path.join(HERE, 'states.json'), encoding='utf-8')) if os.path.exists(os.path.join(HERE, 'states.json')) else json.load(open(os.path.join(model.SKELETONS, model.STATES_FILE), encoding='utf-8'))['states']
+STATES = json.load(open(os.path.join(HERE, 'states.json'), encoding='utf-8')) if os.path.exists(os.path.join(HERE, 'states.json')) else positions.states()
 COL = {'L': (40, 120, 255), 'F': (255, 60, 170)}
 
 

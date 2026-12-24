@@ -8,21 +8,17 @@ az: where the camera stands, seen from the leader at the element's start: 0 in f
 """
 import argparse, json, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, '..')); sys.path.insert(0, HERE)
-import model, check, view3d, sheets
+import model, check, view3d, sheets, positions
 from PIL import Image, ImageDraw, ImageFont
 
 KICK_CM = 25   # how high a kicking foot is drawn (its place on the floor is what the draft says)
-
-
-def states():
-    return json.load(open(os.path.join(model.SKELETONS, model.STATES_FILE), encoding='utf-8'))['states']
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('draft'); ap.add_argument('--top'); ap.add_argument('--video'); ap.add_argument('--times')
     ap.add_argument('--side'); ap.add_argument('--az', type=float, default=0); ap.add_argument('--dist', type=float, default=430)
     ap.add_argument('--height', type=float, default=150); ap.add_argument('--crop')
-    o = ap.parse_args(); e = json.load(open(o.draft, encoding='utf-8')); st = states(); out = []
+    o = ap.parse_args(); e = json.load(open(o.draft, encoding='utf-8')); st = positions.states(); out = []
     if not e.setdefault('hands', []): st = {k: {**v, 'hands': []} for k, v in st.items()}      # no hands given: nothing to say about them
     e['steps'].sort(key=lambda s: (model.count_time(s['count']), s['dancer'] != 'L'))
     errs, warns = check.check_element(e, st, out)

@@ -9,10 +9,10 @@ Both are in the frame of the element's start (the leader's left foot at (0, 0)),
 """
 import argparse, json, math, os, statistics as st, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-import model
+import model, positions
 
 
-STATES = model.load()['states']
+STATES = positions.states()
 
 
 def nobody_moves(truth):
