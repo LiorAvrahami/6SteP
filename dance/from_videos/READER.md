@@ -121,9 +121,10 @@ Much of it is danced on one leg while the other swings. The same movement is alw
 | the free foot | its place |
 |---|---|
 | kick in front | 40 cm ahead of the standing foot, on the free foot's own line (20 cm beside the standing foot's) |
-| kick behind ("up behind", "hooks back", the knee bent) | 32 cm behind the standing foot, on its own line |
+| kick behind ("up behind", "hooks back", the knee bent) | 32 cm behind the standing foot, on its own line; in line with the standing foot when it crosses behind that leg |
 | kick across, a little, or towards the partner | 35 cm ahead of the standing foot, right in line with it (20 cm in from the free foot's own line), pointing 25 degrees across |
 | kick across and far out, away from the partner (the twenties kicks: the hips open with it) | 30 cm ahead of the standing foot and 25 cm past it on the other side, pointing 45 degrees across |
+| kick across and high, in front of the partner | 50 cm ahead, 23 cm past the standing foot, pointing 25 degrees across; the partner's low kick beside it 30 cm ahead |
 | touch in front | 28 cm ahead of the standing foot, up to 8 cm in from its own line |
 | touch behind | 28 cm behind the standing foot, on its own line |
 
@@ -133,7 +134,9 @@ Much of it is danced on one leg while the other swings. The same movement is alw
   of the standing leg. Kick or touch: a touch is on the floor on the count, with the heel or the toe, for a tenth of a second at least; a foot that brushes past is a kick.
 - **Which way a kick goes** is the most important thing about it: straight on the foot's own line, right in front of the standing foot, or across it and out, towards the partner or away. A phone from the side
   hides it: use the phone that stands in front of or behind the dancer, or the next time they dance it. A shoe that hides the standing shoe is in line with it; one that shows on its far side is across.
-- After a kick in front the foot often hooks up behind before it steps, right on the count between (kick 1, **up behind 2**, step 3, **up behind 4**, kick 5 …). That is a row like any other kick behind.
+  The toes point where the leg goes: across, not outwards.
+- After a kick in front the foot often hooks up behind before it steps, right on the count between (kick 1, **up behind 2**, step 3, **up behind 4**, kick 5 …). That is a row like any other kick behind; so is the
+  swing back on the empty count before a big kick (step 3, **up behind 4**, kick 5).
 - **Step or touch** shows a tenth of a second after the count, at both feet: in a step back the heel comes down and the front foot gets light, its sole lifts for a moment; in a touch that heel stays up
   and the other foot stays flat. Look at it on the last two counts above all: rock step or touch behind, both leave the same foot free, so nothing else gives a mistake away.
 - **A standing foot has no row, so it cannot turn.** When the body goes on turning on it and it then stands through several counts, write the landing with the heading it has when it stands (not the

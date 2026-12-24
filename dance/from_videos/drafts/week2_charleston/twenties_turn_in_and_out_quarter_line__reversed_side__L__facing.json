@@ -36,15 +36,6 @@
    "kind": "kick"
   },
   {
-   "count": "2",
-   "dancer": "F",
-   "foot": "R",
-   "x": -14,
-   "y": -32,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
    "count": "3",
    "dancer": "L",
    "foot": "L",

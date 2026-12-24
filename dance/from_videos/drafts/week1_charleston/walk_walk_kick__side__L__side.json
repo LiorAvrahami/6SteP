@@ -5,7 +5,7 @@
  "beats": 12,
  "leader_free_start": "L",
  "source": "new02 d5, d12",
- "notes": "He kicks high and across, in front of her; she kicks low and straight.",
+ "notes": "He kicks high and across, in front of her; she kicks low and straight. On 4 both swing the foot back for it.",
  "hands": [],
  "steps": [
   {
@@ -41,12 +41,30 @@
    "heading": 0
   },
   {
+   "count": "4",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 12,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 12,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
    "count": "5",
    "dancer": "L",
    "foot": "L",
-   "x": 40,
-   "y": 79,
-   "heading": -25,
+   "x": 43,
+   "y": 94,
+   "heading": 25,
    "kind": "kick",
    "via": [
     [
@@ -64,7 +82,7 @@
    "dancer": "F",
    "foot": "R",
    "x": 54,
-   "y": 84,
+   "y": 74,
    "heading": 0,
    "kind": "kick"
   },

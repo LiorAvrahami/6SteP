@@ -55,7 +55,8 @@ want elsewhere. The weakest figure was the yoyo (small, close, much hidden). The
 
 **Checks with fresh eyes** of the 53 drafts, each time by agents who had not seen the drafts being made: the plain figures 19 right, 9 with a small slip; the turning ones 12 right, 14 small, 1 wrong; those again after the
 corrections 9 right, 13 small, none wrong. A fourth round looked only at the kicks and touches: 307 of 332 right, 22 going another way than drawn, 3 a touch and not a kick, and 13 missing (a foot
-up behind between a kick and the next step). All of it was corrected, but for five places the drawing cannot show or the stills do not settle; small slips can still be there.
+up behind between a kick and the next step). All of it was corrected, but for five places the drawing cannot show or the stills do not settle.
+Those 15 figures once more: 138 of 158 right, 11 corrected again (a kick with its toes the wrong way, a swing back before a kick), 9 left: standing feet that swivel, and guesses. Small slips can still be there.
 
 **The one command by itself**, tried twice on dances whose drafts existed already, without showing it those:
 
