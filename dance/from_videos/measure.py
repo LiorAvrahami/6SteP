@@ -15,6 +15,9 @@ heel and toe: the back end and the tip of the shoe where it meets the floor. hea
 seen; add "?" as a last value when you are not sure ([412, 330, 431, 341, "?"]). "lands": the feet that come down on this count
 (steps, touches); every other foot is taken to stay where it was (it may turn on the spot, and "?" or a missing mark does no
 harm to it). A foot in the air (a kick) has no place on the floor: name it in "air": ["L.L"] and leave its mark out.
+"floor.NAME": [x, y] is a point of the floor that never moves (the end of a plank, the foot of a column, where the curtain's corner
+touches the floor), "room.NAME": [x, y] one higher up (a corner of the mirror, a lamp): the same name in every still where you see it.
+Three or four of them, near the couple if possible, tie the stills to one another: the result is about twice as exact.
 Two views (A, B) of the same instant are used together. "t" is the event's time (view A's clock).
 
 Result: centimetres in the couple's own frame at the start (x to the leader's right, y to his front, headings clockwise), with how
@@ -59,20 +62,25 @@ class Fit:
                 for key, p in ms.items():
                     if key.startswith('_'): continue
                     unsure = 3.0 if p[-1] == '?' else 1.0; q = [float(x) for x in p if x != '?']
-                    if key.endswith('.head'): self.marks.append((k, v, key[0], 'head', q[0], q[1], 2.5 * s0 * unsure))
+                    if key.startswith(('floor.', 'room.')): self.marks.append((k, v, key, 'fixed', q[0], q[1], s0 * unsure))
+                    elif key.endswith('.head'): self.marks.append((k, v, key[0], 'head', q[0], q[1], 2.5 * s0 * unsure))
                     elif key in FEET and len(q) == 4:
                         self.marks.append((k, v, key, 'heel', q[0], q[1], 1.3 * s0 * unsure)); self.marks.append((k, v, key, 'toe', q[2], q[3], s0 * unsure))
-                    else: sys.exit(f'count {c["count"]}, view {v}: {key} {p}: a shoe is [heel_x, heel_y, toe_x, toe_y], a head [x, y]')
-        self.seen = {(k, key) for k, _, key, e, *_ in self.marks if e != 'head'}
+                    else: sys.exit(f'count {c["count"]}, view {v}: {key} {p}: a shoe is [heel_x, heel_y, toe_x, toe_y], a head or a fixed point [x, y]')
+        self.seen = {(k, key) for k, _, key, e, *_ in self.marks if e in ('heel', 'toe')}
+        self.fixed = sorted({key for _, _, key, e, *_ in self.marks if e == 'fixed'}); once = {f for f in self.fixed if sum(m[2] == f for m in self.marks) < 2}
+        self.marks = [m for m in self.marks if m[2] not in once]; self.fixed = [f for f in self.fixed if f not in once]      # seen in one still only: says nothing
         # where every number lives in the vector of unknowns
         i = 0; self.i_view = {}
         for v in self.views: self.i_view[v] = i; i += 2                         # log focal, height
         self.i_body = i; i += 4                                                 # his and her shoe length, his and her height
         self.i_foot = i; i += 3 * 4 * self.n                                     # ball x, y, heading (radians) per count and foot
         self.cams = [(k, v) for k, c in enumerate(self.counts) for v in self.views if any(a == k and b == v for a, b, *_ in self.marks)]
-        self.i_cam = {kv: i + 5 * j for j, kv in enumerate(self.cams)}; self.size_x = i + 5 * len(self.cams)   # x, y, yaw, tilt, roll
-        self.mk = np.array([k for k, *_ in self.marks]); self.mfoot = np.array([FEET.index(key) if e != 'head' else (0 if key == 'L' else 2) for _, _, key, e, *_ in self.marks])
-        self.mend = np.array([{'heel': 0, 'toe': 1, 'head': 2}[e] for _, _, _, e, *_ in self.marks]); self.muv = np.array([[a, b] for *_, a, b, _ in self.marks])
+        self.i_cam = {kv: i + 5 * j for j, kv in enumerate(self.cams)}; i += 5 * len(self.cams)   # x, y, yaw, tilt, roll
+        self.i_fixed = i; self.size_x = i + 3 * len(self.fixed)                  # x, y, height of the points that never move
+        self.mk = np.array([k for k, *_ in self.marks]); self.mfoot = np.array([0 if e == 'fixed' else FEET.index(key) if e != 'head' else (0 if key == 'L' else 2) for _, _, key, e, *_ in self.marks])
+        self.mfix = np.array([self.fixed.index(key) if e == 'fixed' else 0 for _, _, key, e, *_ in self.marks])
+        self.mend = np.array([{'heel': 0, 'toe': 1, 'head': 2, 'fixed': 3}[e] for _, _, _, e, *_ in self.marks]); self.muv = np.array([[a, b] for *_, a, b, _ in self.marks])
         self.msig = np.array([s for *_, s in self.marks]); self.mcam = np.array([self.i_cam[(k, v)] for k, v, *_ in self.marks]); self.mview = np.array([self.i_view[v] for _, v, *_ in self.marks])
         self.mcen = np.array([[self.size[v][0] / 2, self.size[v][1] / 2] for _, v, *_ in self.marks]); self.mwho = np.array([0 if key[0] == 'L' else 1 for _, _, key, *_ in self.marks])
 
@@ -99,53 +107,78 @@ class Fit:
         h = self.mend == 2
         if h.any():
             mids = (F[self.mk[h], self.mfoot[h], :2] + F[self.mk[h], self.mfoot[h] + 1, :2]) / 2; pts[h] = np.column_stack([mids, T[h]])
+        h = self.mend == 3
+        if h.any(): pts[h] = X[self.i_fixed:].reshape(-1, 3)[self.mfix[h]]
         return pts
 
     # ---------------------------------------------------------------- a first guess
     def guess(self, focal=FOCAL[0], height=CAM_H[0], first=None):
-        """count by count: each still laid on the floor by the feet that stand where they stood; first: the view to begin with"""
+        """count by count: each still is laid on the floor by what is known to stand still (the feet that did not move, the points of
+        the room), starting from where the camera was before; first: the view to begin with"""
         X = np.zeros(self.size_x); X[self.i_body:self.i_body + 4] = [SHOE['L'][0], SHOE['F'][0], TALL['L'][0], TALL['F'][0]]
         for v in self.views: X[self.i_view[v]] = math.log(focal * max(self.size[v])); X[self.i_view[v] + 1] = height
-        F = np.full((self.n, 4, 3), np.nan); last_tilt = {}
-        home = model.state_feet({'states': STATES}, self.m['start_state'])
+        F = np.full((self.n, 4, 3), np.nan); was_cam, spot = {}, {}      # spot: the floor's own points, as soon as a still has placed them
+        home = HOME(self.m['start_state'])
         for k, v in sorted(self.cams, key=lambda kv: (kv[0], kv[1] != first, kv[1])):
-            ms = self.counts[k]['marks'][v]; f, H = math.exp(X[self.i_view[v]]), height; cen = [s / 2 for s in self.size[v]]; tilts = []
+            ms = {key: [float(x) for x in q if x != '?'] for key, q in self.counts[k]['marks'][v].items() if not key.startswith('_')}; f, H = math.exp(X[self.i_view[v]]), height; cen = [s / 2 for s in self.size[v]]; s0 = MARK * max(self.size[v]); tilts = []
             for d in 'LF':
                 ys = [q[i] for key, q in ms.items() if key in FEET and key[0] == d for i in (1, 3)]
                 if f'{d}.head' in ms and ys:
                     lo = sum(ys) / len(ys); hi = ms[f'{d}.head'][1]; tilts.append(math.atan((cen[1] - (lo - (lo - hi) * H / TALL[d][0])) / f))
-            tilt = sum(tilts) / len(tilts) if tilts else last_tilt.get(v, 0.12); last_tilt[v] = tilt
-            loc = {}
-            for key, q in ms.items():
-                if key not in FEET: continue
-                heel, toe = self.back(q[0], q[1], f, H, tilt, cen), self.back(q[2], q[3], f, H, tilt, cen); a = toe - heel
-                h = math.atan2(a[0], a[1]); mid = (heel + toe) / 2; loc[FEET.index(key)] = (mid + BALL * np.array([math.sin(h), math.cos(h)]), h)
-            # lay this still on the floor: on the feet that are known to stand where they stood (or, for a second view, on this count's)
-            prev = F[k] if not np.isnan(F[k]).all() else (F[k - 1] if k else None); lands = {FEET.index(x) for x in self.counts[k].get('lands', []) + self.counts[k].get('air', [])}
-            if k == 0 and np.isnan(F[0]).all():
-                ref = {i: (np.array(home[FEET[i]][:2]) + BALL * np.array([math.sin(math.radians(home[FEET[i]][2])), math.cos(math.radians(home[FEET[i]][2]))]), math.radians(home[FEET[i]][2])) for i in loc}
-            else:
-                same = not np.isnan(F[k]).all()
-                ref = {i: (prev[i, :2], prev[i, 2]) for i in loc if not np.isnan(prev[i]).any() and (same or i not in lands)}
-                if not ref: ref = {i: (prev[i, :2], prev[i, 2]) for i in loc if not np.isnan(prev[i]).any()}
-            if not ref: continue
-            ids = sorted(ref); A = np.array([p for i in ids for p in (loc[i][0], loc[i][0] - 12 * np.array([math.sin(loc[i][1]), math.cos(loc[i][1])]))]); B = np.array([p for i in ids for p in (ref[i][0], ref[i][0] - 12 * np.array([math.sin(ref[i][1]), math.cos(ref[i][1])]))])
-            a0, b0 = A.mean(0), B.mean(0); a, b = A - a0, B - b0
-            turn = math.atan2((a[:, 1] * b[:, 0] - a[:, 0] * b[:, 1]).sum(), (a * b).sum()); C = b0 - rot(a0, turn)
-            X[self.i_cam[(k, v)]:self.i_cam[(k, v)] + 5] = [C[0], C[1], turn, tilt, 0.0]
-            for i, (p, h) in loc.items():
-                q = rot(p, turn) + C; hh = h + turn
-                if np.isnan(F[k, i, 0]):
-                    was = F[k - 1, i, 2] if k and not np.isnan(F[k - 1, i, 2]) else (ref[i][1] if i in ref else hh)
-                    F[k, i] = [q[0], q[1], was + (hh - was + math.pi) % (2 * math.pi) - math.pi]
+            tilt = sum(tilts) / len(tilts) if tilts else (was_cam[v][3] if v in was_cam else 0.12)
+            def lay(cam):                          # where a pose puts the shoes and floor points of this still
+                loc = {}
+                for key, q in ms.items():
+                    if key in FEET:
+                        heel, toe = (rot(self.back(q[i], q[i + 1], f, H, cam[3], cen), cam[2]) + cam[:2] for i in (0, 2)); a = toe - heel; h = math.atan2(a[0], a[1])
+                        loc[key] = np.array([*((heel + toe) / 2 + BALL * np.array([math.sin(h), math.cos(h)])), h])
+                    elif key.startswith('floor.'):
+                        p = self.back(*q, f, H, cam[3], cen); loc[key] = rot(p * min(1.0, 1200 / max(1.0, np.hypot(*p))), cam[2]) + cam[:2]
+                return loc
+            # what is known: the feet of this count when the other phone showed them, else those that did not move; else all as they were
+            moves = set(self.counts[k].get('lands', []) + self.counts[k].get('air', [])); same = not np.isnan(F[k]).all()
+            prev = F[k] if same else (F[k - 1] if k else np.array(home)); known = {key: prev[i] for i, key in enumerate(FEET) if key in ms and not np.isnan(prev[i]).any() and (same or key not in moves)}
+            if not known and not any(key in spot for key in ms): known = {key: prev[i] for i, key in enumerate(FEET) if key in ms and not np.isnan(prev[i]).any()}
+            if v not in was_cam:                   # the first still of a phone: turned and shifted until its shoes lie on the known ones
+                loc = lay(np.array([0.0, 0.0, 0.0, tilt])); ids = [key for key in known if key in loc]
+                if not ids: continue
+                A = np.array([p for i in ids for p in (loc[i][:2], loc[i][:2] - 12 * np.array([math.sin(loc[i][2]), math.cos(loc[i][2])]))]); B = np.array([p for i in ids for p in (known[i][:2], known[i][:2] - 12 * np.array([math.sin(known[i][2]), math.cos(known[i][2])]))])
+                a0, b0 = A.mean(0), B.mean(0); a, b = A - a0, B - b0; turn = math.atan2((a[:, 1] * b[:, 0] - a[:, 0] * b[:, 1]).sum(), (a * b).sum()); C = b0 - rot(a0, turn); cam = np.array([C[0], C[1], turn, tilt])
+            else:                                  # later ones: from the camera's last place, to where the known things are seen where they were marked
+                pts, uv = [], []
+                for key, w in known.items():
+                    L = SHOE[key[0]][0]; fw = np.array([math.sin(w[2]), math.cos(w[2])])
+                    for i, along in ((0, -L / 2 - BALL), (2, L / 2 - BALL)): pts.append(w[:2] + along * fw); uv.append(ms[key][i:i + 2])
+                for key in ms:
+                    if key in spot: pts += [spot[key]] * 2; uv += [ms[key]] * 2
+                old = was_cam[v]; cam = old.copy(); cam[3] = tilt
+                if pts:
+                    P = np.array(pts); UV = np.array(uv); m0, q0 = P.mean(0) - old[:2], UV.mean(0); cam[2] = math.atan2(m0[0], m0[1]) - math.atan((q0[0] - cen[0]) / f)
+                    def off(c):
+                        q = P - c[:2]; z = np.maximum(math.cos(c[3]) * (math.sin(c[2]) * q[:, 0] + math.cos(c[2]) * q[:, 1]) + math.sin(c[3]) * H, 20.0); x = math.cos(c[2]) * q[:, 0] - math.sin(c[2]) * q[:, 1]
+                        y = math.sin(c[3]) * (math.sin(c[2]) * q[:, 0] + math.cos(c[2]) * q[:, 1]) - math.cos(c[3]) * H
+                        return np.concatenate([(cen[0] + f * x / z - UV[:, 0]) / (2 * s0), (cen[1] - f * y / z - UV[:, 1]) / (2 * s0), (c[:2] - old[:2]) / WALK, [(c[3] - tilt) / 0.06]])
+                    cam = least_squares(off, cam, loss='soft_l1', x_scale=[10, 10, 0.05, 0.05], max_nfev=40).x
+            was_cam[v] = cam; X[self.i_cam[(k, v)]:self.i_cam[(k, v)] + 5] = [*cam, 0.0]; loc = lay(cam)
+            for i, key in enumerate(FEET):
+                if key in loc and np.isnan(F[k, i, 0]):
+                    was = F[k - 1, i, 2] if k and not np.isnan(F[k - 1, i, 2]) else home[i][2]; F[k, i] = [*loc[key][:2], was + (loc[key][2] - was + math.pi) % (2 * math.pi) - math.pi]
+            for key in loc:
+                if key.startswith('floor.') and key not in spot: spot[key] = loc[key]
             for i in range(4):
                 if np.isnan(F[k, i, 0]) and k and not np.isnan(F[k - 1, i, 0]): F[k, i] = F[k - 1, i]
         for k in range(self.n):                    # what no still showed: as before, or as after, or as the start position has it
             for i in range(4):
                 if np.isnan(F[k, i, 0]):
-                    near = [F[j, i] for j in list(range(k - 1, -1, -1)) + list(range(k + 1, self.n)) if not np.isnan(F[j, i, 0])]
-                    h = home[FEET[i]]; F[k, i] = near[0] if near else [h[0], h[1], math.radians(h[2])]
-        X[self.i_foot:self.i_foot + 12 * self.n] = F.ravel(); return X
+                    near = [F[j, i] for j in list(range(k - 1, -1, -1)) + list(range(k + 1, self.n)) if not np.isnan(F[j, i, 0])]; F[k, i] = near[0] if near else home[i]
+        X[self.i_foot:self.i_foot + 12 * self.n] = F.ravel()
+        for j, name in enumerate(self.fixed):      # the floor's points as found; one higher up where the rays of its stills come together, about 6 m away
+            i = self.i_fixed + 3 * j; use = np.array([m[2] == name for m in self.marks])
+            if name in spot: X[i:i + 2] = spot[name]; continue
+            k, v, *_, u, w, _ = next(m for m in self.marks if m[2] == name); f = math.exp(X[self.i_view[v]]); c = X[self.i_cam[(k, v)]:self.i_cam[(k, v)] + 5]; cen = [s / 2 for s in self.size[v]]; x, y = (u - cen[0]) / f, (cen[1] - w) / f
+            p0 = np.array([*(rot((600 * x, 600.0), c[2]) + c[:2]), height + 600 * (y - math.tan(c[3]))]); n = int(use.sum())
+            X[i:i + 3] = least_squares(lambda p: np.concatenate([((self.project(X, np.repeat(p[None], n, 0), self.mcam[use], self.mview[use], self.mcen[use]) - self.muv[use]) / 5).ravel(), (p - p0) / 300]), p0, loss='soft_l1', max_nfev=40).x
+        return X
 
     # ---------------------------------------------------------------- everything at once
     def residuals(self, X):
@@ -164,6 +197,8 @@ class Fit:
             for i, key in enumerate(FEET):
                 d = F[k, i] - F[k - 1, i]; loose = 1.0 if key not in free else (0.02 if (k, key) in self.seen else 0.1)
                 out.append(d * np.array([1 / SLIP, 1 / SLIP, 1 / math.radians(PIVOT)]) * loose)
+        for j, name in enumerate(self.fixed):
+            p = X[self.i_fixed + 3 * j:self.i_fixed + 3 * j + 3]; out.append([p[2] / (0.5 if name.startswith('floor.') else 400.0)])
         for i, key in enumerate(FEET):             # the start position is only a hint: real dancers stand further apart
             h = HOME(self.m['start_state'])[i]; out.append((F[0, i] - h) * np.array([1 / 25, 1 / 25, 1 / math.radians(25)]))
         return np.concatenate([np.ravel(x) for x in out])
@@ -288,8 +323,8 @@ def top(rows, out, draft, title):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('marks'); ap.add_argument('--out', required=True); ap.add_argument('--draft'); ap.add_argument('--quiet', action='store_true'); o = ap.parse_args()
     m = json.load(open(o.marks, encoding='utf-8')); os.makedirs(o.out, exist_ok=True); fit = Fit(m, os.path.dirname(os.path.abspath(o.marks))).solve(); rows = fit.floor(); draft = draft_feet(o.draft, fit.counts) if o.draft else None
-    err = fit.misses(); shoes = fit.mend < 2
-    print(f"{int(shoes.sum()) // 2} shoes marked in {len(fit.cams)} stills; a mark is {np.median(err[shoes]):.1f} px from where the answer puts it (half of them nearer)")
+    err = fit.misses(); shoes = fit.mend < 2; fixed = fit.mend == 3
+    print(f"{int(shoes.sum()) // 2} shoes marked in {len(fit.cams)} stills; a mark is {np.median(err[shoes]):.1f} px from where the answer puts it (half of them nearer)" + (f"; {len(fit.fixed)} points of the room, {np.median(err[fixed]):.1f} px" if fixed.any() else '; no points of the room (floor.NAME, room.NAME): they would make this more exact'))
     for v in fit.views: print(f"  view {v}: the camera {fit.X[fit.i_view[v] + 1]:.0f} cm up, {math.hypot(*(fit.X[[fit.i_cam[c] for c in fit.cams if c[1] == v][0]:][:2] - np.mean(fit.X[fit.i_foot:fit.i_foot + 12].reshape(4, 3)[:, :2], 0))):.0f} cm away; the picture {fit.size[v][0]} x {fit.size[v][1]}, focal {math.exp(fit.X[fit.i_view[v]]) / max(fit.size[v]):.2f}")
     bad = [(e / s, k, v, key, end, e) for e, s, (k, v, key, end, *_) in zip(err, fit.msig, fit.marks) if end != 'head' and e / s > 3]
     for q, k, v, key, end, e in sorted(bad, reverse=True)[:12]: print(f"  look again: count {fit.counts[k]['count']} view {v} {key} {end}: {e:.0f} px off the rest")
