@@ -23,7 +23,7 @@ def main():
     ap.add_argument('--side'); ap.add_argument('--az', type=float, default=0); ap.add_argument('--dist', type=float, default=430)
     ap.add_argument('--height', type=float, default=150); ap.add_argument('--crop')
     o = ap.parse_args(); e = json.load(open(o.draft, encoding='utf-8')); st = states(); out = []
-    e.setdefault('hands', [])
+    if not e.setdefault('hands', []): st = {k: {**v, 'hands': []} for k, v in st.items()}      # no hands given: nothing to say about them
     e['steps'].sort(key=lambda s: (model.count_time(s['count']), s['dancer'] != 'L'))
     errs, warns = check.check_element(e, st, out)
     print('RULES:', 'all kept' if not errs else f'{len(errs)} broken')

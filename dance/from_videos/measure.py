@@ -14,8 +14,10 @@ MARKS.json, the pixels being the video's own (look.py --ruler shows them along t
 heel and toe: the back end and the tip of the shoe where it meets the floor. head: the top of the head. Leave out what cannot be
 seen; one end alone is fine ([null, null, 431, 341]: the toe, the heel is hidden); add "?" as a last value when you are not sure
 ([412, 330, 431, 341, "?"]). "lands": the feet that come down on this count
-(steps, touches); every other foot is taken to stay where it was (it may turn on the spot, and "?" or a missing mark does no
-harm to it). A foot in the air (a kick) has no place on the floor: name it in "air": ["L.L"] and leave its mark out.
+(steps, touches); every other foot is taken to stay where it was, turning a little ("?" or a missing mark does no harm to it). One that
+stands and turns on its ball by more than 30 degrees since the still before: "pivots": ["F.R"]. A foot in the air (a kick) has no place
+on the floor: name it in "air": ["L.L"] and leave its mark out. When the two dancers land a count at different moments, give two stills
+({"count": "3", ...}, {"count": "3 hers", ...}), each with the feet that have landed since the one before.
 "floor.NAME": [x, y] is a point of the floor that never moves (the end of a plank, the foot of a column, where the curtain's corner
 touches the floor), "room.NAME": [x, y] one higher up (a corner of the mirror, a lamp): the same name in every still where you see it.
 Four to seven of them, near the couple if possible, tie the stills to one another. They are not optional: the phone moves in the hand
@@ -44,6 +46,7 @@ FOCAL = (0.80, 0.10)                             # in widths of the picture's lo
 MARK = 0.0030                                    # how far off a mark is, in long sides (2.5 px of 848)
 WALK = 8.0                                       # how far the one who films moves from one count to the next
 SLIP, PIVOT = 2.5, 14.0                          # a standing foot from one count to the next: cm, degrees
+APART = 60.0                                     # degrees between a dancer's two feet: seldom much more
 
 
 def nums(p):
@@ -204,11 +207,13 @@ class Fit:
             c = X[self.i_cam[(k, v)]:self.i_cam[(k, v)] + 5]; out.append([c[4] / math.radians(2.0), (c[3] - 0.15) / 0.2])   # held level, a little downwards
             if v in last: out.append((c[:2] - last[v][1]) / (WALK * math.sqrt(max(1, k - last[v][0]))))
             last[v] = (k, c[:2])
+        soft = lambda q: q * np.sqrt(2 / (1 + np.sqrt(1 + q * q)))      # grows like the root: a real turn may be large
         for k in range(1, self.n):
-            free = set(self.counts[k].get('lands', []) + self.counts[k].get('air', []))
+            c = self.counts[k]; free = set(c.get('lands', []) + c.get('air', [])); turn = set(c.get('pivots', []))
             for i, key in enumerate(FEET):
                 d = F[k, i] - F[k - 1, i]; loose = 1.0 if key not in free else (0.02 if (k, key) in self.seen else 0.1)
-                out.append(d * np.array([1 / SLIP, 1 / SLIP, 1 / math.radians(PIVOT)]) * loose)
+                out.append(d[:2] / SLIP * loose); out.append([soft(d[2] / math.radians(PIVOT)) * (0.1 if key in turn else loose)])
+            for i in (0, 2): out.append([soft((F[k, i, 2] - F[k, i + 1, 2]) / math.radians(APART))])
         for j, name in enumerate(self.fixed):
             p = X[self.i_fixed + 3 * j:self.i_fixed + 3 * j + 3]; out.append([p[2] / (0.5 if name.startswith('floor.') else 400.0)])
         for i, key in enumerate(FEET):             # the start position is only a hint: real dancers stand further apart
@@ -236,7 +241,11 @@ class Fit:
         def feet(k): return {key: (F[k, i, 0] - BALL * math.sin(F[k, i, 2]), F[k, i, 1] - BALL * math.cos(F[k, i, 2]), math.degrees(F[k, i, 2])) for i, key in enumerate(FEET)}
         free = self.m.get('leader_free_start', 'L'); w = ['L.' + ('R' if free == 'L' else 'L'), 'F.' + free]; home = model.state_feet({'states': STATES}, self.m['start_state'])
         self.frame = model.couple_frame(home, feet(0), model.Frame(0, 0, 0), w); self.home = home
-        a = math.radians(self.frame.h)
+        a = math.radians(self.frame.h); full = 2 * math.pi
+        for k in range(self.n):                    # which way round: a foot that moved is within half a turn of the dancer's other foot, one that stood of itself before
+            c = self.counts[k]; free = set(c.get('lands', []) + c.get('air', [])); now = [FEET[i] in free or not k for i in range(4)]
+            for i in sorted(range(4), key=lambda i: now[i]):
+                o = i ^ 1; near = (F[k - 1, i, 2] if k else 0.0) if not now[i] or now[o] else F[k, o, 2]; F[k, i, 2] += full * round((near - F[k, i, 2]) / full)
         for k, c in enumerate(self.counts):
             row = {'count': c['count'], 't': c['t'], 'lands': c.get('lands', []), 'air': c.get('air', []), 'feet': {}}
             for i, key in enumerate(FEET):
