@@ -12,7 +12,7 @@ For every figure look at stills of the video for every count (0.03 to 0.15 s aft
 figure is danced for what the first hides. Then compare with the sheet and the words:
 
 1. Is it that foot (left/right)? Follow each foot from count to count, do not guess from one still; in the mirror left and right are swapped.
-2. Does it step (takes the weight), only touch the floor, or kick (in the air)? Is a clear movement missing, or drawn but not danced? Does it arrive on that count, or half a count later?
+2. Does it step (takes the weight), only touch the floor, or kick (in the air)? Step or touch shows a tenth of a second after the count: the heel of the back foot down and the sole of the front one lifting = a step; that heel up and the other foot flat = a touch. Is a clear movement missing, or drawn but not danced? Does it arrive on that count, or half a count later?
 3. Which way does each dancer turn (clockwise or anticlockwise seen from above), on which counts, and by how much in all (to a quarter turn)? Where does each face on every count?
 4. On which side of the partner is each dancer on every count, and who passes whom, on which side, in front or behind?
 5. Which way does each step go: forward, back, across, to the side, on the spot, seen from the dancer?

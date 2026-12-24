@@ -130,6 +130,8 @@ Much of it is danced on one leg while the other swings. The same movement is alw
 
 - A row for every count on which the leg clearly **arrives** somewhere: up behind, in front, across, a tap. None for a foot that only lifts a little on its way to its next step, and none for a bounce
   of the standing leg. Kick or touch: a touch is on the floor on the count, with the heel or the toe, for a tenth of a second at least; a foot that brushes past is a kick.
+- **Step or touch** shows a tenth of a second after the count, at both feet: in a step back the heel comes down and the front foot gets light, its sole lifts for a moment; in a touch that heel stays up
+  and the other foot stays flat. Look at it on the last two counts above all: rock step or touch behind, both leave the same foot free, so nothing else gives a mistake away.
 - **A standing foot has no row, so it cannot turn.** When the body goes on turning on it and it then stands through several counts, write the landing with the heading it has when it stands (not the
   one at which it touched down): stepping onto the right foot with half a turn, facing 0 before and 180 after, is a landing at heading 180.
 - **Half a turn on the spot**: the new foot lands behind the standing one, heel to heel, pointing the other way: he stands on L (0, 0, 0) and turns onto R (0, -26, 180); she the same on her side. So the
