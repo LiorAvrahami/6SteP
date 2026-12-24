@@ -151,7 +151,9 @@ rules), `old handovers/handover-questions-and-answers.md` (their answers; author
   autosaves; a Node test with a stubbed DOM covers the page logic: `node dance/editor/test/test_editor.js`.
 - **`python dance/check.py` reports 0 errors** since v17 (2026-10-19). Until then it reported 2 known errors in the rock
   back cutoff (her end 15 cm from his right foot, and 10 cm off the old side spot); the new side spacing and the shoe rule
-  agree with the user's own placement, so both are gone. Any error now is a real regression.
+  agree with the user's own placement, so both are gone. (Since then the user has written every element by hand: on
+  2026-12-24 it finds 17 errors in 23 skeletons: 12 ends a little beside their position, 4 times shoes too close, once
+  the bodies. They are the user's placements and stay; an 18th would be news.)
 
 ## 4. The music side (`music/`, reference: `music/README.md`)
 
@@ -754,7 +756,7 @@ commit (there is no diff step any more: the editor's file is the only version). 
   snare and hi-hat toggles (one line to add if wanted); holding audio focus pauses other apps' music when a workout starts.
 - Unconfirmed agent guesses in the dance data: 45 cm side separation, 30 cm rock-back, 65 cm arm reach, the weight fade
   after landing, the circle exit, Sunday Reflection's downbeat phase, which hands are held side by side before a pass.
-- Not built: Charleston, anything from `reversed_side`, lead underarm pass from side by side.
+- Not built: anything from `reversed_side`, lead underarm pass from side by side. (The Charleston: section 11.)
 
 ## 8. Pitfalls seen in this environment
 
@@ -1022,3 +1024,31 @@ first and only option for now will be like it is".
   needs a file picker, the file's sound as numbers (`MediaExtractor` and `MediaCodec`, resampled to 48 kHz), a copy of
   the file in the app's storage, and `Playback` taking tracks from there; the recognition itself is shared code.
 - The user does not want to hear about licences or the beer button unless they ask.
+
+## 11. Footwork from class videos, and the Charleston (2026-12-24)
+
+The user has no time to write the footwork by hand any more ("I upload the videos to you and you make the footwork based
+on those videos"). They gave seven class videos with the names of what is danced (the ground truth, "GT"), then 28 more:
+ten dances of a new course, filmed by one to three phones, and three of the first seven classes from a second phone. **How
+it is done, how good it is and what to do with the next videos: `dance/from_videos/README.md`.** Read it before you touch
+any of this.
+
+- **The user's rules for it.** "You should definitely not do any sort of image analysis, like classical image analysis, or
+  you shouldn't train a model": Claude agents look at stills. Transcripts help at most. The GT videos are for practice and
+  test, the others for drafts.
+- **Drafts are not elements.** Rule 3 of section 2 stands: what an agent reads from a video goes to
+  `dance/from_videos/drafts/`, and becomes the user's only by their click in the editor (page "from videos"). Do not ship a
+  draft in the app before that.
+- **The videos show people, and this repository is public:** no video and no still of one goes into it, nor to any service.
+  Work on them outside the project folder. The review videos (`beside.py`) go to the user directly.
+- **The Charleston in the data** ("on a beat, like you move the leg, but you don't transfer your weight to it"): since v84
+  a row can be a touch, a kick, a landing on both feet or a stand on both, a figure can end with a hold, and both dancers
+  can be on the same foot (`dance/README.md`, "Touches, kicks, both feet"). The Python model, the editor's page and the
+  shared engine each have these rules; `dance/editor/test/make_acts_ref.py` writes the reference that the tests of the other two
+  compare themselves with. Change all three together. v85: a figure's end is measured from the foot that carries the weight, and a
+  foot left behind by half a turn on the spot no longer turns the next figure.
+- **State:** 53 drafts for the ten dances wait for the user's eye, with three positions they do not have yet (hand to hand,
+  facing offset, apart: `dance/from_videos/positions.json`). The app shows none of it until something is taken over and
+  `tools/make_assets.py` has been run.
+- **The maintainer's guesses, for the user to correct:** how large a kick and a touch are drawn (40 cm in front, 32 behind;
+  28 for a touch), the three positions, and the names of the new figures.

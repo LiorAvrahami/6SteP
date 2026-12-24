@@ -28,7 +28,7 @@ const WATCHED = obj({
   sound: obj({ music: s(), danced_bpm: n, beats_file: s('does beats.json match the dancers: every beat, every second beat, twice as slow, off, useless; where') }),
   segments: list(obj({ from: n, to: n, kind: one('couple dancing', 'solo dancing', 'talking', 'other'), what: s() })),
   dances: list(obj({
-    id: s('d1, d2, ...'), name: s(), name_fits: one('sure', 'likely', 'own words'), from: { type: 'number', description: 'count 1' }, to: { type: 'number', description: 'last count' }, beats: n,
+    id: s('d1, d2, ...'), name: s(), name_fits: one('sure', 'likely', 'own words'), from: { type: 'number', description: 'the second of count 1' }, to: { type: 'number', description: 'the second of the last count' }, beats: n,
     count_times: { type: 'object', additionalProperties: n, description: '"start" (just before the first step) and every count with a step, touch or kick, in seconds of view A\'s clock' },
     start_position: s(facing), end_position: s(facing), what_happens: s('both dancers, count by count: which foot, who goes where, who turns which way and how far'),
     not_steps: list(obj({ count: s(), who: one('leader', 'follower', 'both'), foot: s(), kind: s(), where: s() }), 'touches, kicks, hops, jumps, holds'),

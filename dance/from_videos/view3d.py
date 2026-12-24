@@ -1,7 +1,7 @@
 """Draws footwork as a class camera would see it: two simple figures on a wooden floor, in perspective.
 
 Used two ways (dance/from_videos/README.md):
-- side_by_side.py puts a draft next to the real video's stills, count by count, so that whoever checks it compares like with like;
+- review.py draws a draft as the phone would see it, so that it can be laid beside the real stills, count by count;
 - fake_class.py films the user's own elements with a pretend camera, to try the reading method on footwork whose answer is known.
 
 World: cm, x to the leader's starting right, y to his starting front, z up (dance/model.py). A camera is

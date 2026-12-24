@@ -16,7 +16,8 @@ from the data), and the elements and compositions the daily exercise did not use
 | `render.py` | Element names or `--composition NAME` -> MP4 with the music, timed on the track's beat grid. |
 | `draw.py` | Feet as shoe soles (no arrow or letter, as in the app), bodies, arms (shared by the storyboards and the video). |
 | `shoe.py` | The shoe-sole outline every picture uses: `draw.py`, `design/make_icon.py`, and a Kotlin copy in the app's `FloorView.kt`. |
-| `editor/server.py`, `editor/index.html` | The web app on <http://127.0.0.1:8771> : element editor and composition viewer. |
+| `editor/server.py`, `editor/index.html` | The web app on <http://127.0.0.1:8771> : element editor, composition viewer, and the drafts from the class videos. |
+| `from_videos/` | **From class videos to footwork** (since 2026-12-24): how agents read a video, the tools for it, and the drafts of ten dances (Lindy Hop and Charleston). See its README. |
 | `out/` | Storyboards and rendered videos (generated; safe to delete). |
 
 ## Commands
@@ -29,7 +30,9 @@ python dance/render.py "rock step" "left triple step" "right triple step" --star
 python RunWeb.py                                        # the editor: starts the server and opens http://127.0.0.1:8771
 ```
 
-Needs Python 3.11 with Pillow, and ffmpeg on the PATH (the video). Nothing else.
+Needs Python 3.11 with Pillow, and ffmpeg on the PATH (the video). Nothing else (`from_videos/` also numpy and scipy). Newer Pythons
+accept things in an f-string that 3.11 does not even start with (the same quotes, or a backslash, inside its braces): compile what you
+changed with 3.11 before you push.
 
 ## Elements (2026-10-18; set aside 2026-10-25)
 
@@ -63,6 +66,7 @@ previous one, so the composer picks the variant itself and refuses a sequence th
   `facing` (open hold, the facing shoes 5 cm apart toe to toe = 31 cm between centres, user 2026-10-19; it was 70, user Q5), `reversed_side` (follower on his left; defined, no element leads there now).
   Each state also lists its default hand connections and that the leader starts with his left foot free (6-beat_rhythm.html).
 - **Lookup key** for a skeleton: (element name, start state, which of the leader's feet is free) = the element and its starting condition.
+  Hers is the mirror of his unless the element says otherwise (`follower_free_start`, since 2026-12-24).
 - **Counts**: musical labels (`1`..`8`, `3&`). A two-beat triple keeps its own numbering (5, 5&, 6). The `&` lands at the
   track's measured swing fraction of the beat (0.68 on Hot Swing, 0.69 and 0.71 on the two Laughing Manny tracks).
 - **A step** is count, dancer, foot, x, y, heading (since 2026-10-25; the lurklurk codes, source tags and notes are gone), and
@@ -70,6 +74,15 @@ previous one, so the composer picks the variant itself and refuses a sequence th
   foot travels along a Catmull-Rom spline through its previous place, the anchors and the landing (the ends duplicated),
   walked by length; the same algorithm in `model.curve_at` (videos, `render.py`), the editor's `curveAt` and the app's
   `Curve.at`. Without anchors the path is the straight line, as before. The composer moves the anchors with the element. `check.py` verifies that the feet alternate.
+- **Touches, kicks, both feet** (since 2026-12-24, for the Charleston; the user: "you move the leg, but you don't transfer your weight
+  to it"). A row may have a `kind`. None: a step, it takes the weight. `touch`: the free foot taps the floor. `kick`: it swings through the
+  air, and its place is the point of the floor under it. After either the same foot is still free. `both`: the foot takes half of the
+  weight and the other keeps half, so either may move next (a mess around, a squat). Two steps of one dancer on one count are a landing
+  on both feet (a jump), after which either may move too. `beats` may be more than the counts need: a hold at the end. In the hand to
+  hand Charleston both begin with the same foot (`follower_free_start`). The end position goes by the foot that carries the weight.
+  Drawn, in the videos, the editor and the app alike: a touch is the shoe's outline with a dot, and a ring spreads from it on the
+  count; a kick is a white shoe a little larger, with a shadow. One set of rules in `model.py`, the editor's page and the shared engine
+  (`DanceData.kt`, `Timeline.kt`), held together by `editor/test/acts_ref.json`.
 - **Hands** (`hands` list per element: changes at a count, in force until the next change): `LL-FR` leader's left hand holds
   the follower's right; `LR-back` his right hand on her back; `FL-rshoulder` her left hand on his right shoulder; `LR-lhip`
   his right hand on her left hip; `LL-FR^F` the joined hands raised with the follower passing under them (`^L`: the leader).
@@ -92,6 +105,8 @@ previous one, so the composer picks the variant itself and refuses a sequence th
 6. Hands in reach (a warning since 2026-10-19: hands are set aside), end state reached (the follower's weighted foot matches the end state's geometry to 3 cm / 10 degrees),
    counts span the declared number of beats.
 
+A touch or a kick is made by the free foot and leaves it free; a foot in the air must keep clear of the partner's shoes too.
+
 A failed check means the placements are wrong. There is no nudging, repulsion or correction layer anywhere; fix the data
 or ask the user.
 
@@ -113,7 +128,7 @@ or ask the user.
 
 ## The web app (`editor/`)
 
-`python RunWeb.py` starts the server (ending any older one on the port) and opens <http://127.0.0.1:8771>. Two tabs at the
+`python RunWeb.py` starts the server (ending any older one on the port) and opens <http://127.0.0.1:8771>. Three tabs at the
 top of the right panel. **Every edit is saved to disk at once** (`skeletons/`, `compositions.json`); there is no save
 button and no other version. The page knows the version of the files it read: when they changed meanwhile (another person,
 the agent, another tab), the server refuses the save and the page merges its own changed elements into the newer files; with
@@ -122,7 +137,8 @@ any save it refuses). The page warns when the server runs older code than the fi
 
 - **elements**: pick an element and its starting condition (the dropdown). The selection goes **count by count**: a click on a
   row selects the leader's and the follower's steps of that count (the feet step together), ctrl-click one foot alone,
-  shift-click extends to the clicked count; up/down move to the previous or next count (wrapping round; the arrow keys never
+  shift-click extends to the clicked count; the keys s, t, k and b make the selected steps a step, a touch, a kick or a stand on both
+  feet (so do the "does" column and the right-click menu); up/down move to the previous or next count (wrapping round; the arrow keys never
   change a dropdown), shift+up/down grow the selection by a count, ctrl+shift+up/down shrink it. The floor shows each moving
   foot in grey where it was, with a dashed line to where it lands, the feet that stay in light grey with a coloured outline,
   and the feet of the last selected count with a dark outline. Left-drag moves a selected foot (1 cm); right-drag turns it
@@ -157,7 +173,8 @@ any save it refuses). The page warns when the server runs older code than the fi
   leader's middle (between his feet) to the follower's (between hers) as they really are. No weighted foot moves at the
   join; this only decides where the next steps land. So an element that ends somewhere a little different from what its
   ending says shares the difference between both dancers, instead of one of them jumping. The editor, the videos and the
-  app all join this way (until then each element was placed from the leader's weighted foot).
+  app all join this way (until then each element was placed from the leader's weighted foot). A free foot that is out in a touch or a kick,
+  or was left behind by half a turn on the spot (more than 135 degrees), counts as if it stood beside the other one (`model.stood`).
 - **Versions that start alike** (since 2026-10-25): an element may have several versions with the same start (state and free
   foot) and different endings; a version is name + start + free foot + end. In a composition, each element entry has an
   "ends:" dropdown: "auto" (the default: the composer picks the first version that lets the rest of the sequence continue,
@@ -180,6 +197,9 @@ any save it refuses). The page warns when the server runs older code than the fi
   free foot at its end) is chained for the whole track, so the dance continues from where the dancers are with no jump,
   and the camera follows the couple when the chain does not fit the floor. An element whose end state differs from its
   start (the passes) restarts from its start position each time, and the status line says so.
+- **from videos** (since 2026-12-24): the drafts of `from_videos/drafts/`, dance by dance, to look at count by count and to play. "take it
+  over" copies one figure into the user's elements, "take over the whole dance" its figures, the positions they need and the dance as a
+  composition; what the user has already is never replaced, and ctrl-z takes it back. Before that click nothing of it is theirs.
 - **render video**: runs `render.py` on the chosen track and plays the mp4 in the corner of the floor. The file lands in `out/`.
 
 The page's logic is covered by a Node test with a stubbed DOM (`node dance/editor/test/test_editor.js`: selection by count,
@@ -189,5 +209,5 @@ what it expects.
 
 ## Known gaps
 
-- Elements that do not exist yet: lead underarm pass from side by side, anything Charleston, anything from reversed side.
-  The user writes them by hand in the editor.
+- Elements that do not exist yet: lead underarm pass from side by side, anything from reversed side. The Charleston exists as drafts
+  from the class videos (`from_videos/drafts/`) until the user takes them over.

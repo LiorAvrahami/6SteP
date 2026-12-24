@@ -63,7 +63,14 @@ down without doing it. When one is finished, move it to "Done" with the date and
 - Exercises graded by the sections of Slow Your Roll where the beat moves (harder) or does not (easier).
 - A licence agreement with Laughing Manny before any public release; more real-band saxophone swing tracks.
 - On-device tempo stretching (`PlaybackParams`) as the small-APK alternative to the shipped tempo variants.
-- Elements not built yet: Charleston, anything from `reversed_side`, the lead underarm pass from side by side.
+- Elements not built yet: anything from `reversed_side`, the lead underarm pass from side by side.
+
+### The drafts from the class videos
+- **Added:** 2026-12-24, by the maintainer (the user: "I upload the videos to you and you make the footwork based on
+  those videos").
+- **What:** the user looks at the 53 drafts of ten dances (editor, page "from videos") and takes over what they want.
+- **Then:** run `tools/make_assets.py`, so that the app gets them, and release; correct `READER.md` where the user moved
+  things again and again (the house style is theirs).
 
 ### The Android app takes its screens' drawing from the shared engine
 - **Added:** 2026-11-20, by the maintainer (the user: "try to have the shared part cover as much as possible").
@@ -98,6 +105,10 @@ down without doing it. When one is finished, move it to "Done" with the date and
 
 ## Done
 
+- **2026-12-24, v85:** where two figures join, a foot left behind by half a turn on the spot no longer turns the next one;
+  a figure's end goes by the foot that carries the weight.
+- **2026-12-24, v84:** the Charleston in the data, the checks, the editor, the videos, the web page and the app: touches,
+  kicks, jumps, standing on both feet, held beats, both dancers on the same foot. A page "from videos" in the editor.
 - **2026-11-25, v83:** "Share this app with this QR code!" above the share page's QR code.
 - **2026-11-25, v82:** a share button on the main page (right of help, left of full screen): a page with the web
   page's address as a QR code and, under it, as a link that copies itself; the main page's left column wider (52
