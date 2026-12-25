@@ -68,7 +68,7 @@ jobs:
       # ten notices to a step at most, 64 KB each
       - name: Pictures 1 to 8 as notices
         if: always()
-        run: python3 tools/look_get.py --tell pictures 0 8
+        run: pip install -q --break-system-packages pillow && python3 tools/look_get.py --tell pictures 0 8
       - name: The other pictures as notices
         if: always()
         run: python3 tools/look_get.py --tell pictures 8 16
