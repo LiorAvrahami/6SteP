@@ -70,6 +70,8 @@ down without doing it. When one is finished, move it to "Done" with the date and
   legs don't intersect, but we can deal with that later."
 - **What:** `via` points on the drafts' steps wherever a foot's way crosses the dancer's other leg (`from_videos/paths.py` only keeps a foot from passing
   through the other foot).
+- **Where it stands:** done for the feet of the whole Charleston in v91, also where two figures join (`python dance/from_videos/joins.py charleston`: of 134 pairs only six of building blocks still touch, none of them in the daily exercise or the
+  quick recap). Not yet: Lindy Hop course 2.
 
 ### Fix the hallelujahs (Charleston, week 4)
 - **Added:** 2026-12-25, by the user: "remove jump and hallelujahs I think you misunderstood this element completely, make it a todo to fix hallelujahs but for now just remove it completely."

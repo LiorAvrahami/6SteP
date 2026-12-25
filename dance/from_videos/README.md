@@ -22,7 +22,7 @@ elements in the same format as the user's own, which they look at in the editor 
    `Workflow({scriptPath: "<project>/dance/from_videos/class_videos.js", args: {project, work, dances: [{event: "WORK/events/event01", folder: "week6_lindy", title: "Week 6 Lindy: ...", course: "lindy2"}]}})`
    `course`: which course of the app it is (`dance/courses.json`).
    Without that tool: one agent after the other with the same instructions, `WATCHER.md`, `WRITER.md`, `READER.md`, `CHECKER.md`.
-4. **Back into the project:** copy the new dances from `WORK/drafts` to `dance/from_videos/drafts` and run `python dance/from_videos/check_drafts.py`: no fault, and look at every `LOOK` line; `paths.py` on them says no foot runs over the other one.
+4. **Back into the project:** copy the new dances from `WORK/drafts` to `dance/from_videos/drafts` and run `python dance/from_videos/check_drafts.py` (and `joins.py <course>`): no fault, and look at every `LOOK` line; `paths.py` on them says no foot runs over the other one.
 5. **The picking page**, every figure as a clip, the class beside the moving footwork and its beats in a row under it: `python dance/from_videos/pick.py PLAN.json --events WORK/events --out WORK/site`. Look at it yourself, beat by
    beat, then make it a private artifact of the user's: they keep, skip and name the figures there, and write what is wrong. Never commit it. (One whole dance as a video file: `beside.py`.)
    **Ask them, in the same message, the watchers' `choices`** (which beat is 1, one element or two, how to count): numbered, a word is enough for an answer. They were in the class.
@@ -143,4 +143,5 @@ One thing still differs from the class video: in the bring back the follower tur
 | `beat.py` | how long a beat is, and whether the counts fit it: on what was watched, before anything is drawn, and on the drafts |
 | `pick.py`, `pick.html` | the picking page |
 | `paths.py` | lets a free foot go round the standing one, where it was drawn through it |
+| `joins.py` | every figure of a course after every figure that can come before it: where shoes still run into each other on the way |
 | `score.py`, `fake_class.py` | for tests: a draft against the user's element; a pretend class video of a known dance |
