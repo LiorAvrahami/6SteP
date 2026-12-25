@@ -119,7 +119,7 @@ function row(s,by,jump){
   return box}
 /* a clip: the class and the floor, its beats, its buttons */
 function clip(id,label){
-  const c=clips[id],v=el('video',{loop:true,playsInline:true,preload:'none',poster:POSTERS[id],src:`v/${id}.mp4`,tabIndex:0});v.style.aspectRatio=c.w+'/'+c.h;v.setAttribute('aria-label','Play or pause '+label);
+  const c=clips[id],v=el('video',{loop:true,playsInline:true,preload:'none',poster:POSTERS[id],src:`v/${c.file||id}.mp4`,tabIndex:0});v.style.aspectRatio=c.w+'/'+c.h;v.setAttribute('aria-label','Play or pause '+label);
   const vid=el('div',{className:'vid'},v,el('span',{className:'play'})),box=el('div',{className:'clip'}),flip=()=>v.paused?v.play().catch(()=>{}):v.pause();
   v.onclick=flip;v.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
   const when=(e,ms)=>new Promise(r=>{v.addEventListener(e,r,{once:true});v.addEventListener('error',r,{once:true});setTimeout(r,ms)});
@@ -186,7 +186,7 @@ show(from()||COURSES[0][0]);
 (async()=>{
   db=await window.claude?.use?.('db')||null;
   if(!db){warn('Your answers are kept in this browser only: the page cannot reach its storage. Open it on claude.ai while signed in.');say('');return}
-  db.collection('picks').onSnapshot(s=>{s.docs.forEach(d=>{const v=d.data();if(!dirty.has(d.id)){state[d.id]={choice:v.choice||'',name:v.name||'',note:v.note||'',...(v.count?{count:v.count}:{})};paint(d.id)}});
+  db.collection('picks').onSnapshot(s=>{s.docs.forEach(d=>{const v=d.data();if(!dirty.has(d.id)){state[d.id]={choice:v.choice||'',name:v.name||'',note:v.note||'',...(v.count?{count:v.count}:{}),...(v.earlier?{earlier:v.earlier}:{})};paint(d.id)}});
     count();names();if(!loaded){loaded=true;say(dirty.size?'Saving…':'All saved');[...dirty].forEach(push)}},()=>warn('The saved answers could not be loaded. Reload the page before you go on.'));
 })();
 }

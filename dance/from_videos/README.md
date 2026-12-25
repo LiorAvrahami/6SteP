@@ -73,7 +73,7 @@ Those 15 figures once more: 138 of 158 right, 11 corrected again (a kick with it
 | its mistakes | one sugar push taken for a smaller one that was known already | five rock steps at the end of a figure taken for a touch behind |
 | what it saw better | | his kick in "walk walk kick" goes across, not straight |
 
-Both lessons are in the instructions now: how the heel tells a step from a touch, and which way a kick goes.
+Both lessons are in the instructions now: how to tell a step from a touch (since the user's second look: by what moves next, not by the heel), and which way a kick goes.
 
 ## What was learned
 
@@ -90,12 +90,27 @@ Both lessons are in the instructions now: how the heel tells a step from a touch
 **The test of the new instructions:** two fresh agents watched two classes again, knowing nothing of all this (and without the hints that came from those very classes). Week 2 Charleston: the beat 0.65 s, the basic with 4 beats from the touch
 back, the side to side with 6 beats, ending on the very step the user had named, and six good questions. Week 4 Lindy, as a control: every figure and beat as before.
 
+**From the user's second look, the same day** ("you seem to have a problem with the beat and locating the steps in time"):
+
+| What was wrong | Why | Now |
+| --- | --- | --- |
+| A step of the other foot on `1&` at the start of nearly every figure of weeks 4 and 5 ("1 is touch, not step back", "there is no & beat here") | Feet were expected to take turns. The left one touches behind and steps forward, twice in a row; so that they would alternate, a step of the right foot was put in between. It had never left the floor: what was seen was a bending knee. Every round of checks passed it, because they asked "step or touch?" and nobody asked "did this foot move at all?" | The watcher writes down only which foot leaves the floor and when it is down again (12 stills a second, `look.py --strip`); `feet.py` says what of it was a step, a touch or a kick |
+| Week 5 counted in pulses: 6 where there are 3 beats, and the legs that swing back called kicks | `beat.py` had asked whether these were half beats, and the maintainer had answered with a reason of their own | Only the user can answer that question. A dance a third faster than the others of its course is a `FAULT` |
+| Long figures of 4 to 9 beats, each with a name, where there is one small piece | Looked for the longest thing that is danced, not for the smallest that comes back | The side to side is kick, step: 2 beats, from each of four places into two others. The figures are rows of it |
+| The follower's steps in the send out and the bring back | Written as places on the floor, not as what a dancer would say | "In front of the left foot of the other one, facing them": first in words, seen from the partner's feet, then in numbers |
+| Two figures turned the wrong way (found by the maintainer before the user saw them) | Written again from the landings alone, which look the same either way | READER.md: write down what the chest shows, still by still |
+
+**The test of it:** two fresh agents read the two weeks that had been wrong, with the new instructions, knowing neither the user's notes nor the corrected footwork (and without what the instructions had learned from those weeks). Both logs give the
+corrected steps: week 4 the touch and step at the start, the spin (touch, touch, step; the follower touch, step, step), the jump with 8 beats, the hallelujahs as weight only; week 5 the three beats of the Jockey, cutoff, send out and bring back, the four of
+the break away, and which way the follower turns in each. What the test found wrong was the maintainer's: `feet.py` took the usual gap between two landings for the beat (0.61 s instead of 0.66 s); it now looks for the beat on which all of them fall together.
+In Lindy Hop course 2 the same look at the triple steps found every step on an `&` real, and the seconds right.
+
 - **Which foot is free** decides everything in the Charleston: both often stand on the same foot, and a kick or a touch does not change it. Follow it through the whole dance.
 - Words alone are not enough: of 28 figures written from a description, 9 had a slip that the stills showed at once.
 - Two phones are worth much more than one: what is hidden from one is mostly seen by the other.
 - A foot that swings on the last count and goes straight into the next step is still a kick. Left out, the next figure began turned by 72 degrees (`check_drafts.py` says `LOOK`).
 - **Ask one question at a time.** Three rounds of "is this figure right?" passed kicks that went the wrong way; "where does every kick go?" found them in seven minutes.
-- Rock step or touch behind at the end of a figure: both leave the same foot free, so nothing but the heel gives a mistake away.
+- Rock step or touch behind at the end of a figure: both leave the same foot free, so only what the other foot does gives a mistake away.
 - The same figure danced twice is never danced the same; the clearest time is drawn, and the notes say what is larger in the video.
 
 ## The files
@@ -104,11 +119,12 @@ back, the side to side with 6 beats, ending on the very step the user had named,
 | --- | --- |
 | `drafts/<dance>/` | the drafts, one element per file, and `routine.json`: which course it is, the dance's running order with the seconds in the video, and the whole dance as a composition |
 | `drafts/week_all_<course>/` | the proposed daily exercise of a new course |
-| `positions.json` | three positions the Charleston needs and the user does not have yet: hand to hand, facing offset, apart. They come along when a draft is taken over |
+| `positions.json` | the positions the Charleston needs and the user does not have yet: hand to hand and the same reversed, front to back (the follower behind the leader), a jump apart. They come along when a draft is taken over |
 | `class_videos.js` | the whole process |
 | `WATCHER.md`, `WRITER.md`, `READER.md`, `CHECKER.md`, `examples/` | the agents' instructions; the examples are two of the user's own figures as they were measured |
 | `events.py`, `look.py`, `sheets.py`, `measure.py`, `view3d.py` | videos into events; stills on sheets; marks on shoes into places on the floor; the drawn dancers laid over a still |
 | `routine.py`, `review.py`, `figures.py`, `check_drafts.py`, `beside.py` | the running order; the rules for one draft; a sheet per figure; the rules for all; the review video |
+| `feet.py` | what was seen of the feet (up, down) and what follows from it: steps, touches, kicks, the beat |
 | `beat.py` | how long a beat is, and whether the counts fit it: on what was watched, before anything is drawn, and on the drafts |
 | `pick.py`, `pick.html` | the picking page |
 | `paths.py` | lets a free foot go round the standing one, where it was drawn through it |

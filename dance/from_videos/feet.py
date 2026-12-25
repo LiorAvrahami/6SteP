@@ -17,7 +17,7 @@ is put down is a STEP when the other foot moves next, and a TOUCH when it moves 
 
 FAULT: impossible as written (a foot goes up twice, or while the other one is in the air). LOOK: possible, but look again at 12 stills a second
 (look.py --strip): a step half way between two beats, two steps in quick succession, a landing beside the beat, a beat on which one of the two does nothing."""
-import json, os, statistics, sys
+import cmath, json, math, os, sys
 
 OTHER = {'L': 'R', 'R': 'L'}
 WHO = {'leader': 'he', 'follower': 'she'}
@@ -47,15 +47,14 @@ def things(rows):
 
 
 def fit(seconds):
-    """the second of a beat and how long one lasts, from the landings: the usual gap between them, then a line through all"""
-    gaps = sorted(b - a for a, b in zip(seconds, seconds[1:]) if b - a > 0.25)
-    if len(gaps) < 4: sys.exit('too few landings to find the beat: give it with --beat')
-    spb = statistics.median(gaps); t0 = seconds[0]
-    for _ in range(4):
-        pts = [(round((t - t0) / spb), t) for t in seconds]; pts = [(k, t) for k, t in pts if abs(t - t0 - k * spb) < 0.3 * spb]
-        mk, mt = statistics.mean(k for k, _ in pts), statistics.mean(t for _, t in pts); d = sum((k - mk) ** 2 for k, _ in pts)
-        if not d: break
-        spb = sum((k - mk) * (t - mt) for k, t in pts) / d; t0 = mt - mk * spb
+    """the second of a beat and how long one lasts, from the landings: of all beats between 0.36 and 0.90 s the one on which they fall together best
+    over the whole stretch. (The usual gap between two landings is not enough: it was 0.61 s in a dance of 0.66, where they land a little early and late.)"""
+    if len(seconds) < 6: sys.exit('too few landings to find the beat: give it with --beat')
+    def together(spb):
+        q = sum(cmath.exp(2j * math.pi * t / spb) for t in seconds) / len(seconds); return abs(q), (cmath.phase(q) / (2 * math.pi)) % 1 * spb
+    tries = [0.36 * 1.0007 ** k for k in range(int(math.log(0.90 / 0.36) / math.log(1.0007)))]; spb = max(tries, key=lambda x: together(x)[0]); sure, at = together(spb)
+    if sure < 0.4: print(f'  LOOK  the landings fit no beat well ({sure:.2f} of 1): give it with --beat, or look at them again')
+    t0 = at + round((seconds[0] - at) / spb) * spb
     return t0, spb
 
 
