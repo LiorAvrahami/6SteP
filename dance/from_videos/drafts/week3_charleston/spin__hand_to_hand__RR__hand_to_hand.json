@@ -1,0 +1,122 @@
+{
+ "name": "spin",
+ "start_state": "hand_to_hand",
+ "end_state": "hand_to_hand",
+ "beats": 4,
+ "leader_free_start": "R",
+ "follower_free_start": "R",
+ "source": "new06 37-40, 47-50, 57-60",
+ "notes": "The teachers count it \"in, out, release\": touch in front, touch behind, then each turns once round to the left on two steps. In the class they also pass each other, back to back.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 18,
+   "y": 28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 36,
+   "y": -54,
+   "heading": 180,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 12,
+   "y": -26,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 42,
+   "y": 0,
+   "heading": 180,
+   "kind": "touch"
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 4,
+   "heading": -60,
+   "via": [
+    [
+     17,
+     0
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": -30,
+   "heading": 120,
+   "via": [
+    [
+     37,
+     -26
+    ]
+   ]
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 0,
+   "heading": -360,
+   "via": [
+    [
+     -10,
+     -8
+    ],
+    [
+     -16,
+     6
+    ],
+    [
+     -8,
+     16
+    ]
+   ]
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "L",
+   "x": 54,
+   "y": -26,
+   "heading": -180,
+   "via": [
+    [
+     64,
+     -18
+    ],
+    [
+     70,
+     -32
+    ],
+    [
+     62,
+     -42
+    ]
+   ]
+  }
+ ],
+ "winding": true
+}

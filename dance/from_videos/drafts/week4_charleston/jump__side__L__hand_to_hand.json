@@ -1,0 +1,131 @@
+{
+ "name": "jump",
+ "start_state": "side",
+ "end_state": "hand_to_hand",
+ "beats": 8,
+ "leader_free_start": "L",
+ "source": "new07 33-40, 67-74",
+ "notes": "A Basic Charleston, then the leader sinks into a wide squat on 5 and both jump: they land on 6, the follower half turned, and stand on 7 and 8; on 8 the weight goes onto the left foot.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 22,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 22,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 12,
+   "y": 50,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 42,
+   "y": 50,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "L",
+   "x": -26,
+   "y": 6,
+   "heading": 0,
+   "kind": "both"
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "L",
+   "x": 54,
+   "y": -26,
+   "heading": -180
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": -26,
+   "heading": -180
+  }
+ ],
+ "winding": true
+}

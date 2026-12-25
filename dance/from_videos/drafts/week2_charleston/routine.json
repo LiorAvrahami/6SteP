@@ -1,5 +1,5 @@
 {
- "title": "Week 2 Charleston: side to side",
+ "title": "Week 2 Charleston: kick throughs",
  "course": "charleston",
  "view": "A",
  "passages": [
@@ -14,80 +14,63 @@
      "faces": 180,
      "from": "",
      "times": {
-      "1": 13.01,
-      "2": 13.74,
-      "3": 14.34,
-      "4": 14.97
+      "1": 13.05,
+      "2": 13.7,
+      "3": 14.35,
+      "4": 14.99
      }
     },
     {
-     "name": "side to side",
-     "end": "side",
-     "beats": 6,
-     "faces": 180,
-     "from": "",
-     "times": {
-      "1": 15.6,
-      "2": 16.37,
-      "3": 16.93,
-      "4": 17.62,
-      "5": 18.25,
-      "6": 18.9
-     }
-    },
-    {
-     "name": "side to side",
-     "end": "side",
-     "beats": 4,
-     "faces": 180,
-     "from": "",
-     "times": {
-      "1": 19.53,
-      "2": 20.2,
-      "3": 20.83,
-      "4": 21.47
-     }
-    },
-    {
-     "name": "high kick",
+     "name": "touch step",
      "end": "side",
      "beats": 2,
      "faces": 180,
      "from": "",
      "times": {
-      "1": 22.17,
-      "2": 22.74
+      "1": 15.64,
+      "2": 16.28
      }
     },
     {
-     "name": "side to side with a dip",
+     "name": "kick throughs",
      "end": "side",
-     "beats": 6,
+     "beats": 4,
      "faces": 180,
      "from": "",
      "times": {
-      "1": 23.46,
-      "2": 24.12,
-      "3": 24.74,
-      "4": 25.44,
-      "5": 26.07,
-      "6": 26.72
+      "1": 16.94,
+      "1&": 17.27,
+      "2": 17.6,
+      "2&": 17.92,
+      "3": 18.25,
+      "3&": 18.57,
+      "4": 18.89,
+      "4&": 19.22
      }
     },
     {
-     "name": "opening out",
+     "name": "kick throughs",
      "end": "side",
-     "beats": 5,
-     "faces": 270,
+     "beats": 4,
+     "faces": 180,
      "from": "",
      "times": {
-      "1": 27.32,
-      "2": 28.02,
-      "3": 28.74,
-      "4": 29.32,
-      "5": 29.97
+      "1": 19.54,
+      "1&": 19.86,
+      "2": 20.18,
+      "2&": 20.5,
+      "3": 20.83,
+      "3&": 21.14,
+      "4": 21.46,
+      "4&": 21.79
      }
-    },
+    }
+   ]
+  },
+  {
+   "start_state": "side",
+   "free": "L",
+   "figures": [
     {
      "name": "Basic Charleston",
      "end": "side",
@@ -95,70 +78,143 @@
      "faces": 270,
      "from": "",
      "times": {
-      "1": 30.62,
-      "2": 31.32,
-      "3": 31.94,
-      "4": 32.58
+      "1": 30.64,
+      "2": 31.31,
+      "3": 31.96,
+      "4": 32.6
      }
     },
     {
-     "name": "side to side",
-     "end": "side",
-     "beats": 6,
-     "faces": 270,
-     "from": "",
-     "times": {
-      "1": 33.22,
-      "2": 33.9,
-      "3": 34.53,
-      "4": 35.21,
-      "5": 35.86,
-      "6": 36.53
-     }
-    },
-    {
-     "name": "side to side",
-     "end": "side",
-     "beats": 4,
-     "faces": 270,
-     "from": "",
-     "times": {
-      "1": 37.18,
-      "2": 37.83,
-      "3": 38.48,
-      "4": 39.11
-     }
-    },
-    {
-     "name": "high kick",
+     "name": "touch step",
      "end": "side",
      "beats": 2,
      "faces": 270,
      "from": "",
      "times": {
-      "1": 39.83,
-      "2": 40.41
+      "1": 33.24,
+      "2": 33.9
      }
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 4,
+     "faces": 270,
+     "from": "",
+     "times": {
+      "1": 34.55,
+      "1&": 34.88,
+      "2": 35.21,
+      "2&": 35.54,
+      "3": 35.87,
+      "3&": 36.2,
+      "4": 36.54,
+      "4&": 36.86
+     }
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 4,
+     "faces": 270,
+     "from": "",
+     "times": {
+      "1": 37.19,
+      "1&": 37.51,
+      "2": 37.83,
+      "2&": 38.15,
+      "3": 38.48,
+      "3&": 38.8,
+      "4": 39.13,
+      "4&": 39.45
+     }
+    }
+   ]
+  },
+  {
+   "start_state": "side",
+   "free": "L",
+   "figures": [
+    {
+     "name": "Basic Charleston",
+     "end": "side",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "touch step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "touch step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "Basic Charleston",
+     "end": "side",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "touch step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "touch step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
     }
    ]
   }
  ],
  "compositions": [
   {
-   "name": "Week 2 Charleston: side to side",
+   "name": "Week 2 Charleston: kick throughs",
+   "course": "charleston",
    "start_state": "side",
    "repeat": 1,
    "elements": [
     "Basic Charleston",
-    "side to side x2",
-    "high kick",
-    "side to side with a dip",
-    "opening out",
+    "touch step",
+    "kick throughs x2",
+    "touch step",
     "Basic Charleston",
-    "side to side x2",
-    "high kick"
+    "touch step",
+    "kick throughs x2",
+    "touch step"
    ],
-   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
+   "notes": "The dance the teachers show at the end of the class, with the figures you kept. Out of the kick throughs with a touch step, where the class does the high kick and the slide."
   }
  ]
 }

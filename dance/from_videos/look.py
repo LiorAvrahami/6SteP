@@ -8,12 +8,14 @@ that minus "minus"; you never need it.
     python look.py EVENT --times 12.30,12.71 --names 1,2 --view A     # chosen moments of one view, named (the counts)
     python look.py EVENT --from 12 --to 15 --fps 8 --view A --box 0.38,0.62,0.30,0.32         # enlarged: a part of the picture
     ... --box "12:0.30,0.62,0.3,0.32 15:0.45,0.60,0.3,0.32"           # the same, gliding from one place to another as they move
+    python look.py EVENT --from 13 --to 15.6 --view A --box "..." --strip --beat 13.42,0.627     # the feet, close: 12 stills a second, 8 in a row, each with its beat
     options: --cols N  --rows N (stills per sheet)  --px W (width of one still)  --ruler (the video's own pixels along the edges)
              --out DIR (default EVENT/sheets)  --name PREFIX
 
 A box is its middle x, middle y, width, height, as fractions of the whole picture (0,0 = the top left corner). With two views
 give a box per view: --box "A ..." --box "B ...". Over each still: the view, the time in seconds, and the nearest beat found in
-the sound with the distance to it (b14+0.05: 0.05 s after beat 14). Prints the sheets it wrote; look at them with the Read tool.
+the sound with the distance to it (b14+0.05: 0.05 s after beat 14); with --beat (the second of the dancers' beat 1, seconds a beat) their beat instead
+(3-0.04; 3& is half way to 4), green on a beat. Prints the sheets it wrote; look at them with the Read tool.
 """
 import argparse, json, os, subprocess, tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -74,7 +76,9 @@ def ruler(im, x0, y0, k):
         if big: d.text((18, y - 9), str(p), fill=(255, 0, 255), font=f, stroke_width=2, stroke_fill=(255, 255, 255))
 
 
-def beat_text(beats, t):
+def beat_text(beats, t, beat=None):
+    if beat:
+        at = (t - beat[0]) / beat[1]; k = round(at * 2) / 2; return f"  {int(k // 1) + 1}{'' if k == k // 1 else '&'}{(at - k) * beat[1]:+.2f}"
     if not beats: return ''
     i = min(range(len(beats)), key=lambda k: abs(beats[k] - t))
     return f'  b{i}{t - beats[i]:+.2f}' if abs(beats[i] - t) < 0.6 else ''
@@ -84,8 +88,11 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('event'); ap.add_argument('--from', dest='a', type=float); ap.add_argument('--to', dest='b', type=float)
     ap.add_argument('--fps', type=float, default=2); ap.add_argument('--times'); ap.add_argument('--names'); ap.add_argument('--view', default='')
     ap.add_argument('--box', action='append', default=[]); ap.add_argument('--cols', type=int); ap.add_argument('--rows', type=int); ap.add_argument('--px', type=int)
+    ap.add_argument('--strip', action='store_true', help='the feet, close: 12 stills a second, 8 in a row'); ap.add_argument('--beat', help='the second of the dancers\' beat 1, seconds a beat: 13.42,0.627')
     ap.add_argument('--ruler', action='store_true'); ap.add_argument('--out'); ap.add_argument('--name', default='s')
     o = ap.parse_args(); e = event(o.event); views = [v for v in e['views'] if not o.view or v in o.view]
+    if o.strip: o.fps = 12 if o.fps == 2 else o.fps; o.cols = o.cols or 8
+    beat = [float(x) for x in o.beat.split(',')] if o.beat else None
     if o.times: times = [float(x) for x in o.times.split(',')]
     else:
         a = o.a or 0.0; b = o.b if o.b is not None else e['length']; times = [a + i / o.fps for i in range(int((b - a) * o.fps + 1e-6) + 1)]
@@ -118,7 +125,8 @@ def main():
             w = sum(im.width for _, im in tiles) + 4 * (n - 1); h = max(im.height for _, im in tiles)
             c = Image.new('RGB', (w, h + 24), (20, 20, 20)); d = ImageDraw.Draw(c); x = 0
             for v, im in tiles: c.paste(im, (x, 24)); x += im.width + 4
-            d.text((4, 3), f"{'count ' + names[i] + '  ' if names[i] else ''}{'/'.join(views)}  {t:.2f}s{beat_text(e['beats'], t)}", fill=(255, 235, 120), font=font); cells.append(c)
+            on = beat and abs((at := (t - beat[0]) / beat[1]) - round(at)) * beat[1] <= 0.5 / o.fps + 1e-6
+            d.text((4, 3), f"{'count ' + names[i] + '  ' if names[i] else ''}{'/'.join(views)}  {t:.2f}s{beat_text(e['beats'], t, beat)}", fill=(120, 255, 120) if on else (255, 235, 120), font=font); cells.append(c)
         cw = max(c.width for c in cells) + 8; ch = max(c.height for c in cells) + 6; rows = max(1, min(o.rows or 99, MAX_H // ch)); per = cols * rows
         for s in range(0, len(cells), per):
             part = cells[s:s + per]; sh = Image.new('RGB', (cw * min(cols, len(part)), ch * ((len(part) + cols - 1) // cols)), (0, 0, 0))

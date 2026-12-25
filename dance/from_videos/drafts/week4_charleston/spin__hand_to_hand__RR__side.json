@@ -1,0 +1,65 @@
+{
+ "name": "spin",
+ "start_state": "hand_to_hand",
+ "end_state": "side",
+ "beats": 3,
+ "leader_free_start": "R",
+ "follower_free_start": "R",
+ "source": "new07 30-32, 80-82",
+ "notes": "The leader touches behind twice and steps back on 3. The follower touches behind, turns left on the right foot and steps back beside the leader.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 38,
+   "y": 2,
+   "heading": 215,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 46,
+   "y": 2,
+   "heading": 90
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -26,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -26,
+   "heading": 0
+  }
+ ],
+ "winding": true
+}

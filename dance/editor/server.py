@@ -94,29 +94,28 @@ def load_drafts():
     if not os.path.isdir(DRAFTS):
         return out
     out['states'] = read(os.pardir, 'positions.json')['states']
-    dances = [d for d, _ in courses.dances(DRAFTS)]
-    drafts = {}
+    of_dance = {d: r.get('course') for d, r in courses.dances(DRAFTS)}; dances = list(of_dance)
+    drafts = {}      # a figure is known by its course too: two courses may have one of the same name
     for d in dances:
         for x in sorted(os.listdir(os.path.join(DRAFTS, d))):
             if x.endswith('.json') and x != 'routine.json':
-                e = read(d, x); drafts.setdefault((e['name'], e['start_state'], e['end_state']), []).append(e)
-    files, user = courses.draft_files(DRAFTS), model.load()
+                e = read(d, x); drafts.setdefault((of_dance[d], e['name'], e['start_state'], e['end_state']), []).append(e)
     for d in dances:
-        r, figures = read(d, 'routine.json'), {}
+        r, figures = read(d, 'routine.json'), {}; course = r.get('course'); files, user = courses.draft_files(DRAFTS, course), model.of_course(model.load(), None if course == courses.load()['default'] else course)
         for ps in r['passages']:
             state = ps['start_state']
             for f in ps['figures']:
-                for e in drafts.get((f['name'], state, f['end']), []):
+                for e in drafts.get((course, f['name'], state, f['end']), []):
                     figures.setdefault(model.element_file(e), {'e': e, 'at': []})['at'].append(min(f['times'].values(), default=None))
                 state = f['end']
         out['dances'].append({'title': r['title'], 'course': r.get('course'), 'figures': [{**f, 'file': k} for k, f in figures.items()], 
                               'compositions': [{**c, 'dances': [[k if isinstance(k, str) else None for k in ks] for ks in courses.draft_parts(c, r, files, user) or []]} for c in r.get('compositions', [])]})
     return out
 
-def with_drafts(data):
-    """The user's document with the drafts in it, for playing one: a draft in place of an element of theirs that it would replace."""
-    d = load_drafts(); new = {k: f['e'] for x in d['dances'] for f in x['figures'] for k in [model.element_file(f['e'])]}
-    return {**data, 'states': {**d['states'], **data['states']}, 'elements': list(new.values()) + [e for e in data['elements'] if model.element_file(e) not in new]}
+def with_drafts(data, course=None):
+    """The user's document with the drafts in it, for playing one of a course: a draft in place of an element of theirs that it would replace."""
+    d = load_drafts(); new = {k: f['e'] for x in d['dances'] if course is None or x['course'] == course for f in x['figures'] for k in [model.element_file(f['e'], False)]}
+    return {**data, 'states': {**d['states'], **data['states']}, 'elements': list(new.values()) + [e for e in data['elements'] if model.element_file(e, False) not in new]}
 
 def file_version(path):
     """The version of a file as the page knows it: its modification time in nanoseconds."""
@@ -222,7 +221,7 @@ class H(BaseHTTPRequestHandler):
             c = model.find_composition(name)
             if c is None:
                 return self._json({'errors': [f'no composition named {name!r}'], 'steps': [], 'elements': [], 'start': {}, 'length': 0, 'end_state': ''}, 404)
-            data = model.load(model.SKELETONS)
+            data = model.of_course(model.load(model.SKELETONS), c.get('course'))
             comp = model.compose(data, model.composition_sequence(c), c['start_state'], ends=model.composition_ends(c))
             comp['definition'] = c
             return self._json(comp)
@@ -329,9 +328,9 @@ class H(BaseHTTPRequestHandler):
                 start = req.get('start_state', 'side')
             except Exception as e:
                 return self._json({'errors': [f'bad request: {e}'], 'steps': [], 'elements': [], 'start': {}, 'length': 0, 'end_state': ''}, 400)
-            data = model.load(model.SKELETONS)
+            course = req.get('course'); data = model.of_course(model.load(model.SKELETONS), None if course == courses.load()['default'] else course)      # its own course's figures first
             if req.get('drafts'):
-                data = with_drafts(data)
+                data = with_drafts(data, course)
             if start not in data['states']:
                 return self._json({'errors': [f'unknown start state {start!r}'], 'steps': [], 'elements': [], 'start': {}, 'length': 0, 'end_state': start}, 400)
             comp = model.compose(data, elements, start, leader_free=req.get('leader_free') or None, follower_free=req.get('follower_free') or None,

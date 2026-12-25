@@ -1,0 +1,220 @@
+{
+ "name": "boogie back forward",
+ "start_state": "apart",
+ "end_state": "side",
+ "beats": 6,
+ "and": 0.5,
+ "leader_free_start": "R",
+ "follower_free_start": "R",
+ "source": "new09 34-39, 55-61",
+ "notes": "Three jumps back, then three times kick and step forward, until they are side by side. The kicks fall between the beats: counted with them it is twelve.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -14,
+   "heading": 0
+  },
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -14,
+   "heading": 0
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 105,
+   "heading": 180
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 105,
+   "heading": 180
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -28,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -28,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 119,
+   "heading": 180
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 119,
+   "heading": 180
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -42,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -42,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 133,
+   "heading": 180
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 133,
+   "heading": 180
+  },
+  {
+   "count": "3&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 16,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "3&",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 76,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -10,
+   "heading": 0
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 96,
+   "heading": 180
+  },
+  {
+   "count": "4&",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 46,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "4&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 46,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "L",
+   "x": 2,
+   "y": 14,
+   "heading": -10
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": 10,
+   "y": 48,
+   "heading": 270,
+   "via": [
+    [
+     30,
+     60
+    ]
+   ]
+  },
+  {
+   "count": "5&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 22,
+   "y": 24,
+   "heading": -5,
+   "kind": "kick"
+  },
+  {
+   "count": "5&",
+   "dancer": "F",
+   "foot": "R",
+   "x": -30,
+   "y": 72,
+   "heading": 270,
+   "kind": "kick"
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "R",
+   "x": 10,
+   "y": 34,
+   "heading": -90
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": 10,
+   "y": 68,
+   "heading": 270,
+   "kind": "touch"
+  }
+ ],
+ "winding": true
+}

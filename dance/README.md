@@ -52,7 +52,8 @@ with `courses.build`), so its own elements, compositions, daily exercise and qui
   composition finds its own course's building block first (`model.blocks_for`).
 - **Explore's Elements list:** for "Lindy Hop" the user's own list, in the order they learned them (in `courses.json`; user 2026-11-15: the rock step and the triple
   step are building blocks, and so are the follower underarm pass from side by side; the one from face to face to face to face stays an element). A course
-  without such a list shows every element of its own, in the order of its classes.
+  without such a list shows every element of its own, in the order of its classes. The Charleston says instead which of its
+  elements are building blocks (`"blocks"` in `courses.json`: all of 2 beats or less, and the way out of the hallelujahs); `courses.picks` makes the list from that, so a figure that the user renames stays an element.
 - **The daily exercise** of a course is its composition with "exercise" in the name; the quick recap is made from it when the course has none.
 - **A new course** is a new line in `courses.json`. After any change: `python dance/test_courses.py`, `python tools/make_assets.py`, `python tools/check_engine.py`.
 
@@ -85,21 +86,24 @@ previous one, so the composer picks the variant itself and refuses a sequence th
   forward, +x = his right. Heading in degrees, clockwise seen from above (lurklurk's `R` is positive).
 - **Facing states** (`states` in the JSON) fix all four feet relative to the leader's left foot:
   `side` (follower on his right, both facing the same way, his right shoe and her left shoe 4 cm apart = 34 cm between body centres, user 2026-10-19; it was 45, an agent guess),
+  `hand_to_hand` (the Charleston: side by side, but facing opposite ways, right sides together), it and `side` also reversed (left sides together), `follower_behind_leader` (front to back) and
+  `apart` come from `from_videos/positions.json` until the user takes a figure over that needs them;
   `facing` (open hold, the facing shoes 5 cm apart toe to toe = 31 cm between centres, user 2026-10-19; it was 70, user Q5), `reversed_side` (follower on his left; defined, no element leads there now).
   Each state also lists its default hand connections and that the leader starts with his left foot free (6-beat_rhythm.html).
-- **Lookup key** for a skeleton: (element name, start state, which of the leader's feet is free) = the element and its starting condition.
+- **Lookup key** for a skeleton: (element name, start state, which of the leader's feet is free) = the element and its starting condition. Two courses may have an element of the same name and
+  condition (the Charleston's "send out" is no Lindy Hop send out): the file's name then ends with the course, and a dance finds its own course's (`model.of_course`).
   Hers is the mirror of his unless the element says otherwise (`follower_free_start`, since 2026-12-24).
 - **Counts**: musical labels (`1`..`8`, `3&`). A two-beat triple keeps its own numbering (5, 5&, 6). The `&` lands at the
   track's measured swing fraction of the beat (0.68 on Hot Swing, 0.69 and 0.71 on the two Laughing Manny tracks).
   The numbers are **beats**, and on a beat the dancers do one thing: a step, a touch or a kick (the user, 2026-12-25). In the Charleston
   the leg that swings back between two of them is a kick on the `&`, also after the last one (`6&`, for the first kick of the next
-  figure), and a quick rock step is `1 1&`. How the beat is found in a class video, and the check: `from_videos/beat.py`.
+  figure); nobody steps on an `&` there. How the feet and the beat are read from a class video: `from_videos/feet.py`, `from_videos/beat.py`.
   An element may say where its `&` falls, `"and": 0.5`: a leg swings back exactly half way between two beats, while the middle of a triple step waits for the
   music's swing. Without it the kicks of the Charleston would be thrown in a third of a beat, two to three times as fast as anything else.
 - **A step** is count, dancer, foot, x, y, heading (since 2026-10-25; the lurklurk codes, source tags and notes are gone), and
   optionally `via`: the anchors of the foot's curved path from its previous place, `[[x, y], ...]` in the element's frame. The
   foot travels along a Catmull-Rom spline through its previous place, the anchors and the landing (the ends duplicated),
-  walked by length; the same algorithm in `model.curve_at` (videos, `render.py`), the editor's `curveAt` and the app's
+  walked by length; `"note": "weight"` on a step says that the foot stands there already and only takes the weight (the hallelujahs); the same algorithm in `model.curve_at` (videos, `render.py`), the editor's `curveAt` and the app's
   `Curve.at`. Without anchors the path is the straight line, as before. The composer moves the anchors with the element. `check.py` verifies that the feet alternate.
 - **Touches, kicks, both feet** (since 2026-12-24, for the Charleston; the user: "you move the leg, but you don't transfer your weight
   to it"). A row may have a `kind`. None: a step, it takes the weight. `touch`: the free foot taps the floor. `kick`: it swings through the

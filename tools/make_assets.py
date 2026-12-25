@@ -30,7 +30,7 @@ _doc = json.load(open(os.path.join(SW, 'dance', 'compositions.json'), encoding='
 _subs = _doc.get('sub_compositions', [])
 _data = _model.load()
 def _errors(c):
-    return _model.compose(_data, _model.composition_sequence(c, _subs), c.get('start_state', 'side'), ends=_model.composition_ends(c, _subs))['errors']
+    return _model.compose(_model.of_course(_data, c.get('course')), _model.composition_sequence(c, _subs), c.get('start_state', 'side'), ends=_model.composition_ends(c, _subs))['errors']
 _broken = [f"{c['name']}: " + '; '.join(_errors(c)) for c in _doc.get('compositions', []) if _errors(c)]
 if _broken:
     _sys.exit('REFUSING: compositions that cannot be danced would reach the app (fix dance/compositions.json, nothing was written):\n  ' + '\n  '.join(_broken))
@@ -63,7 +63,8 @@ for _c in _doc_courses['courses']:
             json.dump(_co, _f, indent=1, ensure_ascii=False); _f.write('\n')
     for _x in _left:
         print(f"  warning: {_c['name']}: a draft dance that no longer fits together stays out: {_x}")
-    _listed.append({**{k: _c[k] for k in ('id', 'name', 'color', 'elements') if k in _c}, 'skeletons': _dir + '/skeletons.json', 'compositions': _dir + '/compositions.json'})
+    _picks = _courses.picks(_c, _sk['elements'])
+    _listed.append({**{k: _c[k] for k in ('id', 'name', 'color') if k in _c}, **({'elements': _picks} if _picks is not None else {}), 'skeletons': _dir + '/skeletons.json', 'compositions': _dir + '/compositions.json'})
 with open(os.path.join(A, 'dance', 'courses.json'), 'w', encoding='utf-8') as _f:
     json.dump({'default': _doc_courses['default'], 'courses': _listed}, _f, indent=1, ensure_ascii=False); _f.write('\n')
 for _d in os.listdir(os.path.join(A, 'dance')):   # the folder of a course that is gone, or has another id now

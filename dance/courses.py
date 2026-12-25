@@ -52,13 +52,14 @@ def dances(top=DRAFTS):
     all_ = [(d, _read(top, d, 'routine.json')) for d in sorted(os.listdir(top)) if os.path.exists(os.path.join(top, d, 'routine.json'))]
     return sorted(all_, key=lambda x: (not any(f.get('times') for p in x[1]['passages'] for f in p['figures']), x[0]))
 
-def draft_files(top=DRAFTS):
-    """{file: element} of all the drafts"""
-    return {x: _read(top, d, x) for d, _ in dances(top) for x in sorted(os.listdir(os.path.join(top, d))) if x.endswith('.json') and x != 'routine.json'}
+def draft_files(top=DRAFTS, course=None):
+    """{file: element} of the drafts, of one course or of all. Two courses may have drafts of the same name: ask for one course where that matters"""
+    return {x: _read(top, d, x) for d, r in dances(top) if course is None or r.get('course') == course
+            for x in sorted(os.listdir(os.path.join(top, d))) if x.endswith('.json') and x != 'routine.json'}
 
 def drafts_of(course, top=DRAFTS):
     """the drafts of a course: its elements, [(file, element)] in the order they are first danced, and its compositions"""
-    files, by = draft_files(top), {}
+    files, by = draft_files(top, course), {}
     for x, e in files.items(): by.setdefault((e['name'], e['start_state'], e['end_state']), []).append(x)   # two may differ in the free foot alone
     elements, comps = [], []
     for d, r in dances(top):
@@ -74,11 +75,12 @@ def drafts_of(course, top=DRAFTS):
 
 def draft_parts(comp, routine, files, user):
     """What a draft dance dances, entry by entry: [[file of a draft or key of an element of the user's, ...], ...], nothing for a "say:".
-    Its routine says how every figure ends, so a version that the user makes later changes nothing."""
+    Its routine says how every figure ends, so a version that the user makes later changes nothing. files: the drafts of its course; user: the
+    user's elements, as that course finds them."""
     parts = [model.expand_sequence([t], []) for t in comp['elements']]; names = [x[0] for p in parts for x in p]
     run = next((p for p in routine['passages'] if [f['name'] for f in p['figures']] == names), None)
     if run is None: return None
-    pool = {'states': {**positions(), **user['states']}, 'elements': list(files.values()) + user['elements']}
+    pool = {'states': {**positions(), **user['states']}, 'elements': list(files.values()) + [e for e in user['elements'] if model.element_file(e, False) not in files]}
     r = model.compose(pool, names, run['start_state'], SWING, leader_free=run['free'][0], follower_free=run['free'][1:] or None, ends=[f['end'] for f in run['figures']])
     if r['errors']: return None
     file_of = {key(e): x for x, e in files.items()}; ks = [danced_key(e) for e in r['elements']]; out = []
@@ -126,15 +128,15 @@ def build(course, data=None, doc=None):
     """What the app gets for a course: the skeletons file, the compositions file, what was left out and why, and what is wrong: a
     composition or a building block of the user's that the app would dance otherwise than the editor.
     data, doc: the user's skeletons and compositions, when they are not the ones on disk."""
-    main = load()['default']; data = data or model.load(); doc = doc or _read(model.COMPOSITIONS)
-    user = data['elements']; place = {id(e): i for i, e in enumerate(user)}; mine = [e for e in user if of(e, main) == course]; files = draft_files()
+    main = load()['default']; data = data or model.load(); doc = doc or _read(model.COMPOSITIONS); seen = model.of_course(data, None if course == main else course)
+    user = data['elements']; place = {id(e): i for i, e in enumerate(user)}; mine = [e for e in user if of(e, main) == course]; files = draft_files(course=course)
     all_subs = doc.get('sub_compositions', [])
     subs = [c for c in all_subs if of(c, main) == course]; comps = [c for c in doc.get('compositions', []) if of(c, main) == course]
 
     # the user's version of a draft: what it became when it was taken over, whatever they call it now, or one of the same name, start, feet and
     # ending that they made in this course themselves. (One that they made in another course is no reason to hide the draft. The editor can take
     # that draft over only after one of the two has another name: an element's file is called after these four.)
-    now = {model.element_file(e): e for e in mine}; now.update({e['taken_from']: e for e in user if e.get('taken_from')})
+    now = {model.element_file(e, False): e for e in mine}; now.update({e['taken_from']: e for e in user if e.get('taken_from')})
     draft_elements, _ = drafts_of(course)
     elements, waiting = [], []
     for x, e in draft_elements:      # in the order of the classes, the user's own in the place of their drafts
@@ -143,26 +145,31 @@ def build(course, data=None, doc=None):
         elif of(own, main) == course and not any(own is q for q in elements): elements.append(own)
     elements += [e for e in mine if not any(e is q for q in elements)]
 
-    # what they need from another course: exactly the versions that are danced
+    # what they need from another course: exactly the versions that are danced, and none that this course has itself (model.of_course)
     lent, lent_subs = [], []
     def lend(k):
-        for e in user:
+        for e in seen['elements']:
             if key(e) == k and of(e, main) != course and not any(e is q for q in lent): lent.append(e)
     want = {}      # the user's own, as the editor dances them: with everything they have
     for c in subs + comps:
-        want[id(c)], _why = danced(c, data, all_subs)
+        want[id(c)], _why = danced(c, seen, all_subs)
         for k in want[id(c)] or []: lend(k)
         block = {s['name']: s for s in model.blocks_for(c, all_subs, user)}      # as this one finds them: its own course's first
         for n in sorted(blocks_in(c['elements'], block)):
             if of(block[n], main) != course and not any(q['name'] == n for q in lent_subs): lent_subs.append(block[n])
-    drafts, left = [], []      # the draft dances, as they were written, with the figures that the user has now
+    # a dance that the user made for this course with another course's figure, of which there is a draft here with the same name, start, feet and
+    # ending: theirs is danced, and the draft waits outside
+    clash = {model.element_file(e, False) for e in lent} & {model.element_file(e, False) for e in waiting}
+    elements = [e for e in elements if not (any(e is q for q in waiting) and model.element_file(e, False) in clash)]
+    drafts, left = [], [f'the draft {x}: one of the compositions dances another figure of that name' for x in sorted(clash)]      # the draft dances, as they were written, with the figures that the user has now
     have = {c['name'] for c in doc.get('compositions', [])} | {c['taken_from'] for c in doc.get('compositions', []) if c.get('taken_from')}
     for _d, r in dances():
         for c in r.get('compositions', []) if r.get('course') == course else []:
             if c['name'] in have: continue
-            parts = draft_parts(c, r, files, data)
+            parts = draft_parts(c, r, files, seen)
             if parts is None: left.append(f"{c['name']}: its figures do not fit together any more"); continue
-            as_now = {k: now.get(k) or (files[k] if isinstance(k, str) else next(e for e in user if key(e) == k)) for ks in parts for k in ks}
+            if any(k in clash for ks in parts for k in ks): left.append(f"{c['name']}: a draft that it dances waits outside"); continue
+            as_now = {k: now.get(k) or (files[k] if isinstance(k, str) else next(e for e in seen['elements'] if key(e) == k)) for ks in parts for k in ks}
             for e in as_now.values():
                 if any(e is q for q in user): lend(key(e))
             drafts.append((c, parts, as_now))
@@ -196,6 +203,18 @@ def build(course, data=None, doc=None):
     # a daily exercise first, as in the user's own list
     fit.sort(key=lambda c: 'exercise' not in c['name'].lower())
     return out, {**{k: v for k, v in doc.items() if k not in ('compositions', 'sub_compositions')}, 'compositions': comps + fit, 'sub_compositions': subs}, left, wrong
+
+
+def picks(course, elements):
+    """The rows of a course's Elements list for the app: the user's own list ("elements"), or every element of its own but for the building blocks
+    that "blocks" names; nothing when the course says neither. course: its entry in courses.json; elements: as build() returns them."""
+    if 'elements' in course or 'blocks' not in course: return course.get('elements')
+    short, names = course['blocks'].get('beats', 1), {n.lower() for n in course['blocks'].get('names', [])}; own = [e for e in elements if not e.get('borrowed')]
+    block = lambda e: e['beats'] <= short or e['name'].lower() in names or str(e.get('taken_from', '')).split('__')[0].replace('_', ' ').lower() in names; out = []
+    for name in dict.fromkeys(e['name'] for e in own):
+        its = [e for e in own if e['name'] == name]; yes = [e for e in its if not block(e)]
+        if yes: out.append(name if len(yes) == len(its) else {'name': name, 'only': [[e['start_state'], e['end_state']] for e in yes]})
+    return out
 
 
 def main():

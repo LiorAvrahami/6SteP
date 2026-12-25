@@ -42,10 +42,18 @@ def feet_key(free):
     """One word for which feet are free: 'L' or 'R', his, when hers is the mirror of it (as it always was); 'LL', 'RR' when it is the same."""
     return free['L'] if free['F'] == OTHER.get(free['L']) else free['L'] + free['F']
 
-def element_file(e):
-    """The file name of an element: its name (letters and digits, the rest as _), start state, free feet (feet_key) and end state."""
+def element_file(e, course=True):
+    """The file name of an element: its name (letters and digits, the rest as _), start state, free feet (feet_key), end state and, when it is
+    not of the first course, its course: the Charleston has a "send out" that is no Lindy Hop send out (the user's names, 2026-12-25).
+    course=False: without that, as the drafts are called."""
     nm = re.sub(r'[^A-Za-z0-9]+', '_', e['name']).strip('_') or 'element'
-    return f"{nm}__{e['start_state']}__{feet_key(free_start(e))}__{e['end_state']}.json"
+    return f"{nm}__{e['start_state']}__{feet_key(free_start(e))}__{e['end_state']}" + (f"__{e['course']}" if course and e.get('course') else '') + '.json'
+
+def of_course(data, course):
+    """The elements as a dance of this course finds them (course: as an element says it, nothing for the first one): of two with the same name, start,
+    free feet and ending its own, not the other course's. The order stays: the composer goes by it."""
+    mine = lambda e: (e.get('course') or None) == (course or None); have = {element_file(e, False) for e in data['elements'] if mine(e)}
+    return {**data, 'elements': [e for e in data['elements'] if mine(e) or element_file(e, False) not in have]}
 
 FILES = threading.RLock()
 
@@ -445,7 +453,7 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
             last_h[k_] = wh; cur[k_] = [wx, wy, wh]; acts[k_] = None if takes_weight(s) else s['kind']
             steps.append({'t': t + count_time(c, and_at) - base, 'count': c, 'dancer': s['dancer'], 'foot': s['foot'],
                           'x': wx, 'y': wy, 'heading': wh, 'element': len(elements) - 1,
-                          'exempt': bool(s.get('exempt')), 'hands': list(hands), 'filler': is_filler, 'kind': s.get('kind') or None, 'via': via})
+                          'exempt': bool(s.get('exempt')), 'hands': list(hands), 'filler': is_filler, 'kind': s.get('kind') or None, 'via': via, **({'note': s['note']} if s.get('note') else {})})
         ef = element_end_frame(elem, st)
         frame = Frame(*frame.apply((ef.x, ef.y, ef.h)))   # only a fallback for the next join (see couple_frame)
         free = ends_

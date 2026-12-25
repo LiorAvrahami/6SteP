@@ -13,66 +13,6 @@
      "times": {}
     },
     {
-     "name": "touch back",
-     "end": "side",
-     "beats": 1,
-     "times": {}
-    },
-    {
-     "name": "step forward",
-     "end": "side",
-     "beats": 1,
-     "times": {}
-    },
-    {
-     "name": "step forward",
-     "end": "side",
-     "beats": 1,
-     "times": {}
-    },
-    {
-     "name": "touch forward",
-     "end": "side",
-     "beats": 1,
-     "times": {}
-    },
-    {
-     "name": "step back",
-     "end": "side",
-     "beats": 1,
-     "times": {}
-    },
-    {
-     "name": "touch back",
-     "end": "side",
-     "beats": 1,
-     "times": {}
-    },
-    {
-     "name": "step forward",
-     "end": "side",
-     "beats": 1,
-     "times": {}
-    },
-    {
-     "name": "step forward",
-     "end": "side",
-     "beats": 1,
-     "times": {}
-    },
-    {
-     "name": "touch forward",
-     "end": "side",
-     "beats": 1,
-     "times": {}
-    },
-    {
-     "name": "step back",
-     "end": "side",
-     "beats": 1,
-     "times": {}
-    },
-    {
      "name": "kick the dog",
      "end": "side",
      "beats": 6,
@@ -85,51 +25,33 @@
      "times": {}
     },
     {
-     "name": "half turn together",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "mess around, 4 beats",
-     "end": "side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "side",
-     "beats": 6,
-     "times": {}
-    },
-    {
-     "name": "high kick",
+     "name": "touch step",
      "end": "side",
      "beats": 2,
      "times": {}
     },
     {
-     "name": "side to side with a dip",
-     "end": "side",
-     "beats": 6,
-     "times": {}
-    },
-    {
-     "name": "opening out",
-     "end": "side",
-     "beats": 5,
-     "times": {}
-    },
-    {
-     "name": "side by side charleston",
+     "name": "kick throughs",
      "end": "side",
      "beats": 4,
      "times": {}
     },
     {
-     "name": "side by side charleston, half turn",
-     "end": "reversed_side",
-     "beats": 5,
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "spin",
+     "end": "hand_to_hand",
+     "beats": 4,
      "times": {}
     },
     {
@@ -139,129 +61,135 @@
      "times": {}
     },
     {
-     "name": "side to side into hand to hand",
+     "name": "side to side",
+     "end": "reversed_hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
      "end": "hand_to_hand",
-     "beats": 4,
+     "beats": 2,
      "times": {}
     },
     {
-     "name": "hand to hand",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "hand to hand",
-     "end": "facing_offset",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "in, out, release",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "hand to hand into side to side",
-     "end": "reversed_side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "back to back charleston",
-     "end": "facing_offset",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "hand to hand, turning out",
-     "end": "facing",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "change of places and back to back",
-     "end": "facing_offset",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "charleston bring back",
+     "name": "spin",
      "end": "side",
      "beats": 3,
      "times": {}
     },
     {
-     "name": "squat and jump",
-     "end": "facing",
-     "beats": 7,
+     "name": "jump",
+     "end": "hand_to_hand",
+     "beats": 8,
      "times": {}
     },
     {
-     "name": "turning out, from a stand",
-     "end": "facing",
+     "name": "hallelujahs",
+     "end": "follower_behind_leader",
      "beats": 6,
      "times": {}
     },
     {
-     "name": "underarm turn and lunges",
+     "name": "out of the hallelujahs",
      "end": "side",
-     "beats": 9,
+     "beats": 3,
      "times": {}
     },
     {
-     "name": "basic with kicks",
+     "name": "Jockey",
      "end": "side",
-     "beats": 6,
+     "beats": 3,
      "times": {}
     },
     {
-     "name": "cutoff with kicks",
+     "name": "cutoff",
      "end": "side",
-     "beats": 6,
+     "beats": 3,
      "times": {}
     },
     {
-     "name": "send out with kicks",
+     "name": "send out",
      "end": "facing",
-     "beats": 6,
+     "beats": 3,
      "times": {}
     },
     {
-     "name": "bring back with kicks",
+     "name": "bring back",
      "end": "side",
-     "beats": 6,
+     "beats": 3,
      "times": {}
     },
     {
-     "name": "send out with kicks",
+     "name": "send out",
      "end": "facing",
-     "beats": 6,
+     "beats": 3,
      "times": {}
     },
     {
-     "name": "breakaway",
-     "end": "facing",
-     "beats": 6,
-     "times": {}
-    },
-    {
-     "name": "boogie back",
+     "name": "break away",
      "end": "apart",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "boogie back forward",
+     "end": "side",
      "beats": 6,
      "times": {}
-    },
+    }
+   ]
+  },
+  {
+   "start_state": "side",
+   "free": "R",
+   "figures": [
     {
-     "name": "boogie forward",
-     "end": "side",
-     "beats": 8,
+     "name": "side to side",
+     "end": "reversed_side",
+     "beats": 2,
      "times": {}
     },
     {
-     "name": "playing on the spot",
+     "name": "side to side",
+     "end": "reversed_hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "reversed_hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "reversed_side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
      "end": "side",
-     "beats": 8,
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "side",
+     "beats": 2,
      "times": {}
     }
    ]
@@ -275,50 +203,46 @@
    "repeat": 1,
    "elements": [
     "Basic Charleston",
-    "say: walking",
-    "(touch back)",
-    "(step forward x2)",
-    "(touch forward)",
-    "(step back)",
-    "(touch back)",
-    "(step forward x2)",
-    "(touch forward)",
-    "(step back)",
     "kick the dog",
     "kick the dog turn",
-    "half turn together",
-    "say: mess around",
-    "(mess around, 4 beats)",
+    "(touch step)",
+    "kick throughs",
+    "(side to side)",
     "side to side",
-    "high kick",
-    "side to side with a dip",
-    "opening out",
-    "side by side charleston",
-    "side by side charleston, half turn",
-    "side to side",
-    "side to side into hand to hand",
-    "hand to hand → hand_to_hand",
-    "hand to hand → facing_offset",
-    "in, out, release",
-    "hand to hand into side to side",
-    "back to back charleston",
-    "hand to hand, turning out",
-    "change of places and back to back",
-    "charleston bring back",
-    "squat and jump",
-    "turning out, from a stand",
-    "underarm turn and lunges",
-    "basic with kicks",
-    "cutoff with kicks",
-    "send out with kicks",
-    "bring back with kicks",
-    "(send out with kicks)",
-    "breakaway",
-    "boogie back",
-    "boogie forward",
-    "playing on the spot"
+    "spin",
+    "side to side → reversed_side",
+    "(side to side → reversed_hand_to_hand)",
+    "(side to side)",
+    "spin",
+    "jump",
+    "hallelujahs",
+    "(out of the hallelujahs)",
+    "Jockey",
+    "cutoff",
+    "send out",
+    "bring back",
+    "(send out)",
+    "break away",
+    "boogie back forward"
    ],
-   "notes": "A proposal (2026-12-25), put together from the five class dances by the rules of the 3 minutes exercise: as short as possible, with as many figures as possible, each once and in the order of the classes; quiet bridges only where two figures do not fit. The walking dances all eight building blocks of the basic. Left out: the longer mess arounds, the bring back from face to face, and three versions of the boogie."
+   "notes": "A proposal (2026-12-25), put together from the figures you kept by the rules of the 3 minutes exercise: as short as possible, with all of them in it, each once and nearly in the order of the classes; quiet bridges only where two figures do not fit."
+  },
+  {
+   "name": "Side to side, all the changes",
+   "course": "charleston",
+   "start_state": "side",
+   "repeat": 1,
+   "elements": [
+    "side to side",
+    "side to side → reversed_hand_to_hand",
+    "side to side",
+    "side to side → reversed_hand_to_hand",
+    "side to side → reversed_side",
+    "side to side",
+    "side to side → hand_to_hand",
+    "side to side → side"
+   ],
+   "notes": "All eight side to sides in a row, each once: side by side and hand to hand, both ways round. It ends where it began."
   }
  ]
 }

@@ -23,12 +23,12 @@ const obj = (properties, optional = []) => ({ type: 'object', properties, requir
 const one = (...v) => ({ type: 'string', enum: v })
 const where = d => `KIT = ${project}\nEVENT = ${d.event}\nDRAFTS = ${DRAFTS}\n`
 const data = 'Your final answer is data for the one who runs this, not a message to a person.' + (extra ? '\n' + extra : '')
-const facing = 'side by side | reversed side by side | face to face | one behind the other | own words; and which way each faces: to the mirror, to the camera, to the left or right of the picture'
+const facing = 'side by side | hand to hand (side by side, looking opposite ways) | either of the two reversed | face to face | front to back, and who is behind | own words; and which way each faces: to the mirror, to the camera, to the left or right of the picture'
 const WATCHED = obj({
   leader: s('looks, clothes, shoes'), follower: s(),
   sound: obj({ music: s(), danced_bpm: n, beats_file: s('does beats.json match the dancers: every beat, every second beat, twice as slow, off, useless; where') }),
   segments: list(obj({ from: n, to: n, kind: one('couple dancing', 'solo dancing', 'talking', 'other'), what: s() })),
-  beat: obj({ seconds: { type: 'number', description: 'how long one beat lasts: the usual time from one step, touch or kick to the next' }, beats_file: one('every beat of beats.json', 'every second beat of beats.json', 'does not fit', 'no beats.json'), why: s('how you found it; when beat.py asks: why this fast or slow a beat is right') }),
+  beat: obj({ seconds: { type: 'number', description: 'how long one beat lasts: the usual time from one step, touch or kick to the next' }, beats_file: one('every beat of beats.json', 'every second beat of beats.json', 'does not fit', 'no beats.json'), why: s('how you found it; when beat.py asks, put the question into choices: only the user can say that such a beat is right') }),
   dances: list(obj({
     id: s('d1, d2, ...'), name: s(), name_fits: one('sure', 'likely', 'own words'), from: { type: 'number', description: 'the second of count 1' }, to: { type: 'number', description: 'the second of the last count' }, beats: n,
     count_times: { type: 'object', additionalProperties: n, description: '"start" (just before the first step) and every beat with a step, touch or kick, "3&" for what comes half way between two, in seconds of view A\'s clock' },
@@ -55,9 +55,9 @@ const CORRECTED = obj({ fits_together: { type: 'boolean' }, corrected: list(obj(
 const chunks = (a, k) => a.reduce((o, x, i) => (i % k ? o[o.length - 1].push(x) : o.push([x]), o), [])
 
 return await pipeline(dances,
-  d => agent(`First read ${T}/WATCHER.md completely and follow it.\n${where(d)}Put every file you make into ${d.event}/watch/ (look.py's --out).\nGo through the whole event and return the result: every element every time it is danced, with the second of every beat. The seconds matter: others will look at the stills you name. Before you hand in: beat.py must be content with your counts.\n${data}`,
+  d => agent(`First read ${T}/WATCHER.md completely and follow it.\n${where(d)}Put every file you make into ${d.event}/watch/ (look.py's --out).\nThe feet come before any count and any name: ${d.event}/watch/feet.json, and feet.py without a FAULT. Go through the whole event and return the result: every element every time it is danced, with the second of every beat. The seconds matter: others will look at the stills you name. Before you hand in: beat.py must be content with your counts.\n${data}`,
     { label: `watch:${d.folder}`, phase: 'Watch', schema: WATCHED, effort: 'high' }),
-  (w, d) => w && agent(`First read ${T}/WRITER.md completely and follow it.\n${where(d)}<dance> = ${d.folder}, its title: ${d.title}, its course: ${d.course} (both go into the order for routine.py)\n\nThe watcher's result; save it first, as it is, as ${d.event}/watched.json:\n${JSON.stringify(w)}\n\nPut stills into ${d.event}/write/. Write ${work}/orders/${d.folder}.json and the figures on the spot into ${DRAFTS}/${d.folder}/, and return the orders for the readers.\n${data}`,
+  (w, d) => w && agent(`First read ${T}/WRITER.md completely and follow it.\n${where(d)}<dance> = ${d.folder}, its title: ${d.title}, its course: ${d.course} (both go into the order for routine.py)\n\nThe watcher's log of the feet is ${d.event}/watch/feet.json. The watcher's result; save it first, as it is, as ${d.event}/watched.json:\n${JSON.stringify(w)}\n\nPut stills into ${d.event}/write/. Write ${work}/orders/${d.folder}.json and the figures on the spot into ${DRAFTS}/${d.folder}/, and return the orders for the readers.\n${data}`,
     { label: `write:${d.folder}`, phase: 'Write', schema: WRITTEN, effort: 'high' }).then(o => o && ({ w, o })),
   async (x, d) => {
     if (!x) return null
@@ -85,7 +85,7 @@ The readers said: ${JSON.stringify(x.read)}
 ${data}`, { label: `join:${d.folder}`, phase: 'Join', schema: JOINED, effort: 'medium' }).then(j => j && ({ ...x, j })),
   async (x, d) => {
     if (!x) return null
-    const found = await parallel(chunks(x.j.figures, 5).map((part, k) => () => agent(`First read ${T}/CHECKER.md completely and follow it.\n${where(d)}SHEETS = ${d.event}/sheets\nCheck only these figures: ${part.map(f => `${f.picture} ${f.name} (${f.from} to ${f.to})`).join('; ')}.\nPut your stills into ${d.event}/check${k + 1}/.\n${data}`,
+    const found = await parallel(chunks(x.j.figures, 5).map((part, k) => () => agent(`First read ${T}/CHECKER.md completely and follow it.\n${where(d)}SHEETS = ${d.event}/sheets\nBegin with point 0: was every foot that is drawn as stepping really off the floor? Check only these figures: ${part.map(f => `${f.picture} ${f.name} (${f.from} to ${f.to})`).join('; ')}.\nPut your stills into ${d.event}/check${k + 1}/.\n${data}`,
       { label: `check:${d.folder}:${k + 1}`, phase: 'Check', schema: CHECKED, effort: 'high' })))
     return { ...x, checked: found.filter(Boolean).flatMap(c => c.figures) }
   },

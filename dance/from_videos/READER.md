@@ -23,9 +23,10 @@ A figure starts and ends in one of these positions (middle of each shoe, heading
 | `side` | 0, 0, 0 | 20, 0, 0 | 34, 0, 0 | 54, 0, 0 | side by side, both facing the same way, she on his right |
 | `facing` | 0, 0, 0 | 20, 0, 0 | 20, 31, 180 | 0, 31, 180 | face to face, toes almost touching |
 | `reversed_side` | 0, 0, 0 | 20, 0, 0 | -34, 0, 0 | -14, 0, 0 | side by side, she on his left |
-| `hand_to_hand` | 0, 0, 0 | 20, 0, 0 | 54, -26, 180 | 34, -26, 180 | right side to right side, facing opposite ways, each half a step PAST the other, looking away from each other, right hand in right hand (Charleston) |
-| `facing_offset` | 0, 0, 0 | 20, 0, 0 | 54, 31, 180 | 34, 31, 180 | face to face but not in one line: right shoulder to right shoulder, not yet past each other, right hand in right hand (Charleston) |
-| `apart` | 0, 0, 0 | 20, 0, 0 | 20, 110, 180 | 0, 110, 180 | face to face, far apart, no hands |
+| `hand_to_hand` | 0, 0, 0 | 20, 0, 0 | 54, -26, 180 | 34, -26, 180 | side by side but facing opposite ways, right side to right side, each half a step past the other (Charleston) |
+| `reversed_hand_to_hand` | 0, 0, 0 | 20, 0, 0 | -14, -26, 180 | -34, -26, 180 | the same, left side to left side |
+| `follower_behind_leader` | 0, 0, 0 | 20, 0, 0 | 0, -42, 0 | 20, -42, 0 | front to back, both facing the same way |
+| `apart` | 0, 0, 0 | 20, 0, 0 | 20, 91, 180 | 0, 91, 180 | face to face, a jump apart, no hands |
 
 At the end of the figure the table is read from the leader's last stand: his last foot and its heading say where his left foot would be and where he faces, and her
 feet are then where the table puts them from there.
@@ -39,7 +40,7 @@ feet are then where the table puts them from there.
 - **Counts are beats**: on each the dancers do one thing, a step, a touch or a kick; what lies half way between two is an `&`. A beat on which a dancer moves nothing has no row for that dancer. A figure may end on such beats: `beats` counts them (a hold on 8: `beats` 8, no row on 8).
 - Usually she moves the mirrored foot: his left is free when her right is. When both begin with the **same** foot, say so: `"follower_free_start": "L"` beside `"leader_free_start": "L"`.
 - A jump that lands on **both** feet: two rows for that dancer on that count. After it either foot may go next.
-- `3&` lands two thirds of the way from 3 to 4. Triple step = three steps in two beats (3 3& 4). Rock step = the free foot steps back on 1, the other in its place on 2; in the fast music of the Charleston on 1 and 1&.
+- `3&` lands two thirds of the way from 3 to 4. Triple step = three steps in two beats (3 3& 4). Rock step = the free foot steps back on 1, the other in its place on 2 (the Charleston has none: its feet touch back on 1 and step forward on 2, the other foot never leaves the floor).
 
 ## How to do it
 
@@ -138,8 +139,13 @@ is on the `&`, never on a beat of its own, also on the last one (`6&`: it swings
   The toes point where the leg goes: across, not outwards.
 - After a kick in front the foot often hooks up behind before it steps, right between the beats (kick 1, **up behind 1&**, step 2, **up behind 2&**, kick 3 …). That is a row like any other kick behind; so is the
   swing back before a big kick (step 3, **up behind 3&**, kick 4).
-- **Step or touch** shows a tenth of a second after the count, at both feet: in a step back the heel comes down and the front foot gets light, its sole lifts for a moment; in a touch that heel stays up
-  and the other foot stays flat. Look at it on the last two counts above all: rock step or touch behind, both leave the same foot free, so nothing else gives a mistake away.
+- **Step or touch** shows in what moves next: the other foot, then it was a step; the same foot again, then a touch. Look at 12 stills a second (`look.py --strip`) whether the other foot ever leaves the floor; a heel that comes down, a knee that bends
+  prove nothing. Look at it on the last two counts above all: rock step or touch behind, both leave the same foot free, so nothing else gives a mistake away.
+- **Whoever turns steps, whoever stays touches.** In the side to side (kick, step) both kick; on 2 the one who turns half round towards the partner steps, heel to heel, and the one who does not turn only touches behind and keeps the foot. So the change between
+  side by side and hand to hand needs no trick: one of the two does not turn.
+- **Which way somebody turns:** write down what the chest shows, still by still: camera, right, away, left. That row is a turn to the **left** (the headings get smaller: 0, -90, -180, -270); camera, left, away, right is a turn to the right
+  (0, 90, 180, 270). The place where a foot lands looks the same either way, so nothing else shows this mistake; two figures were written again from their landings alone, and both turned the wrong way.
+- **Say where a foot lands from the partner's feet** before you write numbers: "her right foot in front of his left one, facing him". And turn a foot the short way: a row that turns it by more than 225 degrees is nearly always wrong.
 - **A standing foot has no row, so it cannot turn.** When the body goes on turning on it and it then stands through several counts, write the landing with the heading it has when it stands (not the
   one at which it touched down): stepping onto the right foot with half a turn, facing 0 before and 180 after, is a landing at heading 180.
 - **Half a turn on the spot**: the new foot lands behind the standing one, heel to heel, pointing the other way: he stands on L (0, 0, 0) and turns onto R (0, -26, 180); she the same on her side. So the

@@ -1,0 +1,91 @@
+{
+ "name": "bring back",
+ "start_state": "facing",
+ "end_state": "side",
+ "beats": 3,
+ "leader_free_start": "L",
+ "source": "new09 16-18, 25-27",
+ "notes": "The leader dances the Jockey. The follower's right foot comes right in front of the leader's right foot, then the left one beside it, turning right to look the same way.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 0,
+   "y": 59,
+   "heading": 180,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 14,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 40,
+   "y": 30,
+   "heading": 190,
+   "via": [
+    [
+     -6,
+     44
+    ],
+    [
+     18,
+     56
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 0,
+   "heading": 360,
+   "via": [
+    [
+     20,
+     48
+    ],
+    [
+     52,
+     54
+    ],
+    [
+     62,
+     22
+    ],
+    [
+     52,
+     2
+    ]
+   ]
+  }
+ ],
+ "winding": true
+}

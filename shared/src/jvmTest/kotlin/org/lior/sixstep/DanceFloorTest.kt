@@ -782,13 +782,15 @@ class DanceFloorTest {
             for (c in store.compositions) {
                 val r = rig(c.name, data = data, store = store)
                 r.floor.playPause(); r.run(2500.0)
+                // a part that begins before the fifth beat has none: the music has nothing before the beginning
+                val starts = Piece.find(data, store, Piece.COMPOSITION, c.name)!!.compose(data, Piece.SWING).elements.zip(store.sequence(c)).filter { it.second.entryStart }.map { it.first.start }
                 var parts = 0; var most = 0.0; var where = ""
                 while (parts < 200) {
                     val before = r.player.plays; r.floor.swipe(true)
                     if (!r.floor.playing || r.player.plays == before) break   // past the last part
                     r.run(10.0); parts++
                     var last = r.host.scene!!.feet; val title = r.host.scene!!.title
-                    assertTrue(title.contains(Texts.LEAD_IN_SUFFIX), "${course.name}, ${c.name}: a lead-in to part $parts: $title")
+                    assertTrue(title.contains(Texts.LEAD_IN_SUFFIX) || parts <= starts.count { it > 0 && it < 4 }, "${course.name}, ${c.name}: a lead-in to part $parts: $title")
                     r.run(2600.0) {   // the four beats of the lead-in and the first of the part
                         val sc = r.host.scene!!
                         for ((k, p) in sc.feet) { val m = kotlin.math.hypot(p.x - last[k]!!.x, p.y - last[k]!!.y); if (m > most) { most = m; where = "${sc.title}, $k on ${sc.count}" } }

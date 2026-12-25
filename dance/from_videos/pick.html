@@ -20,8 +20,8 @@ nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight
 main{padding:0 max(16px,4vw) 64px;max-width:1600px;margin:auto}
 h2{font-size:28px;line-height:1.1;margin:40px 0 12px;font-weight:800}
 .how{margin:0 0 14px;max-width:80ch}.how button{margin-top:6px}
-details{margin:0 0 16px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline}
-details .clip{max-width:1000px;margin-bottom:14px;border:2.5px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);color:var(--ink)}
+details{margin:0 0 16px}.gone{margin:16px 0 0}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline}
+details>.clip{max-width:1000px;margin-bottom:14px;border:2.5px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,580px),1fr));gap:20px;align-items:start}
 article{background:var(--card);border:2.5px solid var(--line);border-radius:8px;overflow:hidden}
 article.skip video{opacity:.35}article.keep{border-color:var(--c);box-shadow:0 0 0 2.5px var(--line)}article.keep .in{background:var(--c);color:#141112}article.keep .meta{color:#141112}
@@ -30,7 +30,7 @@ video{display:block;width:100%;background:#f8f6f0}
 /* the beats: one column each, all equally wide; the yellow one is the beat that is being danced */
 .beats{display:grid;grid-template-columns:auto 1fr;gap:0 6px;padding:8px 10px 6px;background:var(--card);color:var(--ink);line-height:1.15;user-select:none;-webkit-user-select:none}
 .fig{grid-column:1/-1;font-weight:800;font-size:15px;padding:0 0 6px;min-height:24px}
-.who{display:grid;grid-template-rows:30px 1fr 1fr;font-weight:600;font-size:14px;align-items:center}
+.who{display:grid;grid-template-rows:30px 1fr 1fr;font-weight:600;font-size:12px;align-items:center}
 .track{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr)}
 .b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;border-left:1.5px solid light-dark(#cdbcc0,#5d4e53);container-type:inline-size;border-radius:0}
 .b:last-of-type{border-right:1.5px solid light-dark(#cdbcc0,#5d4e53)}
@@ -75,7 +75,7 @@ const {courses:COURSES,lessons,cards,clips}=FIGURES,$=i=>document.getElementById
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 let db=null,loaded=false,tab=COURSES[0][0];
 const state={},dirty=new Set(),busy=new Set(),views={};
-const WHERE={side:'side by side',reversed_side:'side by side, she on his left',facing:'face to face',facing_offset:'face to face, right shoulder to right shoulder',hand_to_hand:'hand to hand',apart:'far apart'};
+const WHERE={side:'side by side',reversed_side:'side by side, the other way round',facing:'face to face',hand_to_hand:'hand to hand',reversed_hand_to_hand:'hand to hand, the other way round',follower_behind_leader:'front to back, the follower behind',apart:'a jump apart'};
 const where=(a,b)=>!a?'':a===b?`starts and ends ${WHERE[a]}`:`starts ${WHERE[a]}, ends ${WHERE[b]}`;
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries([...dirty].map(i=>[i,state[i]]))))}catch(e){}};
 try{Object.entries(JSON.parse(localStorage.getItem(KEY)||'{}')).forEach(([i,v])=>{state[i]=v;dirty.add(i)})}catch(e){}
@@ -113,7 +113,7 @@ function row(s,by,jump){
       b.append(h);marks.push([k-1+(at>k?s.and:0),h])}
     cells.push(b)}
   const track=el('div',{className:'track'},...cells);track.style.setProperty('--n',n);
-  const bare=!s.acts.some(a=>a[1]<2),box=el('div',{className:'beats'+(bare?' bare':'')+(n>12?' many':'')},...(s.name?[el('div',{className:'fig',textContent:s.name})]:[]),el('div',{className:'who'},el('span'),el('span',{className:'he',textContent:'he'}),el('span',{className:'she',textContent:'she'})),track);
+  const bare=!s.acts.some(a=>a[1]<2),box=el('div',{className:'beats'+(bare?' bare':'')+(n>12?' many':'')},...(s.name?[el('div',{className:'fig',textContent:s.name})]:[]),el('div',{className:'who'},el('span'),el('span',{className:'he',textContent:'leader'}),el('span',{className:'she',textContent:'follower'})),track);
   let was=null;
   box.at=t=>{const p=(t-s.t0)/spb+.03;let now=null;for(const m of marks)if(p>=m[0])now=m[1];if(now!==was){was?.classList.remove('now');now?.classList.add('now');was=now}};
   return box}
@@ -144,15 +144,15 @@ function card(x){
   const keep=el('button',{type:'button',textContent:'Keep'}),skip=el('button',{type:'button',textContent:'Skip'});
   const name=el('input',{type:'text',id:'name-'+x.id,maxLength:80,placeholder:'Your name for it'}),note=el('textarea',{rows:1,id:'note-'+x.id,maxLength:1000,placeholder:'Optional'});
   name.setAttribute('list','names');
-  const what=[x.status==='blocks'?'8 pieces of one beat':beats(x.beats),where(x.start,x.end),x.times>1?`danced ${x.times} times`:''].filter(Boolean).join(', ');
-  const by=x.heard?`The teachers say “${x.heard}”.`:x.status==='draft'?(x.now?'':`I call it “${x.mine}”.`):x.status==='yours'?`In your app as “${x.mine}”.`:x.status==='video'?`${x.mine[0].toUpperCase()+x.mine.slice(1)}. Class video only, no footwork drawn yet.`:'';
+  const what=[beats(x.beats),where(x.start,x.end),x.times>1?`danced ${x.times} times`:''].filter(Boolean).join(', ');
+  const by=x.heard?`The teachers say “${x.heard}”.`:x.status==='draft'||x.status==='block'?(x.now&&!x.skipped?'':`I call it “${x.mine}”.`):x.status==='yours'?`In your app as “${x.mine}”.`:x.status==='video'?`${x.mine[0].toUpperCase()+x.mine.slice(1)}. Class video only, no footwork drawn yet.`:'';
   const a=el('article');
-  if(x.versions.length){const set=[[x.id,x.first+', '+beats(x.beats),first],...x.versions.map(v=>[v.clip,v.label+', '+beats(v.beats),null])],bs=set.map((s,i)=>{const b=el('button',{type:'button',className:'slow',textContent:s[1]});b.setAttribute('aria-pressed',!i);
+  if(x.versions.length){const even=x.versions.every(v=>v.beats===x.beats),len=n=>even?'':', '+beats(n),set=[[x.id,x.first+len(x.beats),first],...x.versions.map(v=>[v.clip,v.label+len(v.beats),null])],bs=set.map((s,i)=>{const b=el('button',{type:'button',className:'slow',textContent:s[1]});b.setAttribute('aria-pressed',!i);
       b.onclick=()=>{s[2]=s[2]||clip(s[0],s[1]);shown.querySelector('video').pause();shown.replaceWith(s[2]);shown=s[2];bs.forEach(o=>o.setAttribute('aria-pressed',o===b))};return b});
     a.append(first,el('div',{className:'ways'},el('span',{textContent:'Danced as:'}),...bs))}
   else a.append(first);
-  const old=x.now?el('p',{className:'was'},'You wrote: ',el('q',{textContent:x.was}),el('br'),x.now):'';
-  a.append(el('div',{className:'in'},el('h3',{textContent:'Figure '+x.n}),el('p',{className:'meta',textContent:what+'. '+by}),old,
+  const old=x.now&&!x.skipped?el('p',{className:'was'},...(x.was?['You wrote: ',el('q',{textContent:x.was}),el('br')]:[]),x.now):'';
+  a.append(el('div',{className:'in'},el('h3',{textContent:x.status==='block'?x.mine:'Figure '+x.n}),el('p',{className:'meta',textContent:what+'. '+by}),old,
     el('div',{className:'two-b'},keep,skip),el('label',{className:'lab'},'Name',name),el('label',{className:'lab'},'Note',note)));
   const pick=c=>{change(x.id,{choice:get(x.id).choice===c?'':c},true);paint(x.id)};
   keep.onclick=()=>pick('keep');skip.onclick=()=>pick('skip');
@@ -167,11 +167,13 @@ function show(t){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   for(const k in views)delete views[k];
   $('main').replaceChildren(el('datalist',{id:'names'}),...lessons.filter(l=>l.course===t).map(l=>{
-    const list=cards.filter(x=>x.lesson===l.id&&!($('open').checked&&get(x.id).choice)),nid='lesson-'+l.id;
+    const mine=cards.filter(x=>x.lesson===l.id&&!($('open').checked&&get(x.id).choice)),list=mine.filter(x=>!x.skipped),gone=mine.filter(x=>x.skipped),nid='lesson-'+l.id;
     const s=el('section',{id:l.id},el('h2',{textContent:l.title}));
+    if(l.intro)s.append(el('p',{className:'how',textContent:l.intro}));
     if(l.count){const o=get(nid).count==='other',b=el('button',{type:'button',className:'slow',textContent:l.count.button});b.setAttribute('aria-pressed',o);b.onclick=()=>{change(nid,{count:o?'':'other'},true);const y=scrollY;show(t);scrollTo(0,y)};s.append(el('div',{className:'how'},l.count.text+' ',el('br'),b))}
-    if(l.whole.length){const d=el('details',{},el('summary',{textContent:'Watch the whole dance, with the figure numbers'}));d.addEventListener('toggle',()=>{if(d.open&&d.children.length===1)d.append(...l.whole.map(i=>clip(i,'the whole dance')))});s.append(d)}
+    if(l.whole.length){const d=el('details',{},el('summary',{textContent:'Watch them danced in a row'}));d.addEventListener('toggle',()=>{if(d.open&&d.children.length===1)d.append(...l.whole.map(i=>clip(i,'the whole dance')))});s.append(d)}
     s.append(list.length?el('div',{className:'grid'},...list.map(card)):el('p',{textContent:'Nothing left to decide here.'}));
+    if(gone.length){const d=el('details',{className:'gone'},el('summary',{textContent:`What you skipped: ${gone.length}. The footwork there is not corrected.`}));d.addEventListener('toggle',()=>{if(d.open&&d.children.length===1)d.append(el('div',{className:'grid'},...gone.map(card)))});s.append(d)}
     const n=el('textarea',{rows:1,id:'note-'+l.id,maxLength:1000,placeholder:'For example: figures 2 and 3 are one element'});n.oninput=()=>{grow(n);change(nid,{note:n.value})};
     s.append(el('label',{className:'lab lesson-note'},`Something missing or cut wrongly in ${l.title.toLowerCase()}?`,n));
     let count0=get(nid).count||'';views[nid]={paint(v){if((v.count||'')!==count0){count0=v.count||'';show(tab);return}if(document.activeElement!==n)n.value=v.note;requestAnimationFrame(()=>grow(n))}};paint(nid);return s}));

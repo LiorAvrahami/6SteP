@@ -79,13 +79,36 @@ class EngineTest {
         for (course in courses.all) if (!course.main) {
             val data = dataOf(course); val ex = ExploreModel(data, storeOf(course), course)
             // every element of the course has its row among the elements; what it borrows from another course has not, nor has a single step of one beat
-            val own = data.elements.filter { !it.borrowed && it.beats > 1 }
-            assertEquals(own.map { it.name }.distinct(), ex.elements.map { it.name }, course.name)
-            assertEquals(own.size, ex.elements.sumOf { it.versions.size }, "${course.name}: every version")
-            assertEquals(data.elements.size - own.size, ex.blocks.sumOf { r -> r.versions.count { it.piece.kind == Piece.ELEMENT } }, "${course.name}: borrowed ones and single steps are building blocks")
+            val own = data.elements.filter { !it.borrowed && it.beats > 1 }; val picks = course.picks
+            val blocks = ex.blocks.sumOf { r -> r.versions.count { it.piece.kind == Piece.ELEMENT } }
+            if (picks == null) {
+                assertEquals(own.map { it.name }.distinct(), ex.elements.map { it.name }, course.name)
+                assertEquals(own.size, ex.elements.sumOf { it.versions.size }, "${course.name}: every version")
+                assertEquals(data.elements.size - own.size, blocks, "${course.name}: borrowed ones and single steps are building blocks")
+            } else {   // the figures the user chose, in the order of the classes; what they are made of is a building block
+                assertEquals(picks.map { it.name }, ex.elements.map { it.name }, course.name)
+                assertEquals(data.elements.size, ex.elements.sumOf { it.versions.size } + blocks, "${course.name}: every version is in one of the two lists")
+            }
             for (r in ex.elements + ex.compositions + ex.blocks) for (v in r.versions) assertEquals(v.draft, v.line.startsWith("draft · ") && v.foot.startsWith("draft · ") && v.footShort.startsWith("draft · "), "${r.name}: ${v.line}")
             for (r in ex.elements + ex.compositions + ex.blocks) assertTrue(r.key.startsWith("explore_version_${course.id}_"), "a choice of its own: ${r.key}")
         }
+    }
+
+    /** the user, 2026-12-25: "they do need to all be building blocks (all the legal transitions)": from each of the four places side by side a side to side
+     *  leads into two others: both turn, or only the follower does. Two of them in a row are the figures that the user chose. */
+    @Test fun theSideToSidesOfTheCharleston() {
+        val course = courses.find("charleston"); val data = dataOf(course); val ex = ExploreModel(data, storeOf(course), course)
+        val block = ex.blocks.first { it.name == "side to side" }; val four = listOf("side", "reversed_side", "hand_to_hand", "reversed_hand_to_hand")
+        assertEquals(8, block.versions.size); assertTrue(block.versions.all { it.beats == 2.0 })
+        for (p in four) assertEquals(2, block.versions.filter { it.startState == p }.map { it.endState }.distinct().size, "two ways on from $p")
+        for (p in four) assertEquals(2, block.versions.count { it.endState == p }, "and two into it")
+        assertEquals(listOf("hand_to_hand" to "hand_to_hand", "hand_to_hand" to "reversed_side"), ex.elements.first { it.name == "side to side" }.versions.map { it.startState to it.endState })
+        fun land(names: List<String>, start: String, free: Free, ends: List<String?>) = Composer.compose(data, names.zip(ends).map { (n, e) -> SeqItem(n, null, null, 0, true, n, e) }, start, swing, free)
+            .let { c -> assertTrue(c.errors.isEmpty(), "$names: ${c.errors}"); c.steps.map { listOf(it.t, it.dancer, it.foot, kotlin.math.round(it.x) + 0.0, kotlin.math.round(it.y) + 0.0, it.kind) } }
+        fun same(name: String, start: String, free: Free, end: String, via: String) = assertEquals(land(listOf(name), start, free, listOf(end)), land(listOf("side to side", "side to side"), start, free, listOf(via, end)), "$name, $start to $end, is two side to sides")
+        same("kick throughs", "side", Free('R'), "side", "reversed_side")
+        same("side to side", "hand_to_hand", Free('R', 'R'), "hand_to_hand", "reversed_hand_to_hand")
+        same("side to side", "hand_to_hand", Free('R', 'R'), "reversed_side", "reversed_hand_to_hand")
     }
 
     @Test fun everyElementAndBuildingBlockCanBeDanced() {

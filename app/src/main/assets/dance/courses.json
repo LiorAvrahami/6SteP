@@ -5,6 +5,34 @@
    "id": "charleston",
    "name": "Charleston",
    "color": "#F6C48F",
+   "elements": [
+    "Basic Charleston",
+    "kick the dog",
+    "kick the dog turn",
+    "kick throughs",
+    {
+     "name": "side to side",
+     "only": [
+      [
+       "hand_to_hand",
+       "hand_to_hand"
+      ],
+      [
+       "hand_to_hand",
+       "reversed_side"
+      ]
+     ]
+    },
+    "spin",
+    "jump",
+    "hallelujahs",
+    "Jockey",
+    "cutoff",
+    "send out",
+    "bring back",
+    "break away",
+    "boogie back forward"
+   ],
    "skeletons": "dance/charleston/skeletons.json",
    "compositions": "dance/charleston/compositions.json"
   },

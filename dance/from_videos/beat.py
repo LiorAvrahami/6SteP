@@ -9,8 +9,9 @@ second half of a rock step (1 1& 2). The beats that a program finds in fast musi
 the hand to hand Charleston were first counted that way: a touch on 1, a step on 3, a kick on 5, and a figure of 6 beats was called 12 and cut in two.
 
 FAULT: something happens on every second count only, so the counts are half beats (or: most steps fall on an "&", so they are double).
-ASK: faster or slower than any dance the user has counted (0.40 to 0.75 s a beat). It may be right, a fast dance that steps on every beat of the music; then
-say why in the dance's file, "beat": "...", and tell the user."""
+ASK: faster or slower than any dance the user has counted (0.40 to 0.75 s a beat). Ask them; their answer goes into the dance's file, "beat": "the user: ...". No other
+reason counts: week 5 of the Charleston stood here for a day with a good reason of the agent's own (0.33 s, "the music is as fast as in weeks 1 to 4"), and was wrong. All dances of a
+course have about the same beat (check_drafts.py: a FAULT when one is a third faster or slower than the others)."""
 import json, math, os, statistics, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.dirname(HERE))
 import model
@@ -72,8 +73,8 @@ def of_passages(ps):
 def words(bad, per, why):
     """the lines to print: faults, and the question that a very fast or slow beat raises when nobody has answered it"""
     out = list(bad)
-    if per and not FAST <= per <= SLOW and not why:
-        out.append(f'ASK a beat of {per:.2f} s ({60 / per:.0f} a minute) is {"faster" if per < FAST else "slower"} than any dance the user has counted so far ({FAST} to {SLOW} s). Half beats? If not, say why in "beat" and tell the user')
+    if per and not FAST <= per <= SLOW and not str(why or '').lower().startswith('the user'):
+        out.append(f'ASK a beat of {per:.2f} s ({60 / per:.0f} a minute) is {"faster" if per < FAST else "slower"} than any dance the user has counted so far ({FAST} to {SLOW} s): most likely {"half" if per < FAST else "double"} beats. Only the user can say that it is right')
     return out
 
 

@@ -549,7 +549,8 @@
 
   // ---------- adding, editing and removing elements and their steps. Every change is saved to disk at once; ctrl-z undoes it (a snapshot each)
   const COUNT_OK = /^\d+&?$/;
-  const keyOf = e => e.name + '|' + e.start_state + '|' + feetKey(freeStart(e)) + '|' + e.end_state;   // the ending too: two versions may start alike
+  // the ending too: two versions may start alike; and the course: the Charleston has a "send out" that is no Lindy Hop send out (model.element_file)
+  const keyOf = (e, course = courseOf(e)) => e.name + '|' + e.start_state + '|' + feetKey(freeStart(e)) + '|' + e.end_state + '|' + course;
   let held = { beats: 0, last: null };   // before the change that is being made: the held beats at the end, and the last step
   function pushSnapshot() { undo.push({ snap: JSON.stringify(data.elements), states: JSON.stringify(data.states), ei, sel: { start: sel.start, len: sel.len } }); if (undo.length > 200) undo.shift();
     const e = data.elements[ei]; held = { beats: holdOf(e), last: e && e.steps.length ? e.steps[e.steps.length - 1] : null }; }
@@ -631,7 +632,7 @@
     const msg = t => { $('feMsg').textContent = t; };
     if (!name) return msg('give it a name');
     if (!(start in data.states) || !(end in data.states) || !FEET_KEYS.includes(free)) return msg('pick where it starts and ends');
-    const k = name + '|' + start + '|' + free + '|' + end, cur = data.elements[ei], course = $('feCourse').value || courseOf(cur);
+    const cur = data.elements[ei], course = $('feCourse').value || courseOf(cur), k = [name, start, free, end, course].join('|');
     if (data.elements.some(e => keyOf(e) === k && e !== cur) || (!editing && keyOf(cur) === k)) return msg(`"${name}" already exists from ${stateName(start)}, ${feetWords(free)}, ending in ${stateName(end)}`);
     if (editing) {
       const oldName = cur.name, was = dancedWith(oldName); pushSnapshot();
@@ -654,7 +655,7 @@
   const namesIn = (c, inside = []) => c.elements.flatMap(x => { if (/^\s*say:/i.test(String(x))) return [];
     const n = parseEntry(x)[0], b = inside.includes(n) ? null : blockOf(c, n); return b ? namesIn(b, [...inside, n]) : [n]; });
   /** why a composition cannot be danced with the elements on disk, or '' */
-  const trouble = async c => ((await (await fetch('/api/compose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start_state: c.start_state, elements: c.elements, repeat: c.repeat || 1, sub_compositions: blocksOf(c) }) })).json()).errors || []).join('; ');
+  const trouble = async c => ((await (await fetch('/api/compose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start_state: c.start_state, elements: c.elements, repeat: c.repeat || 1, sub_compositions: blocksOf(c), course: courseOf(c) }) })).json()).errors || []).join('; ');
   /** the compositions that dance an element of this name, those that can be danced now */
   async function dancedWith(name) { const cs = [...comps, ...subs].filter(c => namesIn(c).includes(name)), ok = await Promise.all(cs.map(c => trouble(c).then(t => !t, () => false))); return cs.filter((c, i) => ok[i]); }
   /** after an element was changed or deleted: says which dances it breaks. was: dancedWith, asked before the change; the change is saved only when that is answered */
@@ -985,7 +986,8 @@
   // ---------- the drafts from the class videos
   const sameFigure = (a, b) => JSON.stringify([a.beats, a.steps]) === JSON.stringify([b.beats, b.steps]);
   // the user's own element of that name, start, feet and ending, or what became of the draft when it was taken over, whatever they call it now
-  const mine = f => data.elements.find(x => keyOf(x) === keyOf(f.e)) || (f.file && data.elements.find(x => x.taken_from === f.file)) || null;
+  // (a figure without a file of its own is one of theirs that the dance uses, whatever course it is of)
+  const mine = f => data.elements.find(x => f.file ? keyOf(x) === keyOf(f.e, (f.dance ? f.dance.course : f.course) || courses.default) || x.taken_from === f.file : keyOf(x, '') === keyOf(f.e, '')) || null;
   function renderDraft() {
     const box = $('draftBox'); if (mode !== 'drafts') { box.style.display = 'none'; return; }
     box.style.display = 'block';
@@ -998,7 +1000,7 @@
     $('takeDance').disabled = !missing(dance).figures.length && !missing(dance).compositions.length;
   }
   /** what the user does not have yet of a dance */
-  const missing = dance => ({ figures: dance.figures.filter(f => !mine(f)), compositions: (dance.compositions || []).filter(c => !comps.some(x => x.name === c.name || x.taken_from === c.name)) });
+  const missing = dance => ({ figures: dance.figures.filter(f => !mine({ ...f, dance })), compositions: (dance.compositions || []).filter(c => !comps.some(x => x.name === c.name || x.taken_from === c.name)) });
   /** figures that are not the user's yet become their elements, with the positions they need: never one in place of theirs */
   let taking = false;   // a second click while the first is still at work does nothing
   async function takeOver(figures, compositions, course) {
@@ -1221,7 +1223,7 @@
   function doUndo() { const u = undo.pop(); if (!u) return;
     if (u.snap) {
       // what this takes away can be what a dance names by now (a renamed figure that a dance was given): asked before the change, said after it
-      const then = JSON.parse(u.snap), keep = new Set(then.map(keyOf)), gone = [...new Set(data.elements.filter(e => !keep.has(keyOf(e))).map(e => e.name))];
+      const then = JSON.parse(u.snap), keep = new Set(then.map(e => keyOf(e))), gone = [...new Set(data.elements.filter(e => !keep.has(keyOf(e))).map(e => e.name))];
       const was = gone.length ? Promise.all(gone.map(dancedWith)).then(x => [...new Set(x.flat())]) : null;
       data.elements = then; data.states = JSON.parse(u.states); ei = Math.min(u.ei, data.elements.length - 1); if (mode === 'elements') sel = u.sel;
       const took = u.took || []; if (took.length) { comps = comps.filter(c => !took.includes(c.taken_from)); ci = 0; }
@@ -1444,8 +1446,8 @@
     let k00 = 0; grid.beats.forEach((t, i) => { if (Math.abs(t - barT0) < Math.abs(grid.beats[k00] - barT0)) k00 = i; });
     const chainBeats = Math.max(8, grid.beats.length - k00 + 16);
     const cc = compList()[ci];
-    const req = e.composition ? { start_state: cc.start_state, elements: cc.elements, repeat: cc.repeat || 1, pad: true, chain_beats: chainBeats, sub_compositions: blocksOf(cc) }
-                              : { start_state: e.start_state, leader_free: freeStart(e).L, follower_free: freeStart(e).F, elements: [e.name], repeat: 1, pad: true, chain_beats: chainBeats, sub_compositions: [], end: e.end_state, ...(mode === 'drafts' ? { drafts: true } : {}) };   // the element itself, never a sub-composition of the same name
+    const req = e.composition ? { start_state: cc.start_state, elements: cc.elements, repeat: cc.repeat || 1, pad: true, chain_beats: chainBeats, sub_compositions: blocksOf(cc), course: courseOf(cc) }
+                              : { start_state: e.start_state, leader_free: freeStart(e).L, follower_free: freeStart(e).F, elements: [e.name], repeat: 1, pad: true, chain_beats: chainBeats, sub_compositions: [], end: e.end_state, ...(mode === 'drafts' ? { drafts: true, course: draftList()[di].dance.course } : { course: courseOf(e) }) };   // the element itself, never a sub-composition of the same name
     let composed;
     try { composed = await (await fetch('/api/compose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) })).json(); }
     catch (err) { setStatus('could not compose the loop: ' + err); return; }
@@ -1528,7 +1530,7 @@ it plays only as far as it composes: ${problem}` : ''));
     } else if (mode === 'drafts') {
       let i = 0;
       for (const dance of drafts.dances) { const g = document.createElement('optgroup'); g.label = dance.title; selEl.appendChild(g);
-        for (const f of dance.figures) { const e = f.e, o = document.createElement('option'); o.value = String(i++); o.textContent = `${mine(f) ? '✓ ' : ''}${e.name} (${e.beats} beat${e.beats === 1 ? '' : 's'})`; g.appendChild(o); } }
+        for (const f of dance.figures) { const e = f.e, o = document.createElement('option'); o.value = String(i++); o.textContent = `${mine({ ...f, dance }) ? '✓ ' : ''}${e.name} (${e.beats} beat${e.beats === 1 ? '' : 's'})`; g.appendChild(o); } }
       selEl.value = String(di); renderDraft();
     } else {
       const byCourse = coursesWith([...comps, ...subs]), boxes = {};
@@ -1553,7 +1555,7 @@ it plays only as far as it composes: ${problem}` : ''));
     compView = null; const c = compList()[ci]; if (!c) { refresh(); return; }
     const seq = ++composeSeq; setStatus('composing ' + c.name + '…');
     if (dirty) { clearTimeout(autosaveTimer); await save(); if (seq !== composeSeq) return; }
-    const r = await fetch('/api/compose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start_state: c.start_state, elements: c.elements, repeat: c.repeat || 1, sub_compositions: blocksOf(c) }) });
+    const r = await fetch('/api/compose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start_state: c.start_state, elements: c.elements, repeat: c.repeat || 1, sub_compositions: blocksOf(c), course: courseOf(c) }) });
     const v = await r.json(); if (seq !== composeSeq) return;
     compView = v; selectCount(0); fit(); refresh(); renderCompEdit();
     $('compErr').textContent = (v.errors && v.errors.length) ? v.errors.join('; ') : '';

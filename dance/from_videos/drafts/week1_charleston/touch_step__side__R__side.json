@@ -1,0 +1,47 @@
+{
+ "name": "touch step",
+ "start_state": "side",
+ "end_state": "side",
+ "beats": 2,
+ "leader_free_start": "R",
+ "source": "new02 d1; new07 65-66",
+ "notes": "Half of the Basic Charleston: touch in front, step back. It leads out of the kicks, back to the outside foot.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 12,
+   "y": 28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "L",
+   "x": 42,
+   "y": 28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -22,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -22,
+   "heading": 0
+  }
+ ],
+ "winding": true
+}

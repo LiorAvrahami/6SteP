@@ -69,6 +69,15 @@ def main():
             d, m = fresh(); d['elements'][i]['course'] = course; same_first(d, m, f"{courses.key(e)} moved to {course}")
             sk, co, left, wrong = courses.build(course, d, m); assert not left and not wrong, f'{courses.key(e)} moved to {course}: {left} {wrong}'
 
+    # the Elements list of a course that names its building blocks: a figure that the user renames stays in it, a building block stays out
+    for c in courses.load()['courses']:
+        if 'blocks' not in c: assert courses.picks(c, []) == c.get('elements'), 'the user\'s own list as it is'; continue
+        drafts, _ = courses.drafts_of(c['id']); name = lambda q: q if isinstance(q, str) else q['name']; d, m = fresh()
+        was = courses.picks(c, courses.build(c['id'], d, m)[0]['elements'])
+        for x, e in drafts: take(d, x, e, c['id'], name='my ' + e['name'])
+        now = courses.picks(c, courses.build(c['id'], d, m)[0]['elements'])
+        assert was and [name(q) for q in now] == ['my ' + name(q) for q in was] and [q.get('only') for q in now if isinstance(q, dict)] == [q.get('only') for q in was if isinstance(q, dict)], f'{c["id"]}: {now}'
+
     # as it is on disk now
     for course in courses.ids():
         sk, co, left, wrong = courses.build(course)

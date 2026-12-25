@@ -19,20 +19,23 @@ The videos show people: neither they nor what this makes of them go into the rep
 """
 import argparse, glob, json, math, os, statistics, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
-import model, draw, render, positions, beat
+import model, courses, draw, render, positions, beat
 from PIL import Image, ImageDraw
 
 SWING = 0.67
 INK, DIM, LINE, PAPER, DARK = (40, 38, 34), (120, 115, 105), (232, 229, 220), (248, 246, 240), (24, 24, 26)
 
 def load_data(folder):
-    """the user's elements, and before them the drafts of all the dances (a folder with a routine.json is one); the positions with the
-    proposed ones"""
-    data, drafts = model.load(), []
-    for r in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(folder)), '*', 'routine.json'))):
+    """what a dance of this folder is made of: the drafts of its course (a folder with a routine.json is a dance), then the user's own elements, as
+    its course finds them, without any that has a draft here of the same name, start, feet and ending; the positions with the proposed ones"""
+    top = os.path.dirname(os.path.abspath(folder)); read = lambda f: json.load(open(f, encoding='utf-8')); drafts, have = [], set()
+    mine = os.path.join(os.path.abspath(folder), 'routine.json'); course = read(mine).get('course') if os.path.exists(mine) else None
+    for r in sorted(glob.glob(os.path.join(top, '*', 'routine.json'))):
+        if course and read(r).get('course') not in (None, course): continue
         for f in sorted(glob.glob(os.path.join(os.path.dirname(r), '*.json'))):
-            if f != r: e = json.load(open(f, encoding='utf-8')); e['draft'] = True; drafts.append(e)
-    return {'states': positions.states(), 'elements': drafts + data['elements']}
+            if f != r: e = read(f); e['draft'] = True; drafts.append(e); have.add(model.element_file(e, False))
+    own = model.of_course(model.load(), None if course == courses.load()['default'] else course)['elements']
+    return {'states': positions.states(), 'elements': drafts + [e for e in own if model.element_file(e, False) not in have]}
 
 class Passage:
     """figures danced one after the other without a break: the footwork as one chain, and which beat of it belongs to which second"""
@@ -92,8 +95,8 @@ class Passage:
                 if foot == 'R': continue
                 word, foot = 'jump', 'L R'
             else:
-                word = 'step'; stays = math.hypot(s['x'] - was[0], s['y'] - was[1]) < 10
-                way = 'turn' if abs(s['heading'] - h) > 60 else '' if stays else 'back' if ahead < -12 else 'fwd' if ahead > 12 else 'side' if side > 38 else 'across' if side < 2 else ''
+                word = 'weight' if s.get('note') == 'weight' else 'step'; stays = math.hypot(s['x'] - was[0], s['y'] - was[1]) < 10
+                way = '' if word == 'weight' else 'turn' if abs(s['heading'] - h) > 60 else '' if stays else 'back' if ahead < -12 else 'fwd' if ahead > 12 else 'side' if side > 38 else 'across' if side < 2 else ''
             out.append((beat.whole(s['count']) + (0.5 if beat.half(s['count']) else 0), 0 if s['dancer'] == 'L' else 1, foot, word, way))
         return out
     def at(self, t):

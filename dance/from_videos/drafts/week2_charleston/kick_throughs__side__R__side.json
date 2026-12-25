@@ -1,0 +1,234 @@
+{
+ "name": "kick throughs",
+ "start_state": "side",
+ "end_state": "side",
+ "beats": 4,
+ "and": 0.5,
+ "leader_free_start": "R",
+ "source": "new04 d3+d4, d10+d11",
+ "notes": "Two side to sides, side by side: out and back.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "L",
+   "x": 79,
+   "y": 30,
+   "heading": 45,
+   "kind": "kick",
+   "via": [
+    [
+     40,
+     0
+    ],
+    [
+     46,
+     20
+    ]
+   ]
+  },
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": -25,
+   "y": 30,
+   "heading": -45,
+   "kind": "kick",
+   "via": [
+    [
+     14,
+     0
+    ],
+    [
+     8,
+     20
+    ]
+   ]
+  },
+  {
+   "count": "1&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     46,
+     20
+    ],
+    [
+     40,
+     0
+    ]
+   ]
+  },
+  {
+   "count": "1&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     8,
+     20
+    ],
+    [
+     14,
+     0
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": 54,
+   "y": -26,
+   "heading": -180
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -26,
+   "heading": 180
+  },
+  {
+   "count": "2&",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": 6,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "2&",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": 6,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 79,
+   "y": -56,
+   "heading": -225,
+   "kind": "kick",
+   "via": [
+    [
+     40,
+     -26
+    ],
+    [
+     46,
+     -46
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": -25,
+   "y": -56,
+   "heading": 225,
+   "kind": "kick",
+   "via": [
+    [
+     14,
+     -26
+    ],
+    [
+     8,
+     -46
+    ]
+   ]
+  },
+  {
+   "count": "3&",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": 6,
+   "heading": -180,
+   "kind": "kick",
+   "via": [
+    [
+     46,
+     -46
+    ],
+    [
+     40,
+     -26
+    ]
+   ]
+  },
+  {
+   "count": "3&",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": 6,
+   "heading": 180,
+   "kind": "kick",
+   "via": [
+    [
+     8,
+     -46
+    ],
+    [
+     14,
+     -26
+    ]
+   ]
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "4&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "4&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  }
+ ],
+ "winding": true
+}

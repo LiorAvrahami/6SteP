@@ -48,7 +48,8 @@ const DRAFTS = (() => {
   const circle = copy('circle'); circle.steps[0].x += 5;
   return { states: { hand_to_hand: { desc: 'right side to right side', feet: { 'L.L': [0, 0, 0], 'L.R': [20, 0, 0], 'F.L': [54, -26, 180], 'F.R': [34, -26, 180] }, leader_free: 'R', hands: ['LR-FR'] } },
     dances: [{ title: 'Class 1', course: 'second', figures: [{ e: copy('triple step'), at: [3] }, { e: past, at: [12.3, 75], file: 'walk_past.json' }], compositions: [{ name: 'Class 1', start_state: 'side', repeat: 1, elements: ['say: hello', 'triple step', '(walk past x2 → hand_to_hand)'], notes: '', dances: [[], [null], ['walk_past.json', 'walk_past.json']] }] },
-      { title: 'Class 2', figures: [{ e: circle, at: [5] }, { e: tap, at: [null] }], compositions: [] }] };
+      { title: 'Class 2', figures: [{ e: circle, at: [5] }, { e: tap, at: [null] }], compositions: [] },
+      { title: 'Class 3', course: 'second', figures: [{ e: { ...copy('triple step'), beats: 3 }, at: [7], file: 'triple_step.json' }], compositions: [] }] };   // the other course's own triple step
 })();
 let strictCompose = false;   // the fake server composes only what is on its disk
 const COURSES = { default: 'first', courses: [{ id: 'second', name: 'Second course' }, { id: 'first', name: 'First course' }] };
@@ -615,7 +616,7 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     assert($('modeDrafts').style.display === '' && $('draftBox').style.display === 'none', 'there are drafts, so there is a page "from videos"');
     $('modeDrafts').dispatch('click', {}); saves.length = 0;
     assert(E.mode === 'drafts' && $('draftBox').style.display === 'block' && $('elemEdit').style.display === 'none' && $('compEdit').style.display === 'none', 'the page shows its own box and no editing buttons');
-    assert(listed().join('; ') === 'Class 1: ✓ triple step (2 beats); Class 1: walk past (2 beats); Class 2: ✓ circle (8 beats); Class 2: tap (1 beat)', 'the dropdown lists the figures dance by dance and marks the ones the user has: ' + listed().join('; '));
+    assert(listed().join('; ') === 'Class 1: ✓ triple step (2 beats); Class 1: walk past (2 beats); Class 2: ✓ circle (8 beats); Class 2: tap (1 beat); Class 3: triple step (3 beats)', 'the dropdown lists the figures dance by dance and marks the ones the user has: ' + listed().join('; '));
     assert(E.elem().name === 'triple step' && /it is in your elements/.test(words()) && $('takeDraft').disabled, 'a figure the user has cannot be taken over again');
     show(1); assert(E.elem().name === 'walk past' && $('draftDance').textContent === 'Class 1 (course: Second course)' && /from side, left foot free → hand to hand/.test(words()) && /0:12, 1:15/.test(words()) && /Not sure of count 2/.test(words()) && !$('takeDraft').disabled, 'a new figure: from where to where, when it is danced in the video, what is unsure: ' + words());
     const was = JSON.stringify(E.elem()), steps0 = E.undo.length; $('rows').children[0].dispatch('click', {});
@@ -655,6 +656,10 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     saves.length = 0; $('takeDance').dispatch('click', {}); await tick(100);
     assert(saves.join() === 'elements' && circles() === was2 && E.data.elements.some(e => e.name === 'tap' && !('course' in e)), 'the dance brings its new figure and leaves the user\'s own circle alone');
     undoBtn(); await tick(100); assert(names() === before, 'and back');
+    // two courses may have a figure of the same name, start, feet and ending: the Charleston's "send out" is no Lindy Hop send out
+    { const triples = () => E.data.elements.filter(e => e.name === 'triple step' && e.beats === 3), n = E.data.elements.length; show(4); assert(!$('takeDraft').disabled, 'a figure of another course with the name of one of theirs can be taken over: ' + words());
+      $('takeDraft').dispatch('click', {}); await tick(100);
+      assert(E.data.elements.length === n + 1 && triples().length === 1 && triples()[0].course === 'second' && saved.elements.length === n + 1 && $('takeDraft').disabled, 'and stands beside theirs, in its own course'); undoBtn(); await tick(100); assert(names() === before, 'and back again'); }
     refuseOnce = true; show(1); $('takeDraft').dispatch('click', {}); await tick(100);
     assert(!refuseOnce && saved.elements.some(e => e.name === 'walk past') && saved.states.hand_to_hand, 'the file changed on disk meanwhile: the figure is put into the newer file, with its position');
     const m = composeCalls.length, src = { connect() {}, start() {}, stop() {}, disconnect() {} };

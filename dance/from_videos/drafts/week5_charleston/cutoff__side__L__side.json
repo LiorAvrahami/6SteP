@@ -1,0 +1,93 @@
+{
+ "name": "cutoff",
+ "start_state": "side",
+ "end_state": "side",
+ "beats": 3,
+ "leader_free_start": "L",
+ "source": "new09 4-6, 10-12, 19-21, 25-27",
+ "notes": "The Jockey, only that on 2 the leader steps across in front of the follower: the couple turns half round.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 55,
+   "y": 21,
+   "heading": 110,
+   "via": [
+    [
+     4,
+     6
+    ],
+    [
+     26,
+     30
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -24,
+   "heading": 42
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 34,
+   "y": 16,
+   "heading": 180,
+   "via": [
+    [
+     20,
+     14
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 16,
+   "heading": 180,
+   "via": [
+    [
+     26,
+     -20
+    ],
+    [
+     4,
+     -14
+    ],
+    [
+     2,
+     6
+    ]
+   ]
+  }
+ ],
+ "winding": true
+}

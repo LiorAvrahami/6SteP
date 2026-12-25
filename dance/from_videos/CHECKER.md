@@ -14,13 +14,15 @@ the last beat of the figure before? Does it end where its movement is complete, 
 Then, for every figure, look at stills of the video for every count (0.03 to 0.15 s after the second given, and where it is fast also between the counts), near enough to see the shoes, in every view that shows them; use a second time the
 figure is danced for what the first hides. Then compare with the sheet and the words:
 
+0. **Was that foot off the floor at all?** For every step that follows another one of the same dancer within a beat, and for every step on an `&`: 12 stills a second (`look.py --strip`) over that beat. If the foot stood there all the time, the step is
+   an invention, and the one before it was a touch: two weeks of Charleston had that at the start of nearly every figure, and three rounds of checking had passed it, because everybody expected the feet to take turns.
 1. Is it that foot (left/right)? Follow each foot from count to count, do not guess from one still; in the mirror left and right are swapped.
-2. Does it step (takes the weight), only touch the floor, or kick (in the air)? Step or touch shows a tenth of a second after the count: the heel of the back foot down and the sole of the front one lifting = a step; that heel up and the other foot flat = a touch. Is a clear movement missing (a foot that hooks up behind on an `&`, between a kick and the step after it), or drawn but not danced? Does it arrive on that beat, or half a beat later?
+2. Does it step (takes the weight), only touch the floor, or kick (in the air)? Step or touch shows in what moves next: the other foot, then it was a step; the same foot again, then a touch. Is a clear movement missing (a foot that hooks up behind on an `&`, between a kick and the step after it), or drawn but not danced? Does it arrive on that beat, or half a beat later?
    Which way does each kick and touch go, seen from the dancer: straight on the foot's own line, right in front of (behind) the standing foot, or across it and out, towards the partner or away? Look from the phone in front of or behind the dancer.
 3. Which way does each dancer turn (clockwise or anticlockwise seen from above), on which counts, and by how much in all (to a quarter turn)? Where does each face on every count?
-4. On which side of the partner is each dancer on every count, and who passes whom, on which side, in front or behind?
+4. Where does each foot land, seen from the partner's feet ("in front of his left foot, facing him")? On which side of the partner is each dancer on every count, and who passes whom, on which side, in front or behind?
 5. Which way does each step go: forward, back, across, to the side, on the spot, seen from the dancer?
-6. How does the couple stand at the start and at the end? `side`, `facing`, `facing_offset` (face to face, right shoulder to right shoulder, not yet past each other), `hand_to_hand` (each already past the other, looking away), … :
+6. How does the couple stand at the start and at the end? `side`, `facing`, `hand_to_hand` (side by side, facing opposite ways), each of the two also reversed (left sides together), front to back, … :
    say so if the stills show another one.
 
 The drawing is a teacher's clean version on a small floor: the partners stand much closer than in the video, long steps are shortened, the couple's travel is mostly taken out, and a standing foot that swivels is not drawn. So do **not**

@@ -72,7 +72,7 @@ def main():
                 figures.append({'name': f['name'], 'end': f['end'], 'beats': f.get('beats', a), 'faces': f.get('faces'), 'from': '+'.join(ids), 'times': mine})
         passages.append({'start_state': p['start_state'], 'free': p['free'], 'figures': figures})
     os.makedirs(os.path.dirname(os.path.abspath(o.out)), exist_ok=True)
-    if not os.path.exists(o.out): open(o.out, 'w').write('{}')       # the drafts beside it count as this dance's
+    if not os.path.exists(o.out): json.dump({'course': order.get('course')}, open(o.out, 'w'))       # the drafts beside it count as this dance's, and it finds its own course's figures
     data = beside.load_data(os.path.dirname(os.path.abspath(o.out))); comps, bad = [], 0
     for n, p in enumerate(passages, 1):
         c = compose(data, p)

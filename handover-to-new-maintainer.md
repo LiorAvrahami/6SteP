@@ -1092,7 +1092,12 @@ and what elements don't really interest us, and I can give them names."
 - **Their first round** found the counting, the starts and the ends wrong; what that taught is the table in `dance/from_videos/README.md`, "What was learned". The Charleston drafts were cut and counted anew (v88).
 - **When they say "done":** take what they kept, under their names; drop what they skipped; what they gave one name is one element with versions. Then the daily exercise of the course anew, `tools/make_assets.py`, a release.
   Write no element into `dance/skeletons/` yourself: rename and remove drafts, the user takes them over in the editor.
-- **"side to side" is two things:** in the first course a building block of the user's (rock step, triple step ...), in the Charleston an element of 6 beats. A composition finds its own course's first (`model.blocks_for`, the editor's `blocksOf`).
-- **The maintainer's guesses, for the user to correct:** week 4 of the Charleston is counted like weeks 1 to 3 (one kick or step on a beat, the rock step 1 1&), week 5 like the same figures in Lindy Hop (rock step 1 2, a send out 6);
-  the eight single steps of the basic as building blocks of one beat (touch or step, back or forward, left or right).
+- **Their second round** (the same day) went through the whole Charleston: 16 figures kept and named, 14 skipped, a note on nearly every one. The drafts are theirs now in number, names and counts: what they skipped is gone from the drafts and the app, and stays
+  at the bottom of its week on the page. What that round taught is the second table in `dance/from_videos/README.md`. The two Lindy tabs they have not touched yet.
+- **How the user sees the Charleston:** a side to side is **2 beats**, kick and step, and leads from one place into another: side by side or hand to hand, each also reversed (left sides together). Whoever turns steps, whoever stays only touches: so from each
+  place it leads into two others, 8 in all, and "they do need to all be building blocks (all the legal transitions)", while "just a few combinations need to be elements". `kick throughs` and the two `side to side` of 4 beats are exactly two of them (a test in
+  `EngineTest` holds them together). Two of the eight (side by side into hand to hand and back, not reversed) are not danced in the classes: they follow the rule.
+- **Names that two courses share** ("send out", "bring back", "cutoff", "side to side"): an element belongs to its course, also in its file's name (`model.element_file`, `model.of_course`).
+- **The maintainer's guesses, for the user to correct:** `boogie back forward` has 6 beats (they guessed 12: that many when every kick is counted too); the touch step (half of the basic) and `out of the hallelujahs` are building blocks they did not ask for,
+  so that the figures fit to each other; the leader's quarter turn in the hallelujahs; "slide to scarecrow" (week 2, the high kick and slide) is what they call it, and is left out until they say so.
 - **A thing to know about the speed:** the classes danced weeks 1 to 4 at 92 to 97 beats a minute; the app's songs have 123 to 144.

@@ -16,15 +16,18 @@ nor does a flourish. Then use its name and write nothing. The same figure with a
 
 The watcher's words are a careful guess. Look at the stills of every dance yourself (`look.py`, two or three stills per count, both phones), above all where he is unsure and between two figures.
 
-- Counts are **beats**: one step, touch or kick on each, as WATCHER.md explains under 4 (read 4 and 5 there; they are your rules too). `python3 KIT/dance/from_videos/beat.py EVENT` must be content before you begin.
+- Counts are **beats**: one step, touch or kick on each, as WATCHER.md explains under 3 to 6 (they are your rules too). `EVENT/watch/feet.json` says which foot left the floor when, and `feet.py` what follows from it. A foot that
+  did not leave the floor gets no row, whatever you miss there. `python3 KIT/dance/from_videos/beat.py EVENT` must be content before you begin.
 - An element **starts** with his step or touch back (left foot) and **ends** where its movement is complete, just before the next one starts. Lindy Hop figures have 6 or 8 beats and begin with the rock step; triple steps on the spot are
   single building blocks of 2 beats. Charleston figures have 2 to 9 beats, never cut to a round number: turning out and turning back in belong together.
 - **As few elements as possible.** The user learns elements, not variants: "you made way too many elements and they are very confusing". Before you write a new one, ask what is really new in it. The same thing longer, shorter, with another
-  last beat, from the other side or going on without its beginning is a **version**: the same name, another start, end or free foot. Single steps that can be danced as often as one likes (touch back, step forward, touch forward, step back) are building blocks of 1 beat.
+  last beat, from the other side or going on without its beginning is a **version**: the same name, another start, end or free foot.
+- **Building blocks**: the smallest pieces, mostly of 2 beats, that lead from one place into another (rock step, triple step; in the Charleston the touch step and the side to side). Write each of them once, with every place it leads to; a figure that
+  is a row of them has exactly their steps ("two side to sides"). Then the changes the class did not show follow from the same rule; say in `notes` which were not danced.
 - When a figure comes again, look at its last two counts again, whatever the watcher says: in one class three figures ended with a rock step where the watcher had written a touch.
 - No count may be left over: where one figure ends the next begins. A kick or a tap on the last count belongs to the figure that has it, also when the foot swings straight on into the next step.
 - **Which foot is free** for each of them after every figure? In the Charleston both often stand on the same foot (`"RR"`, `"LL"`). Follow it through the whole dance: this is where most mistakes come from.
-- **How do they stand** between two figures? One of the positions in READER.md's table; look at a still of that very moment. `facing_offset` and `hand_to_hand` are easily mixed up.
+- **How do they stand** between two figures? One of the positions in READER.md's table; look at a still of that very moment.
 - Leave out what one of them shows alone, and the end where they come to a stop.
 
 ## 3. The running order
@@ -41,9 +44,10 @@ Write `ORDER.json` into DRAFTS/../orders/<dance>.json, as `KIT/dance/from_videos
 ```
 
 - For **every** count decide from the stills, not from the watcher's words: which foot, does it step, touch or kick, which way does a kick go (straight, or across the standing leg), does it arrive on the beat or on the `&`?
-  Step or touch shows a tenth of a second after the count: the heel of the back foot down and the sole of the front one lifting = a step; that heel up and the other foot flat = a touch. Of 28 figures written from words alone, 9 had such a slip.
+  Step or touch shows in what moves next: the other foot, then it was a step; the same foot again, then a touch. A heel that comes down proves nothing. Of 28 figures written from words alone, 9 had such a slip; in two weeks of Charleston a step of the
+  other foot had been invented to make the feet take turns.
 - Usually hers is his in the mirror (`side`: x → 54 − x, heading → −heading, the other foot; `facing`: y → 31 − y, heading → 180 − heading, the other foot) or his turned half round (`hand_to_hand`: x → 54 − x, y → −26 − y, heading + 180,
-  the same foot; `facing_offset`: the same with 31 − y). Write what she really does where it differs.
+  the same foot; `reversed_hand_to_hand`: x → −14 − x). Write what she really does where it differs.
 - The file is called as `model.element_file` says: name, start, free foot, end (`Basic_Charleston__side__L__side.json`); the check tells you when it is not.
 - `review.py FILE --top PICTURE.png` checks the rules and draws it. No rule may be broken; never move a foot only to please the rule: look again what is danced.
 

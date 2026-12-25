@@ -1,0 +1,87 @@
+{
+ "name": "out of the hallelujahs",
+ "start_state": "follower_behind_leader",
+ "end_state": "side",
+ "beats": 3,
+ "leader_free_start": "L",
+ "follower_free_start": "L",
+ "source": "new07 60-62",
+ "notes": "Not one of the figures you chose, only the way on: the weight goes left once more, the leader kicks round to the left on that foot and steps, the follower turns to stand at the leader's right side.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": -40,
+   "y": 0,
+   "heading": 0,
+   "note": "weight"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "L",
+   "x": -40,
+   "y": -42,
+   "heading": 0,
+   "note": "weight"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": -32,
+   "y": 40,
+   "heading": -150,
+   "kind": "kick",
+   "via": [
+    [
+     14,
+     26
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": -40,
+   "y": -60,
+   "heading": 90,
+   "via": [
+    [
+     10,
+     -62
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": -40,
+   "y": -20,
+   "heading": -270,
+   "via": [
+    [
+     -66,
+     30
+    ],
+    [
+     -74,
+     -2
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": -40,
+   "y": -34,
+   "heading": 90
+  }
+ ],
+ "winding": true
+}

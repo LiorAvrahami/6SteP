@@ -8,302 +8,337 @@
    "free": "L",
    "figures": [
     {
-     "name": "side by side charleston, half turn",
-     "end": "reversed_side",
-     "beats": 5,
+     "name": "touch step",
+     "end": "side",
+     "beats": 2,
      "faces": 270,
      "from": "",
      "times": {
       "1": 13.42,
-      "1&": 13.73,
-      "2": 14.04,
-      "2&": 14.35,
-      "3": 14.67,
-      "3&": 14.98,
-      "4": 15.3,
-      "4&": 15.61,
-      "5": 15.92,
-      "5&": 16.23
+      "2": 14.04
      }
     },
     {
-     "name": "back to back charleston",
-     "end": "facing_offset",
-     "beats": 8,
+     "name": "side to side",
+     "end": "reversed_side",
+     "beats": 2,
+     "faces": 270,
+     "from": "",
+     "times": {
+      "1": 14.67,
+      "1&": 14.98,
+      "2": 15.3,
+      "2&": 15.61
+     }
+    },
+    {
+     "name": "side to side",
+     "end": "reversed_hand_to_hand",
+     "beats": 2,
      "faces": 90,
      "from": "",
      "times": {
-      "1": 16.54,
-      "1&": 16.85,
-      "2": 17.17,
-      "2&": 17.48,
-      "3": 17.8,
-      "3&": 18.11,
-      "4": 18.43,
-      "4&": 18.74,
-      "5": 19.07,
-      "5&": 19.39,
-      "6": 19.7,
-      "6&": 20.01,
-      "7": 20.33,
-      "7&": 20.63,
-      "8": 20.95,
-      "8&": 21.25
+      "1": 15.92,
+      "1&": 16.23,
+      "2": 16.54,
+      "2&": 16.85
      }
     },
     {
-     "name": "hand to hand, turning out",
-     "end": "facing",
-     "beats": 8,
-     "faces": 335,
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "faces": 90,
      "from": "",
      "times": {
-      "1": 21.58,
-      "1&": 21.89,
-      "2": 22.21,
-      "2&": 22.52,
-      "3": 22.84,
-      "3&": 23.15,
-      "4": 23.46,
-      "4&": 23.77,
-      "5": 24.09,
-      "5&": 24.4,
-      "6": 24.72,
-      "6&": 25.03,
-      "7": 25.34,
-      "7&": 25.65,
-      "8": 25.96,
-      "8&": 26.27
+      "1": 17.17,
+      "1&": 17.48,
+      "2": 17.8,
+      "2&": 18.11
      }
     },
     {
-     "name": "change of places and back to back",
-     "end": "facing_offset",
-     "beats": 8,
-     "faces": 75,
+     "name": "side to side",
+     "end": "reversed_hand_to_hand",
+     "beats": 2,
+     "faces": 270,
      "from": "",
      "times": {
-      "1": 26.58,
-      "1&": 26.89,
-      "2": 27.21,
-      "2&": 27.52,
-      "3": 27.84,
-      "3&": 28.15,
-      "4": 28.46,
-      "4&": 28.76,
-      "5": 29.08,
-      "5&": 29.39,
-      "6": 29.7,
-      "6&": 30.01,
-      "7": 30.32,
-      "7&": 30.64,
-      "8": 30.96,
-      "8&": 31.26
+      "1": 18.43,
+      "1&": 18.75,
+      "2": 19.07,
+      "2&": 19.39
      }
     },
     {
-     "name": "charleston bring back",
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "faces": 90,
+     "from": "",
+     "times": {
+      "1": 19.7,
+      "1&": 20.01,
+      "2": 20.33,
+      "2&": 20.64
+     }
+    }
+   ]
+  },
+  {
+   "start_state": "hand_to_hand",
+   "free": "RR",
+   "figures": [
+    {
+     "name": "spin",
      "end": "side",
      "beats": 3,
      "faces": 180,
      "from": "",
      "times": {
       "1": 31.59,
-      "1&": 31.91,
       "2": 32.23,
-      "2&": 32.54,
-      "3": 32.85,
-      "3&": 33.16
+      "3": 32.85
      }
     },
     {
-     "name": "squat and jump",
-     "end": "facing",
-     "beats": 7,
-     "faces": 180,
-     "from": "",
-     "times": {
-      "1": 33.47,
-      "1&": 33.79,
-      "2": 34.1,
-      "2&": 34.4,
-      "3": 34.69,
-      "3&": 34.97,
-      "4": 35.29,
-      "4&": 35.6,
-      "5": 35.94,
-      "5&": 36.27,
-      "6": 36.59,
-      "6&": 36.91,
-      "7": 37.22,
-      "7&": 37.53
-     }
-    },
-    {
-     "name": "back to back, from a stand",
-     "end": "facing_offset",
-     "beats": 6,
-     "faces": 180,
-     "from": "",
-     "times": {
-      "1": 37.84,
-      "1&": 38.17,
-      "2": 38.51,
-      "2&": 38.85,
-      "3": 39.19,
-      "3&": 39.51,
-      "4": 39.81,
-      "4&": 40.11,
-      "5": 40.39,
-      "5&": 40.7,
-      "6": 41.01,
-      "6&": 41.33
-     }
-    },
-    {
-     "name": "hand to hand, turning out",
-     "end": "facing",
+     "name": "jump",
+     "end": "hand_to_hand",
      "beats": 8,
      "faces": 180,
      "from": "",
      "times": {
-      "1": 41.66,
-      "1&": 41.97,
-      "2": 42.28,
-      "2&": 42.58,
-      "3": 42.86,
-      "3&": 43.15,
-      "4": 43.48,
-      "4&": 43.8,
-      "5": 44.13,
-      "5&": 44.45,
-      "6": 44.76,
-      "6&": 45.06,
-      "7": 45.34,
-      "7&": 45.63,
-      "8": 45.95,
-      "8&": 46.27
+      "1": 33.47,
+      "2": 34.1,
+      "3": 34.69,
+      "4": 35.29,
+      "5": 35.94,
+      "6": 36.59,
+      "7": 37.22,
+      "8": 37.84
      }
     },
     {
-     "name": "underarm turn and lunges",
-     "end": "side",
-     "beats": 9,
-     "faces": 270,
+     "name": "side to side",
+     "end": "reversed_hand_to_hand",
+     "beats": 2,
+     "faces": 180,
      "from": "",
      "times": {
-      "1": 46.61,
-      "1&": 46.93,
-      "2": 47.26,
-      "2&": 47.59,
-      "3": 47.93,
-      "3&": 48.24,
-      "4": 48.56,
-      "4&": 48.87,
-      "5": 49.17,
-      "5&": 49.49,
-      "6": 49.79,
-      "6&": 50.09,
-      "7": 50.37,
-      "7&": 50.65,
-      "8": 50.96,
-      "8&": 51.28,
-      "9": 51.63,
-      "9&": 51.97
+      "1": 38.51,
+      "1&": 38.85,
+      "2": 39.19,
+      "2&": 39.5
      }
     },
     {
-     "name": "side by side charleston",
-     "end": "side",
-     "beats": 4,
-     "faces": 225,
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "faces": 0,
      "from": "",
      "times": {
-      "1": 52.29,
-      "1&": 52.59,
-      "2": 52.87,
-      "2&": 53.16,
-      "3": 53.46,
-      "3&": 53.77,
-      "4": 54.11,
-      "4&": 54.45
+      "1": 39.81,
+      "1&": 40.1,
+      "2": 40.39,
+      "2&": 40.7
      }
-    },
+    }
+   ]
+  },
+  {
+   "start_state": "hand_to_hand",
+   "free": "RR",
+   "figures": [
     {
-     "name": "squat and jump",
-     "end": "facing",
-     "beats": 7,
-     "faces": 270,
-     "from": "",
-     "times": {
-      "1": 54.77,
-      "1&": 55.06,
-      "2": 55.35,
-      "2&": 55.63,
-      "3": 55.92,
-      "3&": 56.24,
-      "4": 56.56,
-      "4&": 56.87,
-      "5": 57.18,
-      "5&": 57.49,
-      "6": 57.79,
-      "6&": 58.1,
-      "7": 58.42,
-      "7&": 58.75
-     }
-    },
-    {
-     "name": "turning out, from a stand",
-     "end": "facing",
+     "name": "hallelujahs",
+     "end": "follower_behind_leader",
      "beats": 6,
      "faces": 270,
      "from": "",
      "times": {
-      "1": 59.11,
-      "1&": 59.45,
-      "2": 59.76,
-      "2&": 60.06,
-      "3": 60.34,
-      "3&": 60.62,
-      "4": 60.94,
-      "4&": 61.27,
-      "5": 61.6,
-      "5&": 61.93,
-      "6": 62.25,
-      "6&": 62.54
+      "1": 46.61,
+      "2": 47.26,
+      "3": 47.93,
+      "4": 48.56,
+      "5": 49.17,
+      "6": 49.79
      }
     },
     {
-     "name": "charleston bring back",
+     "name": "out of the hallelujahs",
+     "end": "side",
+     "beats": 3,
+     "faces": 180,
+     "from": "",
+     "times": {
+      "1": 50.37,
+      "2": 50.96,
+      "3": 51.63
+     }
+    },
+    {
+     "name": "Basic Charleston",
+     "end": "side",
+     "beats": 4,
+     "faces": 250,
+     "from": "",
+     "times": {
+      "1": 52.29,
+      "2": 52.87,
+      "3": 53.46,
+      "4": 54.11
+     }
+    },
+    {
+     "name": "jump",
+     "end": "hand_to_hand",
+     "beats": 8,
+     "faces": 270,
+     "from": "",
+     "times": {
+      "1": 54.77,
+      "2": 55.35,
+      "3": 55.92,
+      "4": 56.56,
+      "5": 57.18,
+      "6": 57.79,
+      "7": 58.42,
+      "8": 59.11
+     }
+    }
+   ]
+  },
+  {
+   "start_state": "hand_to_hand",
+   "free": "RR",
+   "figures": [
+    {
+     "name": "spin",
      "end": "side",
      "beats": 3,
      "faces": 270,
      "from": "",
      "times": {
       "1": 62.82,
-      "1&": 63.11,
       "2": 63.42,
-      "2&": 63.74,
-      "3": 64.09,
-      "3&": 64.42
+      "3": 64.09
      }
     },
     {
-     "name": "side by side charleston",
+     "name": "Basic Charleston",
      "end": "side",
      "beats": 4,
      "faces": 270,
      "from": "",
      "times": {
       "1": 64.74,
-      "1&": 65.05,
       "2": 65.36,
-      "2&": 65.67,
       "3": 65.98,
-      "3&": 66.29,
-      "4": 66.59,
-      "4&": 66.89
+      "4": 66.59
      }
+    }
+   ]
+  },
+  {
+   "start_state": "side",
+   "free": "L",
+   "figures": [
+    {
+     "name": "touch step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "reversed_side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "reversed_hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "reversed_hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "spin",
+     "end": "side",
+     "beats": 3,
+     "times": {}
+    },
+    {
+     "name": "jump",
+     "end": "hand_to_hand",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "reversed_hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "hallelujahs",
+     "end": "follower_behind_leader",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "out of the hallelujahs",
+     "end": "side",
+     "beats": 3,
+     "times": {}
+    },
+    {
+     "name": "Basic Charleston",
+     "end": "side",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "jump",
+     "end": "hand_to_hand",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "spin",
+     "end": "side",
+     "beats": 3,
+     "times": {}
+    },
+    {
+     "name": "Basic Charleston",
+     "end": "side",
+     "beats": 4,
+     "times": {}
     }
    ]
   }
@@ -311,25 +346,28 @@
  "compositions": [
   {
    "name": "Week 4 Charleston: the routine",
+   "course": "charleston",
    "start_state": "side",
    "repeat": 1,
    "elements": [
-    "side by side charleston, half turn",
-    "back to back charleston",
-    "hand to hand, turning out",
-    "change of places and back to back",
-    "charleston bring back",
-    "squat and jump",
-    "back to back, from a stand",
-    "hand to hand, turning out",
-    "underarm turn and lunges",
-    "side by side charleston",
-    "squat and jump",
-    "turning out, from a stand",
-    "charleston bring back",
-    "side by side charleston"
+    "touch step",
+    "side to side",
+    "side to side → reversed_hand_to_hand",
+    "side to side",
+    "side to side → reversed_hand_to_hand",
+    "side to side",
+    "spin",
+    "jump",
+    "side to side → reversed_hand_to_hand",
+    "side to side",
+    "hallelujahs",
+    "out of the hallelujahs",
+    "Basic Charleston",
+    "jump",
+    "spin",
+    "Basic Charleston"
    ],
-   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
+   "notes": "The dance the teachers show at the end of the class, with the figures you kept."
   }
  ]
 }

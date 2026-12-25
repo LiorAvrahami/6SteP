@@ -2,38 +2,113 @@
  "_about": "Positions the new course needs that dance/skeletons/_states.json does not have yet. Proposals: the drafts use them; they go into the user's own file only when a draft is taken over in the editor.",
  "states": {
   "hand_to_hand": {
-   "desc": "Right side to right side, facing opposite ways, each half a step PAST the other so that they look away from each other, right hand in right hand (the kicks of the hand to hand Charleston). His right shoe and her right shoe are 4 cm apart sideways, she is 26 cm (a shoe's length) further back than he: so the half turns, heel to heel, bring them to the same picture on the other side.",
+   "desc": "Side by side, but facing opposite ways: right side to right side, right hand in right hand (the user, 2026-12-25: \"basically side to side but facing opposite directions\"). Each is half a step past the other. His right shoe and her right shoe are 4 cm apart sideways, she is 26 cm (a shoe's length) further back than he: so the half turns, heel to heel, bring them to the same picture on the other side.",
    "feet": {
-    "L.L": [0, 0, 0],
-    "L.R": [20, 0, 0],
-    "F.L": [54, -26, 180],
-    "F.R": [34, -26, 180]
+    "L.L": [
+     0,
+     0,
+     0
+    ],
+    "L.R": [
+     20,
+     0,
+     0
+    ],
+    "F.L": [
+     54,
+     -26,
+     180
+    ],
+    "F.R": [
+     34,
+     -26,
+     180
+    ]
    },
    "leader_free": "R",
    "hands": [
     "LR-FR"
    ]
   },
-  "facing_offset": {
-   "desc": "Face to face, but not in one line: right shoulder to right shoulder, not yet past each other, right hand in right hand. Her feet are where they are face to face, only 34 cm further to his right: his right shoe and her right shoe pass 4 cm beside each other. The Charleston figures that pass or change places begin here.",
+  "reversed_hand_to_hand": {
+   "desc": "Hand to hand the other way round: left side to left side.",
    "feet": {
-    "L.L": [0, 0, 0],
-    "L.R": [20, 0, 0],
-    "F.L": [54, 31, 180],
-    "F.R": [34, 31, 180]
+    "L.L": [
+     0,
+     0,
+     0
+    ],
+    "L.R": [
+     20,
+     0,
+     0
+    ],
+    "F.L": [
+     -14,
+     -26,
+     180
+    ],
+    "F.R": [
+     -34,
+     -26,
+     180
+    ]
    },
-   "leader_free": "R",
+   "leader_free": "L",
    "hands": [
-    "LR-FR"
+    "LL-FL"
    ]
+  },
+  "follower_behind_leader": {
+   "desc": "Front to back (the user, 2026-12-25: \"a new orientation, front to back, which can be leader behind follower or follower behind leader\"): both look the same way, the follower stands behind the leader, 16 cm between his heels and her toes.",
+   "feet": {
+    "L.L": [
+     0,
+     0,
+     0
+    ],
+    "L.R": [
+     20,
+     0,
+     0
+    ],
+    "F.L": [
+     0,
+     -42,
+     0
+    ],
+    "F.R": [
+     20,
+     -42,
+     0
+    ]
+   },
+   "leader_free": "L",
+   "hands": []
   },
   "apart": {
-   "desc": "Face to face, far apart, no hands (after a jump apart and the boogie back).",
+   "desc": "Face to face, a jump apart, no hands (after the break away).",
    "feet": {
-    "L.L": [0, 0, 0],
-    "L.R": [20, 0, 0],
-    "F.L": [20, 110, 180],
-    "F.R": [0, 110, 180]
+    "L.L": [
+     0,
+     0,
+     0
+    ],
+    "L.R": [
+     20,
+     0,
+     0
+    ],
+    "F.L": [
+     20,
+     91,
+     180
+    ],
+    "F.R": [
+     0,
+     91,
+     180
+    ]
    },
    "leader_free": "R",
    "hands": []
