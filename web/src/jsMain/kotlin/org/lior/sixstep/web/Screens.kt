@@ -79,7 +79,7 @@ class Launcher : Screen {
         add(icon("course")); add(icon("chevron_down").also { it.className = "down" })
     }
     private var courseList: HTMLElement? = null
-    private val which = el("div", "which", App.assets.course.name)
+    private val which = el("div", "which", (App.coming ?: App.assets.course).name)
     private val onDocClick = { _: Event -> closeCourses() }
     private val showFull: () -> Unit = {
         val on = Display.isFullscreen()
@@ -141,7 +141,7 @@ class Launcher : Screen {
             add(el("div", "time", time))
             onclick = {
                 App.player.unlock()   // the tap itself lets the browser make sound
-                if (daily != null) App.go(App.floorPath(Piece.COMPOSITION, daily.name, 0, true))
+                App.withCourse { App.assets.store.daily()?.let { App.go(App.floorPath(Piece.COMPOSITION, it.name, 0, true)) } }
                 null
             }
         })
@@ -149,7 +149,7 @@ class Launcher : Screen {
             style.background = "var(--explore)"
             setAttribute("aria-label", Texts.EXPLORE)
             add(el("div", "mid") { add(el("div", "name", Texts.EXPLORE)); add(exploreIcon) })
-            onclick = { App.go("explore"); null }
+            onclick = { App.withCourse { App.go("explore") }; null }
         })
         root.add(tiles)
         root.appendChild(arrows)   // over everything, never taking a touch
@@ -290,7 +290,7 @@ class Explore : Screen {
     private val strips = ArrayList<RowStrip>()
     private val fits = ArrayList<() -> Unit>()     // each row with versions decides: pills, or the button with its list
     private var openList: HTMLElement? = null
-    private val onResize = { _: Event -> drawAll(); for (f in fits) f(); scrollBar() }
+    private val onResize = { _: Event -> layRows(); drawAll(); scrollBar() }
     private val onDocClick = { _: Event -> closeList() }
     private var first = true
 
@@ -311,7 +311,7 @@ class Explore : Screen {
         val line = el("div", "gline")
         line.add(el("button", "ghead") {
             add(el("span", "", title)); add(el("span", "tri"))
-            onclick = { open = !open; Prefs.put("explore_open_$key", open); refresh(); if (open) { drawAll(); for (f in fits) f() }; scrollBar(); null }
+            onclick = { open = !open; Prefs.put("explore_open_$key", open); refresh(); if (open) { layRows(); drawAll() }; scrollBar(); null }
         })
         // the page's own back button, on the first heading's line (the app leaves this to the phone's back button)
         if (first) {
@@ -326,6 +326,9 @@ class Explore : Screen {
         refresh()
         list.add(g)
     }
+
+    /** every row its pills or its button: before the pictures are drawn, because it decides how high the row is */
+    private fun layRows() { for (f in fits) f() }
 
     private fun closeList() { openList?.let { it.parentNode?.removeChild(it) }; openList = null }
 
@@ -465,8 +468,8 @@ class Explore : Screen {
     override fun attach() {
         window.addEventListener("resize", onResize)
         document.addEventListener("click", onDocClick)
+        layRows()
         for (rs in strips) draw(rs, recentre = true)
-        for (f in fits) f()
         scrollBar()
     }
     override fun detach() {

@@ -773,6 +773,42 @@ class DanceFloorTest {
         assertTrue(most < 4.0, "no foot moves further than this in 10 ms: $most cm")
     }
 
+    /** every dance of every course (2026-12-25): a swipe while it plays goes to each of its parts in turn, through a lead-in that
+     *  stands where the part begins (also where both dancers begin with the same foot, as in much of the Charleston) */
+    @Test fun everyPartOfEveryCourseCanBeSwipedTo() {
+        val courses = Courses.parse(File(assets, "courses.json").readText())
+        for (course in courses.all) {
+            val data = DanceData.parse(File(assets.parentFile, course.skeletons).readText()); val store = CompositionStore(File(assets.parentFile, course.compositions).readText())
+            for (c in store.compositions) {
+                val r = rig(c.name, data = data, store = store)
+                r.floor.playPause(); r.run(2500.0)
+                var parts = 0; var most = 0.0; var where = ""
+                while (parts < 200) {
+                    val before = r.player.plays; r.floor.swipe(true)
+                    if (!r.floor.playing || r.player.plays == before) break   // past the last part
+                    r.run(10.0); parts++
+                    var last = r.host.scene!!.feet; val title = r.host.scene!!.title
+                    assertTrue(title.contains(Texts.LEAD_IN_SUFFIX), "${course.name}, ${c.name}: a lead-in to part $parts: $title")
+                    r.run(2600.0) {   // the four beats of the lead-in and the first of the part
+                        val sc = r.host.scene!!
+                        for ((k, p) in sc.feet) { val m = kotlin.math.hypot(p.x - last[k]!!.x, p.y - last[k]!!.y); if (m > most) { most = m; where = "${sc.title}, $k on ${sc.count}" } }
+                        last = sc.feet
+                    }
+                    assertFalse(r.host.scene!!.title.contains(Texts.LEAD_IN_SUFFIX), "${course.name}, ${c.name}: the part has begun: ${r.host.scene!!.title}")
+                }
+                assertTrue(parts >= store.sequence(c).count { it.entryStart } - 2, "${course.name}, ${c.name}: $parts parts")
+                assertTrue(most < 12.0, "${course.name}, ${c.name}: no foot jumps when a part begins: $most cm in 10 ms ($where)")
+            }
+            // and every version of every element opens, steps and plays
+            for (name in data.names) for (i in data.variants(name).indices) {
+                val clock = Clock(); val host = Host(clock); val floor = DanceFloor(data, store, Piece.ELEMENT, name, i, false, Player(clock, 120.0), host)
+                assertNull(floor.error, "${course.name}: $name #$i"); floor.open()
+                val r = Rig(clock, host, Player(clock, 120.0), floor)
+                repeat(3) { floor.swipe(true); r.run(300.0) }; floor.playPause(); r.run(3000.0); assertTrue(floor.playing, "${course.name}: $name #$i plays on")
+            }
+        }
+    }
+
     /** the picture of a stop is taken before anybody goes on: a kick on 1& is still up when only she waits until 3 */
     @Test fun aStopStandsStillForBoth() {
         val r = rig("he goes on sooner", kind = Piece.ELEMENT, data = apart)

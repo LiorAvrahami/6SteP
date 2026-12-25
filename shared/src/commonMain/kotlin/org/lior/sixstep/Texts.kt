@@ -79,6 +79,7 @@ object Texts {
     fun act(kind: Kind?, jump: Boolean, both: Boolean = false): String? = when { kind == Kind.KICK -> KICK; kind == Kind.TOUCH -> TOUCH; jump -> JUMP; both -> BOTH; else -> null }
     const val DONE = "Done!"
     const val NOTHING_TO_SHOW = "nothing to show"
+    fun loadingCourse(name: String): String = "Loading $name…"   // the web front only: a course whose dances have not arrived yet
     const val LOADING_MUSIC = "Loading the music…"   // the web front only: a song that has not arrived yet
     const val FULL_SCREEN = "Full screen"            // the web front only
     const val LEAVE_FULL_SCREEN = "Leave the full screen"
