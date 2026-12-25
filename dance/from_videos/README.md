@@ -118,7 +118,8 @@ swivelling; here it belongs to the position. It stands in `positions.json` and i
 | The bring back: the right foot went behind the other one | Only the landing was written; the way there went round the wrong side, because face to face there was no room between them | "In front or behind" belongs to every crossing step; face to face is a foot's length apart in the Charleston |
 | The spins, the jump and the hallelujahs | Read three times, and still not what is danced | Out of the app; `TODO.md` says what the user told about them |
 
-One thing still differs from the class video: in the bring back the follower turns to the right there (seen on the stills of 15.9 to 16.9 s), and the user asked for a quarter to the left. The user's word counts; it is in the figure's notes.
+The bring back took one round more, with a drawing on the maintainer's picture: "the follower's right leg on the second beat should go further to the right ... leaving room for the left leg to just go down and not around". The right foot had landed so near that
+the left one had to go round it; the detour was drawn carefully, and it was the sign that the step before was wrong. (In the class video the follower turns to the right there, on the stills of 15.9 to 16.9 s; the user wants the turn to the left.)
 
 - **Which foot is free** decides everything in the Charleston: both often stand on the same foot, and a kick or a touch does not change it. Follow it through the whole dance.
 - Words alone are not enough: of 28 figures written from a description, 9 had a slip that the stills showed at once.
