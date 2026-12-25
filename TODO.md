@@ -65,6 +65,17 @@ down without doing it. When one is finished, move it to "Done" with the date and
 - On-device tempo stretching (`PlaybackParams`) as the small-APK alternative to the shipped tempo variants.
 - Elements not built yet: anything from `reversed_side`, the lead underarm pass from side by side.
 
+### Path points, so that the legs do not cross
+- **Added:** 2026-12-25, by the user, after the week 1 Charleston video: "your footwork here is phenominal. I would add points on the path so that the
+  legs don't intersect, but we can deal with that later."
+- **What:** `via` points on the drafts' steps wherever a foot's way crosses the dancer's other leg (`from_videos/paths.py` only keeps a foot from passing
+  through the other foot).
+
+### Fewer elements, with the user's names
+- **Added:** 2026-12-25, by the user: "You made way too many elements and they are very confusing. and their names are wrong."
+- **What:** they choose and name on a private page ("Pick the elements": clips of all three courses). Then: drop what they skip, merge clips with the same
+  name into one element, rename the rest, rebuild the daily exercises, release.
+
 ### The drafts from the class videos
 - **Added:** 2026-12-24, by the maintainer (the user: "I upload the videos to you and you make the footwork based on
   those videos").
