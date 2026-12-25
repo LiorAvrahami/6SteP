@@ -122,7 +122,13 @@ function clip(id,label){
   const c=clips[id],v=el('video',{loop:true,playsInline:true,preload:'none',poster:POSTERS[id],src:`v/${id}.mp4`,tabIndex:0});v.style.aspectRatio=c.w+'/'+c.h;v.setAttribute('aria-label','Play or pause '+label);
   const vid=el('div',{className:'vid'},v,el('span',{className:'play'})),box=el('div',{className:'clip'}),flip=()=>v.paused?v.play().catch(()=>{}):v.pause();
   v.onclick=flip;v.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
-  const jump=t=>{v.pause();const go=()=>{v.currentTime=Math.max(0,t+.04);tick()};if(v.readyState>0)go();else{v.addEventListener('loadedmetadata',go,{once:true});v.preload='auto';v.load()}};
+  const when=(e,ms)=>new Promise(r=>{v.addEventListener(e,r,{once:true});v.addEventListener('error',r,{once:true});setTimeout(r,ms)});
+  const jump=async t=>{v.pause();const to=Math.max(0,t+.04),go=async()=>{const s=when('seeked',1500);v.currentTime=to;await s};
+    if(!v.readyState){v.preload='auto';v.load();await when('loadedmetadata',9000)}
+    await go();
+    if(Math.abs(v.currentTime-to)>.15&&!v.src.startsWith('blob:'))try{   // a host that cannot hand out a part of a file: take the whole clip, then jump
+      const all=await(await fetch(v.getAttribute('src'))).blob();v.src=URL.createObjectURL(all);await when('loadedmetadata',5000);await go()}catch(e){}
+    tick()};
   let rows=[],cur=-1;const by=factor(lessonOf(id)),slot=el('div');rows=c.segs.map(s=>row(s,by,jump));
   function tick(){const t=v.currentTime;let i=0;c.segs.forEach((s,k)=>{if(t>=s.t0-.02)i=k});if(i!==cur){cur=i;slot.replaceChildren(rows[i])}rows[i].at(t)}
   let on=0;const loop=()=>{tick();on=v.paused?0:requestAnimationFrame(loop)};
