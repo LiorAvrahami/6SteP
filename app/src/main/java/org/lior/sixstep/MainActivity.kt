@@ -10,6 +10,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.View
+import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -88,6 +89,14 @@ class MainActivity : AppCompatActivity() {
         // the button opens the list, and so does the title: beside it, with the same outline, it looks like something to press
         courses = Courses.load(this)
         for (id in intArrayOf(R.id.course, R.id.logo)) findViewById<View>(id).setOnClickListener { chooseCourse() }
+        // on a very narrow screen the cap and the arrow shrink with their button, so that they stay clear of its edge
+        val button = findViewById<ViewGroup>(R.id.course)
+        button.post {
+            val k = button.width / Ui.dp(this, 64f)
+            if (k > 0f && k < 1f) for (i in 0 until button.childCount) button.getChildAt(i).let { v ->
+                v.layoutParams = v.layoutParams.also { p -> p.width = (p.width * k).toInt(); p.height = (p.height * k).toInt() }
+            }
+        }
         show(courses.chosen(this))
     }
 

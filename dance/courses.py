@@ -174,8 +174,9 @@ def build(course, data=None, doc=None):
     for e in every: names.setdefault(e['name'], len(names))
     every.sort(key=(lambda e: index[id(e)]) if course == main else (lambda e: (names[e['name']], index[id(e)])))
     subs = subs + [{**c, 'borrowed': True} for c in lent_subs]
-    states = dict(data['states'])
-    if course != main: states = {**{k: v for k, v in positions().items() if any(k in (e['start_state'], e['end_state']) for e in every)}, **states}
+    # the positions of the drafts only where the course dances them, also once they are the user's; theirs win
+    new = positions(); used = {k for e in every for k in (e['start_state'], e['end_state'])}
+    states = {k: v for k, v in {**new, **data['states']}.items() if k in used or k not in new}
     out = {**{k: v for k, v in data.items() if k != 'elements'}, 'states': states, 'elements': every}
 
     wrong = []

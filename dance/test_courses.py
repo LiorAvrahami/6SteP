@@ -18,6 +18,7 @@ def main():
     assert first['elements'] == base['elements'] and first_comps == comps and not left and not wrong, 'the first course is what the user made for it, and nothing else'
     def same_first(d, m, what):
         sk, co, left, wrong = courses.build(FIRST, d, m)
+        assert sk['states'] == first['states'], f'{what}: it has only the positions it dances: {list(sk["states"])}'
         assert not wrong and keys(sk, '!borrowed') == sorted(courses.key(e) for e in d['elements'] if courses.of(e) == FIRST) and co['compositions'] == comps['compositions'], f'{what}: {wrong}'
     def take(d, x, e, course, **changes):
         d['elements'].append({**{k: v for k, v in copy.deepcopy(e).items() if k not in ('source', 'notes')}, 'course': course, 'taken_from': x, **changes}); return d['elements'][-1]
