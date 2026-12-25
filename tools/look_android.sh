@@ -27,6 +27,15 @@ PY
   done
   echo "nothing to tap: $1"; adb exec-out screencap -p > "$OUT/99_missing.png"; exit 1
 }
+# swipe the list up until a text is on the screen
+scroll_to() {
+  for i in $(seq 1 25); do
+    adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1 || true
+    if adb exec-out cat /sdcard/window.xml | grep -q "text=\"${1#text:}\""; then echo "found ${1#text:}"; sleep 1; return 0; fi
+    adb shell input swipe 1300 850 1300 500 500; sleep 0.4
+  done
+  echo "not in the list: $1"
+}
 back() { adb shell input keyevent KEYCODE_BACK; sleep 1; }
 start() { adb shell am start -W -n $APP/.MainActivity > /dev/null; }
 
@@ -44,6 +53,14 @@ back; tap id:logo; tap "text:Lindy Hop course 2"; shot 07_course_2 2
 tap id:explore; shot 08_course_2_explore 3
 adb shell am force-stop $APP; start; shot 09_after_a_restart 4
 tap id:course; tap "text:Lindy Hop"; tap id:explore; shot 10_lindy_explore 3
+# the two hard cases of the explore page: a very large system text, and a narrow phone (640 dp) with the longest version button
+adb shell settings put system font_scale 2.0
+adb shell am force-stop $APP; start; sleep 3; tap id:course; tap text:Charleston; shot 11_large_text 2
+tap id:explore; sleep 2; scroll_to "text:Twenties Charleston, Rock Step End"; shot 12_large_text_explore
+adb shell settings put system font_scale 1.0; adb shell wm density 600
+adb shell am force-stop $APP; start; shot 13_narrow 4
+tap id:explore; sleep 2; scroll_to "text:Hand To Hand Charleston"; shot 14_narrow_explore
+adb shell wm density reset
 adb logcat -d -b crash > "$OUT/crashes.txt" || true
 grep -q "$APP" "$OUT/crashes.txt" && { echo "the app crashed:"; grep -m 30 "" "$OUT/crashes.txt"; exit 1; }
 echo "no crash"

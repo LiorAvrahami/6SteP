@@ -13,6 +13,7 @@ import org.lior.sixstep.StripPainter
 import org.lior.sixstep.Hint
 import org.lior.sixstep.Texts
 import org.lior.sixstep.Timeline
+import org.w3c.dom.CanvasRenderingContext2D
 import org.w3c.dom.Element
 import org.w3c.dom.HTMLCanvasElement
 import org.w3c.dom.HTMLElement
@@ -70,7 +71,7 @@ class Launcher : Screen {
     private val onResize = { _: Event -> if (helpOn) layoutHelp() }
     // the page's own fourth button: out of the full screen and back into it (user 2026-11-21: "it's fine that you
     // bring it back"). On a phone the page takes the full screen by itself at any tap (Display); this is the way out.
-    private val fullBtn = iconButton("maximize", Texts.FULL_SCREEN, "box press") { Display.toggle() }.also { it.style.background = "#fff" }
+    private val fullBtn = iconButton("maximize", Texts.FULL_SCREEN, "box press") { closeCourses(); Display.toggle() }.also { it.style.background = "#fff" }
     // the course button (user 2026-12-25) and its list: the courses, the one shown now in its colour
     private val courseBtn = el("button", "course box press") {
         title = Texts.CHOOSE_COURSE
@@ -78,6 +79,7 @@ class Launcher : Screen {
         add(icon("course")); add(icon("chevron_down").also { it.className = "down" })
     }
     private var courseList: HTMLElement? = null
+    private val which = el("div", "which", App.assets.course.name)
     private val onDocClick = { _: Event -> closeCourses() }
     private val showFull: () -> Unit = {
         val on = Display.isFullscreen()
@@ -110,7 +112,7 @@ class Launcher : Screen {
         courseBtn.onclick = { it.stopPropagation(); toggleCourses(); null }
         head.add(courseBtn)
         head.add(el("div", "logo box") {
-            add(el("div", "app", Texts.LOGO)); add(el("div", "which", course.name))
+            add(el("div", "app", Texts.LOGO)); add(which)
             onclick = { it.stopPropagation(); toggleCourses(); null }
         })
         side.add(head)
@@ -160,13 +162,14 @@ class Launcher : Screen {
         val l = el("div", "courses raised") { setAttribute("role", "menu") }
         for (c in App.assets.courses.all) l.add(el("button", if (c === App.assets.course) "on" else "", c.name) {
             setAttribute("role", "menuitem")
-            onclick = { it.stopPropagation(); closeCourses(); if (c !== App.assets.course) App.choose(c); null }
+            onclick = { it.stopPropagation(); closeCourses(); which.textContent = c.name; App.choose(c); null }   // the name at once; its colour and its dances when they are here
         })
         root.add(l); courseList = l
         courseBtn.setAttribute("aria-expanded", "true")
     }
 
     private fun setHelp(on: Boolean) {
+        closeCourses()
         helpOn = on
         helpPanel.hidden = !on
         stage.canvas.style.visibility = if (on) "hidden" else "visible"
@@ -331,21 +334,19 @@ class Explore : Screen {
         val name = el("div", "name press") { setAttribute("role", "button"); tabIndex = 0 }
         val col = el("div", "col")
         val heading = el("div", if (r.versions.size == 1) "t two" else "t", r.title)
-        val draft = el("span", "draft", Texts.DRAFT)   // the chosen version is a draft: read from a class video, not taken over by the user yet
-        heading.add(draft); col.add(heading)
+        col.add(heading)
         name.add(col)
         val canvas = document.createElement("canvas") as HTMLCanvasElement
         val rs = RowStrip(Stage(canvas), StripPainter(1.0).apply { cellsAcross = 3.0; separators = true }, 0)
         strips.add(rs)
         var chosen = Prefs.int(r.key, 0).coerceIn(0, r.versions.size - 1)
         val pills = ArrayList<HTMLElement>()
-        val chipText = el("span")
+        val chipFacing = el("div"); val chipFoot = el("div")   // the version button's two lines, each cut at the end where it is longer than its room
 
         fun show(i: Int) {
             chosen = i
             val ver = r.versions[i]
-            chipText.textContent = ver.facing + "\n" + ver.foot
-            draft.hidden = !ver.draft
+            chipFacing.textContent = ver.facing; chipFoot.textContent = ver.foot
             for ((k, p) in pills.withIndex()) if (k == i) p.classList.add("on") else p.classList.remove("on")
             rs.strip.cells = ver.cells
             rs.centre = model.centre(ver)
@@ -353,7 +354,7 @@ class Explore : Screen {
         }
         fun pick(i: Int) { Prefs.put(r.key, i); show(i) }
 
-        if (r.versions.size == 1) col.add(el("div", "f", r.versions[0].facing + " · " + r.versions[0].foot))
+        if (r.versions.size == 1) col.add(el("div", "f", r.versions[0].line))
         else {
             // option B: the versions as pills under the name, the one shown black with a tick
             val box = el("div", "pills")
@@ -368,7 +369,7 @@ class Explore : Screen {
             col.add(box)
             // option A, when the pills do not all fit beside the pictures: a raised button with a count badge, and a list
             val chip = el("div", "chip") { hidden = true }
-            val chipBox = el("button", "chipbox raised") { title = Texts.CHOOSE_VERSION; add(chipText); add(icon("chevron_down")) }
+            val chipBox = el("button", "chipbox raised") { title = Texts.CHOOSE_VERSION; add(el("span") { add(chipFacing); add(chipFoot) }); add(icon("chevron_down")) }
             chip.add(chipBox); chip.add(el("span", "count", r.versions.size.toString()))
             chipBox.onclick = { e ->
                 e.stopPropagation()
@@ -377,7 +378,7 @@ class Explore : Screen {
                 if (!was) {
                     val l = el("div", "verlist raised")
                     for ((i, ver) in r.versions.withIndex())
-                        l.add(el("button", if (i == chosen) "on" else "", ver.facing + " · " + ver.foot) { onclick = { ev -> ev.stopPropagation(); closeList(); pick(i); null } })
+                        l.add(el("button", if (i == chosen) "on" else "", ver.line) { onclick = { ev -> ev.stopPropagation(); closeList(); pick(i); null } })
                     chip.add(l); openList = l
                 }
                 null
@@ -386,8 +387,15 @@ class Explore : Screen {
             fits.add {
                 if (col.clientWidth > 0) {
                     box.hidden = false; chip.hidden = true
+                    col.style.minWidth = "0"
                     val fit = box.scrollWidth <= col.clientWidth
                     box.hidden = !fit; chip.hidden = fit
+                    // with the button nothing stands under the name: it may take two lines, and has the room for them before
+                    // the button's text has any more than it needs (up to half of the box on a narrow phone)
+                    if (fit) heading.classList.remove("two") else {
+                        heading.classList.add("two")
+                        col.style.minWidth = "${minOf(twoLineWidth(heading), (name.clientWidth - 36) / 2.0)}px"
+                    }
                 }
             }
         }
@@ -421,6 +429,15 @@ class Explore : Screen {
 
         show(chosen)
         return v
+    }
+
+    private val ruler = (document.createElement("canvas") as HTMLCanvasElement).getContext("2d") as CanvasRenderingContext2D
+    /** the least width in which a name goes on two lines, broken at a space */
+    private fun twoLineWidth(e: HTMLElement): Double {
+        val cs = window.getComputedStyle(e); ruler.font = "${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}"
+        val words = (e.textContent ?: "").split(' ')
+        fun w(part: List<String>) = ruler.measureText(part.joinToString(" ")).width
+        return (words.indices.minOfOrNull { k -> maxOf(w(words.take(k + 1)), w(words.drop(k + 1))) } ?: 0.0) + 2
     }
 
     private fun draw(rs: RowStrip, recentre: Boolean) {

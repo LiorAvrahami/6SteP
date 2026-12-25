@@ -510,9 +510,10 @@ def load_compositions(path=COMPOSITIONS):
     with open(path, encoding='utf-8') as f:
         return json.load(f)['compositions']
 
-def find_composition(name, path=COMPOSITIONS):
+def find_composition(name, path=COMPOSITIONS, course=None):
+    """the composition of this name; course: of this course ("" for the first one), where two courses have one of the same name"""
     for c in load_compositions(path):
-        if c['name'] == name:
+        if c['name'] == name and (course is None or c.get('course', '') == course):
             return c
     return None
 
@@ -596,16 +597,21 @@ def expand_annotations(entries, subs, _depth=0, _inside=()):
                 pending = None
     return out
 
+def blocks_for(comp, subs=None):
+    """The sub-compositions in the order in which a composition finds them: where two courses have one of the same name (dance/courses.py), the last
+    one counts, and that is its own course's."""
+    return sorted(subs if subs is not None else load_subs(), key=lambda s: s.get('course') == comp.get('course'))
+
 def composition_sequence(comp, subs=None):
     """The flat element list of a composition: its entries (sub-compositions and 'x N' expanded) repeated 'repeat' times."""
-    flat = expand_sequence(comp['elements'], subs if subs is not None else load_subs())
+    flat = expand_sequence(comp['elements'], blocks_for(comp, subs))
     return [el for el, _g, _e in flat] * int(comp.get('repeat', 1))
 
 def composition_groups(comp, subs=None):
-    flat = expand_sequence(comp['elements'], subs if subs is not None else load_subs())
+    flat = expand_sequence(comp['elements'], blocks_for(comp, subs))
     return [g for _el, g, _e in flat] * int(comp.get('repeat', 1))
 
 def composition_ends(comp, subs=None):
     """The pinned endings of the flat sequence (None where the composer chooses)."""
-    flat = expand_sequence(comp['elements'], subs if subs is not None else load_subs())
+    flat = expand_sequence(comp['elements'], blocks_for(comp, subs))
     return [en for _el, _g, en in flat] * int(comp.get('repeat', 1))

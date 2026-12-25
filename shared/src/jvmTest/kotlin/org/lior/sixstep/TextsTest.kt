@@ -22,7 +22,7 @@ class TextsTest {
         val pairs = mapOf(
             "app_name" to Texts.APP_NAME, "logo" to Texts.LOGO, "daily_exercise" to Texts.DAILY_EXERCISE, "explore" to Texts.EXPLORE,
             "heart" to Texts.HEART, "settings" to Texts.SETTINGS, "help" to Texts.HELP, "quick_recap" to Texts.QUICK_RECAP,
-            "choose_course" to Texts.CHOOSE_COURSE, "draft" to Texts.DRAFT,
+            "choose_course" to Texts.CHOOSE_COURSE,
             "help_daily" to Texts.HELP_DAILY, "help_explore" to Texts.HELP_EXPLORE,
             "elements" to Texts.ELEMENTS, "compositions" to Texts.COMPOSITIONS, "building_blocks" to Texts.BUILDING_BLOCKS,
             "choose_version" to Texts.CHOOSE_VERSION,

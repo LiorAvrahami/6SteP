@@ -10,9 +10,18 @@ class ExploreModel(data: DanceData, store: CompositionStore, course: Course) {
      *  (its other versions are building blocks) */
     class Pick(val name: String, val only: Set<Pair<String, String>>? = null)
 
-    /** one way to dance a row's piece: an element from one starting condition, or the one way of a block or composition */
-    class Version(val piece: Piece, val facing: String, val foot: String, val footShort: String, val cells: List<StepCell>,
-                  val startState: String, val endState: String, val draft: Boolean)
+    /** one way to dance a row's piece: an element from one starting condition, or the one way of a block or composition.
+     *  `facing`: where it starts and ends; `foot`, `footShort`: which feet begin it; a draft (read from a class video, and not
+     *  taken over by the user yet) says so at the start of its line, where it is never cut away. */
+    class Version(val piece: Piece, val facing: String, foot: String, footShort: String, val cells: List<StepCell>,
+                  val startState: String, val endState: String, val draft: Boolean) {
+        private val mark = if (draft) Texts.DRAFT + " · " else ""
+        /** all of it in one line: under a name, and in the list of the versions */
+        val line = "$mark$facing · $foot"
+        /** the second line of the version button and, short, of a pill; the first is `facing` */
+        val foot = mark + foot
+        val footShort = mark + footShort
+    }
 
     /** `key`: the name under which the version chosen is remembered */
     class Row(val name: String, val versions: List<Version>, val key: String) {

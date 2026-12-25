@@ -3,9 +3,10 @@ package org.lior.sixstep
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
+import android.text.Layout
 import android.text.SpannableString
 import android.text.Spanned
-import android.text.style.ForegroundColorSpan
+import android.text.TextUtils
 import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
@@ -84,7 +85,9 @@ class ExploreActivity : AppCompatActivity() {
         val nameBox = v.findViewById<View>(R.id.rowName)
         nameBox.background = Ui.box(this, Ui.ROW, 1f, 0f, Ui.ROW_EDGE, radiiDp = floatArrayOf(10f, 0f, 0f, 10f))
         val title = v.findViewById<TextView>(R.id.rowTitle)
-        if (versions.size == 1) { title.isSingleLine = false; title.maxLines = 2 }   // no pills under it: room for a long name
+        title.text = item.title
+        fun twoLines() { title.isSingleLine = false; title.maxLines = 2 }
+        if (versions.size == 1) twoLines()   // no pills under it: room for a long name
         val column = v.findViewById<View>(R.id.rowColumn)
         val facing = v.findViewById<TextView>(R.id.rowFacing)
         val pills = v.findViewById<LinearLayout>(R.id.rowPills)
@@ -97,12 +100,13 @@ class ExploreActivity : AppCompatActivity() {
         rows.add(row)
         var chosen = prefs.getInt(item.key, 0).coerceIn(0, versions.size - 1)
         val pillViews = ArrayList<TextView>()
+        var room = Float.MAX_VALUE   // px for the version button's two lines, each cut at the end where it is longer (the list has them whole)
+        fun chipLine(s: String): CharSequence = TextUtils.ellipsize(s, chipText.paint, room, TextUtils.TruncateAt.END)
 
         fun show(i: Int) {
             chosen = i
             val ver = versions[i]
-            title.text = if (ver.draft) draftTitle(item.title) else item.title
-            chipText.text = ver.facing + "\n" + ver.foot
+            chipText.text = TextUtils.concat(chipLine(ver.facing), "\n", chipLine(ver.foot))
             for ((k, p) in pillViews.withIndex()) stylePill(p, k == i)
             strip.cells = ver.cells
             row.centre = model.centre(ver)
@@ -111,7 +115,7 @@ class ExploreActivity : AppCompatActivity() {
         fun pick(i: Int) { prefs.edit().putInt(item.key, i).apply(); show(i) }
 
         if (versions.size == 1) {
-            facing.text = versions[0].facing + " · " + versions[0].foot
+            facing.text = versions[0].line
             facing.visibility = View.VISIBLE; pills.visibility = View.GONE
         } else {
             for ((i, ver) in versions.withIndex()) {
@@ -130,7 +134,7 @@ class ExploreActivity : AppCompatActivity() {
             chipBox.contentDescription = getString(R.string.choose_version)
             v.findViewById<TextView>(R.id.rowChipCount).let { c -> c.text = versions.size.toString(); c.background = Ui.box(this, Color.BLACK, 0f, 11f, ripple = false) }
             // the list under the button: the version shown tinted and bold, a tap on another chooses it
-            chipBox.setOnClickListener { Ui.list(this, chipBox, 300f, versions.map { it.facing + " · " + it.foot }, chosen, Ui.VERSION, 14f, atEnd = true) { pick(it) } }
+            chipBox.setOnClickListener { Ui.list(this, chipBox, 300f, versions.map { it.line }, chosen, Ui.VERSION, 14f, atEnd = true) { pick(it) } }
             // the pills when they all fit beside the strip, else the button (decided once the row has its width)
             column.addOnLayoutChangeListener(object : View.OnLayoutChangeListener {
                 override fun onLayoutChange(view: View, left: Int, top: Int, right: Int, bottom: Int, oldLeft: Int, oldTop: Int, oldRight: Int, oldBottom: Int) {
@@ -140,7 +144,15 @@ class ExploreActivity : AppCompatActivity() {
                     val fits = pills.measuredWidth <= right - left
                     view.post {
                         if (fits) pills.visibility = View.VISIBLE
-                        else { pills.visibility = View.GONE; chip.visibility = View.VISIBLE }
+                        else {
+                            // nothing stands under the name then: it may take two lines, and has the room for them before the
+                            // button's text has any more than it needs (up to half of the box on a narrow phone)
+                            pills.visibility = View.GONE; chip.visibility = View.VISIBLE; twoLines()
+                            val inside = nameBox.width - nameBox.paddingStart - nameBox.paddingEnd
+                            val besideText = dp(12f + 14f + 10f + 18f + 15f + 10f)   // the button's margins, paddings and arrow (explore_row.xml)
+                            room = (inside - minOf(twoLineWidth(title), inside / 2f) - besideText).coerceAtLeast(0f)
+                            show(chosen)
+                        }
                     }
                 }
             })
@@ -152,6 +164,13 @@ class ExploreActivity : AppCompatActivity() {
         return v
     }
 
+    /** the least width in which a name goes on two lines, broken at a space */
+    private fun twoLineWidth(t: TextView): Float {
+        val s = t.text; var best = Layout.getDesiredWidth(s, t.paint)
+        for (i in s.indices) if (s[i] == ' ') best = minOf(best, maxOf(Layout.getDesiredWidth(s, 0, i, t.paint), Layout.getDesiredWidth(s, i + 1, s.length, t.paint)))
+        return best + 1f
+    }
+
     /** a version pill: black with a tick when it is the one shown, outlined otherwise */
     private fun stylePill(p: TextView, selected: Boolean) {
         p.background = Ui.box(this, if (selected) Color.BLACK else Color.TRANSPARENT, 1.5f, 22f)
@@ -160,14 +179,6 @@ class ExploreActivity : AppCompatActivity() {
             DrawableCompat.setTint(it, Color.WHITE); it.setBounds(0, 0, dp(14f), dp(14f))
         }
         p.setCompoundDrawablesRelative(tick, null, null, null)
-    }
-
-    /** a name with "draft" after it, small: read from a class video, and not taken over by the user yet */
-    private fun draftTitle(name: String): CharSequence {
-        val s = SpannableString(name + "\u2002" + getString(R.string.draft))
-        s.setSpan(RelativeSizeSpan(0.65f), name.length, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        s.setSpan(ForegroundColorSpan(Color.rgb(0x5C, 0x44, 0x48)), name.length, s.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        return s
     }
 
     /** the dance floor, always on the first step: the start position (user 2026-10-28) */

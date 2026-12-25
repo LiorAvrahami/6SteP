@@ -19,12 +19,15 @@ elements in the same format as the user's own, which they look at in the editor 
    Optional: `words.json` in an event folder, `{"note": "...", "words": [{"w": "word", "t": second, "p": how sure}]}`; whisper `large-v3-turbo` with `language='he'` made the first ones.
 2. **Lay out the known drafts:** copy `dance/from_videos/drafts` to `WORK/drafts` and make `WORK/orders`. What is known already is recognised and not drawn again.
 3. **The whole process, one command** (Claude Code's Workflow tool; the first lines of `class_videos.js` explain the arguments):
-   `Workflow({scriptPath: "<project>/dance/from_videos/class_videos.js", args: {project, work, dances: [{event: "WORK/events/event01", folder: "week6_lindy", title: "Week 6 Lindy: ..."}]}})`
+   `Workflow({scriptPath: "<project>/dance/from_videos/class_videos.js", args: {project, work, dances: [{event: "WORK/events/event01", folder: "week6_lindy", title: "Week 6 Lindy: ...", course: "lindy2"}]}})`
+   `course`: which course of the app it is (`dance/courses.json`).
    Without that tool: one agent after the other with the same instructions, `WATCHER.md`, `WRITER.md`, `READER.md`, `CHECKER.md`.
 4. **Back into the project:** copy the new dances from `WORK/drafts` to `dance/from_videos/drafts` and run `python dance/from_videos/check_drafts.py`: no fault, and look at every `LOOK` line; `paths.py` on them says no foot runs over the other one.
 5. **The review video**, the class video beside the moving footwork: `python dance/from_videos/beside.py WORK/events/event01 dance/from_videos/drafts/week6_lindy/routine.json --out WORK/week6_lindy.mp4`.
    Look at it yourself, then send it to the user privately; never commit it.
-6. The user opens `python RunWeb.py`, page **from videos**: every dance with its figures, playing like their own; "take over" copies one figure, or the whole dance, into their elements.
+6. **Into the app, as drafts** (since 2026-12-25): `python tools/make_assets.py`, then a release. The app's course shows them, with "draft" after their names, until the user takes them over.
+   A new figure can also go into the course's daily exercise, `drafts/week_all_<course>/routine.json` (put together by the rules in the notes of the user's 3 minutes exercise; no seconds, because it is in no video).
+7. The user opens `python RunWeb.py`, page **from videos**: every dance with its figures, playing like their own; "take over" copies one figure, or the whole dance, into their elements.
 
 ## Who does what
 
@@ -85,7 +88,8 @@ Both lessons are in the instructions now: how the heel tells a step from a touch
 
 | File | Role |
 | --- | --- |
-| `drafts/<dance>/` | the drafts, one element per file, and `routine.json`: the dance's running order with the seconds in the video, and the whole dance as a composition |
+| `drafts/<dance>/` | the drafts, one element per file, and `routine.json`: which course it is, the dance's running order with the seconds in the video, and the whole dance as a composition |
+| `drafts/week_all_<course>/` | the proposed daily exercise of a new course |
 | `positions.json` | three positions the Charleston needs and the user does not have yet: hand to hand, facing offset, apart. They come along when a draft is taken over |
 | `class_videos.js` | the whole process |
 | `WATCHER.md`, `WRITER.md`, `READER.md`, `CHECKER.md`, `examples/` | the agents' instructions; the examples are two of the user's own figures as they were measured |

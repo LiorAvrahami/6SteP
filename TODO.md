@@ -68,8 +68,9 @@ down without doing it. When one is finished, move it to "Done" with the date and
 ### The drafts from the class videos
 - **Added:** 2026-12-24, by the maintainer (the user: "I upload the videos to you and you make the footwork based on
   those videos").
-- **What:** the user looks at the 53 drafts of ten dances (editor, page "from videos") and takes over what they want.
-- **Then:** run `tools/make_assets.py`, so that the app gets them, and release; correct `READER.md` where the user moved
+- **What:** the user looks at the 53 drafts of ten dances and the two daily exercises (in the app, or in the editor, page "from videos") and takes over what they
+  want. The app shows them already, marked "draft" (v87).
+- **Then:** run `tools/make_assets.py` and release, so that the mark goes; correct `READER.md` where the user moved
   things again and again (the house style is theirs).
 
 ### The Android app takes its screens' drawing from the shared engine
@@ -78,7 +79,7 @@ down without doing it. When one is finished, move it to "Done" with the date and
   its screen (a `FloorHost`), `Playback` its `FloorPlayer`. That switch was compiled on GitHub and read through, never
   run on a phone by the maintainer: if the Android dance floor behaves oddly, look there first.
 - **What is left:** `FloorView` and `StepStrip` still hold their own copies of the drawing that `shared/` has
-  (`FeetPainter`, `FloorPicture`, `StripPainter`), and `ExploreActivity` its own copy of `ExploreModel`. Switch them
+  (`FeetPainter`, `FloorPicture`, `StripPainter`). (`ExploreActivity` runs on the shared `ExploreModel` since v87.) Switch them
   over, so that a change is made once: an Android `Draw` on `Canvas`, the views as thin shells. The sound last
   (handover section 10).
 - **Context:** until this is done, a change to the floor's drawing or to the explore list has to be made in both
@@ -105,6 +106,9 @@ down without doing it. When one is finished, move it to "Done" with the date and
 
 ## Done
 
+- **2026-12-25, v87:** the courses kept apart: a button with a graduation cap in the main page's top left corner chooses between Charleston, Lindy
+  Hop and Lindy Hop course 2; the title smaller, with the course's name; each course has its own dances, daily exercise and quick recap; the
+  drafts from the class videos are in the two new ones, marked "draft".
 - **2026-12-24, the editor (no release):** the page "from videos", with the footwork read from ten class videos to look at,
   play and take over; `dance/from_videos/` does the next videos.
 - **2026-12-24, v85:** where two figures join, a foot left behind by half a turn on the spot no longer turns the next one;

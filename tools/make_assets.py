@@ -45,9 +45,13 @@ _doc_courses = _courses.load()
 _unknown = sorted({c for c in [e.get('course') for e in _data['elements']] + [c.get('course') for c in _doc.get('compositions', []) + _subs] if c and c not in _courses.ids()})
 if _unknown:
     _sys.exit(f'REFUSING: no such course (dance/courses.json): {", ".join(_unknown)}')
+_built = {c['id']: _courses.build(c['id']) for c in _doc_courses['courses']}
+_wrong = [f"{c['name']}: {x}" for c in _doc_courses['courses'] for x in _built[c['id']][3]]
+if _wrong:
+    _sys.exit('REFUSING: the app would not dance what the editor dances (nothing was written):\n  ' + '\n  '.join(_wrong))
 _listed = []
 for _c in _doc_courses['courses']:
-    _sk, _co, _left = _courses.build(_c['id'])
+    _sk, _co, _left, _ = _built[_c['id']]
     _main = _c['id'] == _doc_courses['default']; _dir = 'dance' if _main else 'dance/' + _c['id']
     os.makedirs(os.path.join(A, _dir), exist_ok=True)
     with open(os.path.join(A, _dir, 'skeletons.json'), 'w', encoding='utf-8') as _f:
@@ -58,10 +62,12 @@ for _c in _doc_courses['courses']:
         with open(os.path.join(A, _dir, 'compositions.json'), 'w', encoding='utf-8') as _f:
             json.dump(_co, _f, indent=1, ensure_ascii=False); _f.write('\n')
     for _x in _left:
-        print(f"  warning: {_c['name']}: a draft that can no longer be danced stays out: {_x}")
+        print(f"  warning: {_c['name']}: a draft dance that no longer fits together stays out: {_x}")
     _listed.append({**{k: _c[k] for k in ('id', 'name', 'color', 'elements') if k in _c}, 'skeletons': _dir + '/skeletons.json', 'compositions': _dir + '/compositions.json'})
 with open(os.path.join(A, 'dance', 'courses.json'), 'w', encoding='utf-8') as _f:
     json.dump({'default': _doc_courses['default'], 'courses': _listed}, _f, indent=1, ensure_ascii=False); _f.write('\n')
+for _d in os.listdir(os.path.join(A, 'dance')):   # the folder of a course that is gone, or has another id now
+    if _d not in _courses.ids() and os.path.exists(os.path.join(A, 'dance', _d, 'skeletons.json')): shutil.rmtree(os.path.join(A, 'dance', _d))
 
 # ---- music and beat grids
 # The order here is the order the songs are stored in, and so the order "Play all" goes through them: it starts with the

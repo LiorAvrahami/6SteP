@@ -47,9 +47,10 @@ const DRAFTS = (() => {
   const tap = { name: 'tap', start_state: 'side', end_state: 'side', beats: 1, leader_free_start: 'L', source: 'class 2', notes: '', hands: [], winding: true, steps: [s('1', 'L', 'L', 0, 20, 0, 'touch'), s('1', 'F', 'R', 54, 20, 0, 'touch')] };
   const circle = copy('circle'); circle.steps[0].x += 5;
   return { states: { hand_to_hand: { desc: 'right side to right side', feet: { 'L.L': [0, 0, 0], 'L.R': [20, 0, 0], 'F.L': [54, -26, 180], 'F.R': [34, -26, 180] }, leader_free: 'R', hands: ['LR-FR'] } },
-    dances: [{ title: 'Class 1', course: 'second', figures: [{ e: copy('triple step'), at: [3] }, { e: past, at: [12.3, 75], file: 'walk_past.json' }], compositions: [{ name: 'Class 1', start_state: 'side', repeat: 1, elements: ['triple step', 'walk past'], notes: '' }] },
+    dances: [{ title: 'Class 1', course: 'second', figures: [{ e: copy('triple step'), at: [3] }, { e: past, at: [12.3, 75], file: 'walk_past.json' }], compositions: [{ name: 'Class 1', start_state: 'side', repeat: 1, elements: ['say: hello', 'triple step', '(walk past x2 → hand_to_hand)'], notes: '', dances: [[], [null], ['walk_past.json', 'walk_past.json']] }] },
       { title: 'Class 2', figures: [{ e: circle, at: [5] }, { e: tap, at: [null] }], compositions: [] }] };
 })();
+let strictCompose = false;   // the fake server composes only what is on its disk
 const COURSES = { default: 'first', courses: [{ id: 'second', name: 'Second course' }, { id: 'first', name: 'First course' }] };
 const fetch = async (url, opts) => {
   if (url === '/api/courses') return { ok: true, json: async () => JSON.parse(JSON.stringify(COURSES)) };
@@ -65,6 +66,8 @@ const fetch = async (url, opts) => {
       return { ok: true, json: async () => ({ steps: [], start: {}, start_hands: [], end_state: 'side', end_free: 'R', length: 2, errors: [],
         elements: [{ name: 'triple step', start: 0, beats: 2, start_state: 'side', end_state: /facing/.test(req.elements[0]) ? 'facing' : 'side', free: 'L', end_free: 'R', end_options: ['side', 'facing'] }] }) };
     // a tiny fake for drafts: one element per entry, no geometry
+    if (strictCompose) { const disk = new Set((saved || JSON.parse(fs.readFileSync(path.join(__dirname, 'skeletons_fixture.json'), 'utf8'))).elements.map(e => e.name)), blocks = new Set(req.sub_compositions.map(s => s.name));
+      const gone = req.elements.filter(t => !/^say:/.test(t)).map(t => t.replace(/^\(|\)$/g, '').replace(/ *→.*$/, '').replace(/ x\d+$/, '')).filter(n => !disk.has(n) && !blocks.has(n)); return { ok: true, json: async () => ({ steps: [], elements: [], start: {}, start_hands: [], end_state: req.start_state, end_free: 'L', length: 0, errors: gone.map(n => `no skeleton for '${n}'`) }) }; }
     const st = req.start_state; const errs = req.elements.includes('circle') && st === 'side' ? ["no skeleton for 'circle' starting from state 'side'; stopping"] : [];
     return { ok: true, json: async () => ({ steps: [], elements: [], start: {}, start_hands: [], end_state: st, end_free: 'L', length: 0, errors: errs }) }; }
   if (url === '/api/save') { saved = JSON.parse(opts.body); saves.push('elements'); return { ok: true, text: async () => 'saved' }; }
@@ -636,7 +639,15 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     saves.length = 0; $('takeDance').dispatch('click', {}); await tick(100);
     assert(saves.join() === 'elements,compositions' && E.data.elements.some(e => e.name === 'walk past') && E.comps.length === nComps + 1 && savedComps.compositions.some(c => c.name === 'Class 1' && c.course === 'second' && c.taken_from === 'Class 1'), '"take over the whole dance" saves the missing figures, then the dance as a composition: ' + saves.join());
     assert($('takeDance').disabled && /in your compositions as "Class 1"/.test($('status').textContent), 'and says so: ' + $('status').textContent);
-    undoBtn(); await tick(100); assert(names() === before && E.comps.length === nComps && !savedComps.compositions.some(c => c.name === 'Class 1'), 'undo takes the whole dance back');
+    E.comps.find(c => c.name === 'Class 1').name = 'my own name for it';
+    undoBtn(); await tick(100); assert(names() === before && E.comps.length === nComps && !savedComps.compositions.some(c => c.taken_from === 'Class 1'), 'undo takes the whole dance back, also when it has got another name');
+    // a figure taken over first and renamed: the dance comes with the new name, whatever stands round it in its entry
+    strictCompose = true; show(1); $('takeDraft').dispatch('click', {}); await tick(100); E.data.elements[E.data.elements.length - 1].name = 'strut';
+    $('takeDance').dispatch('click', {}); await tick(100); $('takeDance').dispatch('click', {}); await tick(100);
+    assert(E.comps.length === nComps, 'a dance that cannot be danced (the new name is not saved yet) does not go into the compositions'); assert(/is not taken over: it cannot be danced with your figures \(no skeleton for 'strut'\)/.test($('status').textContent), 'and the page says why: ' + $('status').textContent);
+    saved.elements.push({ name: 'strut' }); show(1); $('takeDance').dispatch('click', {}); await tick(100);
+    assert(JSON.stringify(E.comps[E.comps.length - 1].elements) === JSON.stringify(['say: hello', 'triple step', '(strut x2 → hand_to_hand)']) && !('dances' in E.comps[E.comps.length - 1]), 'a dance names the figure as the user does: ' + JSON.stringify(E.comps[E.comps.length - 1].elements));
+    undoBtn(); await tick(100); undoBtn(); await tick(100); undoBtn(); await tick(100); undoBtn(); await tick(100); strictCompose = false; assert(names() === before && E.comps.length === nComps, 'and all of it back: ' + E.comps.length);
     const circles = () => JSON.stringify(E.data.elements.filter(e => e.name === 'circle')), was2 = circles(); show(2);
     assert(/yours is different and stays as it is/.test(words()) && $('takeDraft').disabled && !$('takeDance').disabled, 'a figure the user dances differently: ' + words());
     saves.length = 0; $('takeDance').dispatch('click', {}); await tick(100);
@@ -649,6 +660,12 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     show(3); $('play').dispatch('click', {}); await tick(100); const req = composeCalls.slice(m).find(c => c.pad);
     assert(req && req.drafts === true && req.elements[0] === 'tap', 'play asks for the draft, not for an element of the user\'s'); if ($('play').textContent === 'stop') $('play').dispatch('click', {}); delete window.AudioContext;
     rendered = null; $('render').dispatch('click', {}); await tick(50); assert(rendered === null && /take it over first/.test($('status').textContent), '"render video" says to take it over first'); }
+  // ---- an element renamed or deleted: the page names the dances that this breaks, in every course
+  { els['modeElements'].dispatch('click', {}); strictCompose = true; saved = { elements: JSON.parse(JSON.stringify(E.data.elements)) }; const n = E.comps.length, name = 'lead underarm pass'; E.comps.push({ name: 'a dance', course: 'second', start_state: 'facing', repeat: 1, elements: [name + ' x2'], notes: '' });
+    const at = nm => els['element'].dispatch('change', { target: { value: nm } }), form = (nm, e) => { $('editElem').dispatch('click', {}); $('feName').value = nm; $('feStart').value = e.start_state; $('feFree').value = e.leader_free_start; $('feEnd').value = e.end_state; $('feCourse').value = 'first'; $('feOk').dispatch('click', {}); };
+    const all = E.data.elements.filter(e => e.name === name).length; at(name); for (let i = 0; i < all; i++) { at(name); form('changed places', E.elem()); await tick(700); }
+    assert(/no longer be danced: .*\ba dance\b/.test($('status').textContent), 'renaming the last of its versions names the dance: ' + $('status').textContent); for (let i = 0; i < all; i++) { document.dispatchKey({ key: 'z', ctrlKey: true }); await tick(500); }
+    assert(E.data.elements.filter(e => e.name === name).length === all, 'and back'); E.comps.splice(n, 1); strictCompose = false; }
   // ---- the course of an element and of a composition (the app keeps the courses apart)
   { els['modeElements'].dispatch('click', {}); els['element'].dispatch('change', { target: { value: 'rock step' } }); const cur = E.elem(), was = JSON.stringify(cur);
     assert(!('course' in cur), 'an element of the first course does not say so');

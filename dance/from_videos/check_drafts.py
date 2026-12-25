@@ -1,6 +1,7 @@
 """Checks the drafts of all the dances: python dance/from_videos/check_drafts.py [folder, else dance/from_videos/drafts] [--list]
 
-Every figure keeps the rules of dance/check.py; its file has the name the editor would give it, and no file of the user's has that name;
+Every figure keeps the rules of dance/check.py; its file has the name the editor would give it, and no file of the user's has that name (but
+the element that they made of it, by taking it over);
 every dance's running order fits together from its first figure to its last, with the beats it takes in the video; its composition (what
 the editor's "take over the whole dance" gives the user) is the same dance; and no draft lies there that nobody dances; every dance says which course it is. Exit 1 on any fault.
 LOOK is no fault: a join that turns the couple by more than 25 degrees, because a free foot is left far from where it would stand beside
@@ -21,7 +22,7 @@ def main():
         return
     dances = sorted(glob.glob(os.path.join(top, '*', 'routine.json')))
     if not dances: sys.exit(f'no dance in {top}')
-    data = beside.load_data(os.path.dirname(dances[0])); own = {model.element_file(e) for e in model.load()['elements']}; seen = {}
+    data = beside.load_data(os.path.dirname(dances[0])); own = {model.element_file(e) for e in model.load()['elements'] if e.get('taken_from') != model.element_file(e)}; seen = {}
     key = lambda e: (e['name'], e['start_state'], e['end_state'])
     for r in dances:
         d = os.path.dirname(r); dance = os.path.basename(d); course = json.load(open(r, encoding='utf-8')).get('course')

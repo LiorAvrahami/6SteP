@@ -249,7 +249,7 @@ commit (there is no diff step any more: the editor's file is the only version). 
   `Audio.kt` (`BeatGrid` with `beatAt`/`beatSeconds` interpolating the non-uniform beats and `scaled(tempo)`, `Track`
   and `TrackVariant`, the clocks, `Metronome`, `Speaker`, `MusicPlayer`), `Playback.kt` (the music plan and the playing: made
   from scratch at every play, see Clocks), `Ui.kt` (the draft's colours, outlined boxes), and the activities: `MainActivity`
-  (the launcher; keep the class name, home-screen shortcuts point at it), `DanceFloorActivity` (extras `kind`
+  (the launcher; keep the class name, home-screen shortcuts point at it), `DanceFloorActivity` (extras `course`, `kind`
   element|block|composition, `name`, `variant`, `autoplay`; it always opens on the first step; since 2026-11-21 it is
   only the screen of the shared `DanceFloor`, see section 10), `ExploreActivity`, `HeartActivity` (the note and the
   email button; the website and the beer buttons are built but hidden since 2026-11-21, when the user wanted them
@@ -340,6 +340,8 @@ commit (there is no diff step any more: the editor's file is the only version). 
   in black. Elements and building blocks loop: chained to about 1200 beats when they close on themselves
   (`chainedLoop`), otherwise from the start position again after 2 beats (an even period keeps the music's bars). The
   daily exercise opens playing; everything else opens standing on its first step, the bars away (since v72; with them shown until then). The system bars are hidden on the floor.
+- **The course button** (since v87; the user, 2026-12-25: "at the top left where it's written 6-step, make that smaller. And
+  in the corner, the top left corner, add some icon that denotes selecting between the different courses"): section 12.
 - **Launcher.** The daily exercise's tile shows how long it takes (its beats plus a 4-beat count-in at the chosen song's
   tempo and offset; the first song's for "play all"; the songs' average for shuffle: `MusicPlan.startTempo`); the little floor dances the "quick recap" at 1.5 times that
   tempo (user 2026-10-28: "all the elements that we learned one after the other without repetitions": made in the app
@@ -365,7 +367,7 @@ commit (there is no diff step any more: the editor's file is the only version). 
   the main page, make it a bit wider ... the right column, which is the daily exercise and the explore buttons ... a
   bit less wide"): the app's four small buttons are as wide as its three were (51 parts would do), and the web page's
   five a little wider than its four (65 to 72 px on a phone 831 px wide, 73 to 81 at 915, 57 to 62 at 740).
-- **Explore.** Groups Elements (the user's list and order, `ExploreActivity.ELEMENTS`, 2026-10-29: elements and
+- **Explore.** Groups Elements (the user's list and order, since v87 in `dance/courses.json`, 2026-10-29: elements and
   sub-compositions alike, only the page's grouping), Compositions (plus the quick recap, which `CompositionStore` makes
   from the daily exercise and never saves) and Building Blocks (everything else). One row per element; its versions
   (starting conditions) are pills under the name when they all fit, otherwise a raised button with a count badge that
@@ -800,8 +802,8 @@ github pages"). The web version is at **https://lioravrahami.github.io/6SteP/**.
   once): `Draw` (the canvas interface), `FeetPainter`, `FloorPicture` (the floor and its camera), `StripPainter`,
   `MusicPlan` (the music laid along the dance) and `DrumPattern`, `ExploreModel`, `Texts`. They are ports of the
   Android classes as they stood on 2026-11-20 (`FloorView.kt`, `StepStrip.kt`, the plan inside `Playback.kt`,
-  `ExploreActivity.kt`). **Until the Android app is switched over, a change to the dance floor's drawing, to the
-  explore list or to the music plan has to be made in both places.** Next: `FloorView` and `StepStrip` drawing
+  `ExploreActivity.kt`). **Until the Android app is switched over, a change to the dance floor's drawing or to
+  the music plan has to be made in both places** (the explore list is shared since v87). Next: `FloorView` and `StepStrip` drawing
   through an Android `Draw`; the sound last and carefully (the Android `Playback` is tuned to `MediaPlayer`; the web
   player is a separate, simpler class because a browser can start a sound at an exact time).
 - **The web front** (`web/src/jsMain`): `Main.kt` (the screens by the address's "#" part), `Screens.kt` (launcher,
@@ -1037,8 +1039,9 @@ any of this.
   you shouldn't train a model": Claude agents look at stills. Transcripts help at most. The GT videos are for practice and
   test, the others for drafts.
 - **Drafts are not elements.** Rule 3 of section 2 stands: what an agent reads from a video goes to
-  `dance/from_videos/drafts/`, and becomes the user's only by their click in the editor (page "from videos"). Do not ship a
-  draft in the app before that.
+  `dance/from_videos/drafts/`, and becomes the user's only by their click in the editor (page "from videos"). The app shows
+  them since v87 all the same, in the two new courses only and marked "draft" (section 12): the maintainer's guess, told the
+  user, who had asked for these courses in the app while all of their footwork was still drafts.
 - **The videos show people, and this repository is public:** no video and no still of one goes into it, nor to any service.
   Work on them outside the project folder. The review videos (`beside.py`) go to the user directly.
 - **The Charleston in the data** ("on a beat, like you move the leg, but you don't transfer your weight to it"): since v84
@@ -1048,7 +1051,30 @@ any of this.
   compare themselves with. Change all three together. v85: a figure's end is measured from the foot that carries the weight, and a
   foot left behind by half a turn on the spot no longer turns the next figure.
 - **State:** 53 drafts for the ten dances wait for the user's eye, with three positions they do not have yet (hand to hand,
-  facing offset, apart: `dance/from_videos/positions.json`). The app shows none of it until something is taken over and
-  `tools/make_assets.py` has been run.
+  facing offset, apart: `dance/from_videos/positions.json`). When something was taken over, `tools/make_assets.py` and a
+  release take the word "draft" away in the app.
 - **The maintainer's guesses, for the user to correct:** how large a kick and a touch are drawn (40 cm in front, 32 behind;
   28 for a touch), the three positions, and the names of the new figures.
+
+## 12. The courses (2026-12-25, v87)
+
+The user: "In the app, I want separation between the courses ... And so this changes between Charleston, Lindy Hop, and Lindy
+Hop course 2. Like it's best to have separation between the courses."
+
+- **The data** (`dance/README.md`, "Courses"): `dance/courses.json` names the courses, `dance/courses.py` builds each one's own
+  skeletons and compositions, `tools/make_assets.py` writes them: the first course's under the old names
+  (`assets/dance/skeletons.json`, `compositions.json`), the others' in a folder of their own, and `courses.json` that lists them.
+  Nothing that is added to one course can change another; the first one was the same to the byte before and after.
+- **The engine** (`shared/`): `Courses` and `Course`; `ExploreModel` lists one course; `Element.draft`, `borrowed`.
+- **The launcher:** in the corner a button with Lucide's graduation cap and an arrow, as wide as the heart below it; beside it the title, 26 instead of 40,
+  with the course's name under it; both in the course's colour (yellow is the user's own from their draft; peach and light green are the
+  maintainer's). A tap on either opens the list. The cap was chosen by a blind test: five fresh viewers, one icon each (cap, books, open book,
+  layers, signpost); the cap alone was read as "choose a course", and all five wondered whether the title can be tapped too, so it can. The choice is remembered (`Courses.PREF`,
+  "course"), and everything the app shows is that course's. Explore has the course's name at the top right.
+- **The web page:** an address names its course when that is not the first one (`#charleston/explore`), so that it always leads to the same page; the other courses'
+  files come quietly after the start.
+- **The Android app:** `Ui.list` is the one list under a button (this one and Explore's versions); `ExploreActivity` runs on the shared `ExploreModel`.
+- **Seeing the Android app without a phone:** `.github/workflows/look.yml` starts it on an emulator, `tools/look_android.sh` taps through it, `tools/look_get.py`
+  fetches the pictures (by hand: `gh api -X POST repos/LiorAvrahami/6SteP/actions/workflows/look.yml/dispatches -f ref=main`; on a working branch, a change to one of the two files starts it).
+- **The maintainer's guesses, for the user to correct:** the drafts shown in the app; the daily exercises of the two new courses (`dance/from_videos/drafts/week_all_*`,
+  put together by the rules in the notes of the 3 minutes exercise); the colours.

@@ -50,11 +50,14 @@ object App {
     /** the pages that show a course's dances */
     private fun ofCourse(path: String): Boolean = path.substringBefore('/') in setOf("explore", "floor")
 
-    /** the launcher's menu: another course, on the launcher */
+    /** the launcher's menu: another course, on the launcher. Only the latest choice counts: one that is still waiting for
+     *  its dances is given up when the listener chooses again (also the course that is shown) or goes to another page. */
     fun choose(c: Course) {
-        assets.use(c) { failed ->
+        val n = ++routes
+        if (c === assets.course && window.location.hash.length <= 1) return   // it is there already
+        assets.use(c, { n == routes }) { failed ->
+            if (window.location.hash.length > 1) window.location.hash = "" else show(listOf(""))   // a changed address calls route by itself
             if (failed != null) toast(unread(failed))
-            else if (window.location.hash.length > 1) window.location.hash = "" else route()   // a changed address calls route by itself
         }
     }
 
@@ -70,13 +73,14 @@ object App {
         val wanted = named ?: if (ofCourse(path)) assets.courses.main else assets.course
         val n = ++routes
         if (wanted === assets.course) { show(parts); return }
-        assets.use(wanted) { failed ->
-            if (n != routes) return@use     // the listener has gone on to another page meanwhile
+        assets.use(wanted, { n == routes }) { failed ->
+            // what cannot be read: the launcher, and its address in the place of the one that failed, so that no way back leads there
+            if (failed != null) window.history.replaceState(null, "", "#")
             show(if (failed == null) parts else listOf(""))
             if (failed != null) toast(unread(failed))
         }
     }
-    private var routes = 0
+    private var routes = 0     // which page was asked for last: what an earlier one was still waiting for is given up
 
     private fun show(parts: List<String>) {
         val next: Screen = when {

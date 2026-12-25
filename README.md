@@ -30,7 +30,8 @@ dancers' feet, and every element, building block and composition to step through
 - `.github/workflows/check.yml` builds a working branch (`claude/**`) without publishing anything; `build.yml` builds
   `main`: the tests, the signed APK as a release, and the web front to the `gh-pages` branch.
 
-The dance data (`app/src/main/assets/dance/`) comes from the Swing5 project's skeletons and compositions. A shipped
+The dance data (`app/src/main/assets/dance/`) comes from the Swing5 project's skeletons and compositions. Each course has its own files
+there (`dance/courses.json`, `dance/courses.py`; `courses.json` lists them for the app). A shipped
 composition carries a `revision`; a newer revision replaces the copy on the phone unless the user edited that copy there
 (the phone has no composition editor since the 2026-10-28 redesign; copies edited before still load).
 An entry of a composition in parentheses, such as `(recapture underarm pass)`, is quiet: danced, but not announced and
@@ -38,6 +39,8 @@ not a stop for the swipes (a bridge between two elements that do not fit togethe
 
 ## The screens (the user's layout draft, `design/app_layout.free`, 2026-10-28)
 
+- **Courses** (since 2026-12-25): the button in the launcher's top left corner chooses the course, Charleston, Lindy Hop or Lindy Hop course 2; everything the app shows
+  is that course's, and nothing of the others. A dance marked "draft" was read from a class video and is still to be checked.
 - **Launcher**: the daily exercise (with how long it takes at the chosen song and tempo), explore, and a little floor that
   dances the "quick recap" (every element once, in the order they were learned) at 1.5 times its speed; the heart (thanks and links), settings, help (two explanations
   with arrows where the little floor is), and share ("Share this app with this QR code!", the web page's address as a QR

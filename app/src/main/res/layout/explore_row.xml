@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- a row of the explore page (the user's choice, 2026-10-29): the piece's name, and under it its versions as pills when
      they all fit (option B), otherwise a button at the right of the name with a count badge that opens a list (option A);
-     a piece with one version shows where it starts and ends as plain text. Then its strip of three step pictures. -->
+     a piece with one version shows where it starts and ends as plain text. Then its strip of three step pictures.
+     The row is 92 dp high, and higher only where a large system text needs it. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="92dp"
+    android:layout_height="wrap_content"
+    android:minHeight="92dp"
     android:layout_marginStart="20dp"
     android:layout_marginBottom="12dp"
     android:clipChildren="false"
@@ -22,7 +24,9 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="20dp"
-        android:paddingEnd="16dp">
+        android:paddingTop="3dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="3dp">
 
         <LinearLayout
             android:id="@+id/rowColumn"

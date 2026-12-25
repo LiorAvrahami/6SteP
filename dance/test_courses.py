@@ -1,42 +1,70 @@
-"""The courses stay apart, whatever the user takes over: python dance/test_courses.py (nothing is written)"""
+"""The courses stay apart, whatever the user takes over, renames, moves or makes: python dance/test_courses.py (nothing is written)
+
+It starts from the user's first course as it is on disk and does the rest itself, so it says the same before and after they have taken drafts over."""
 import copy, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import courses, model
 
+FIRST = courses.load()['default']
+
 
 def main():
-    data, doc = model.load(), courses._read(model.COMPOSITIONS); first = courses.load()['default']
-    names = lambda sk, **w: sorted((e['name'], e['start_state'], e['end_state']) for e in sk['elements'] if all(bool(e.get(k)) == v for k, v in w.items()))
-    mine = sorted((e['name'], e['start_state'], e['end_state']) for e in data['elements'] if courses.of(e) == first)
-    sk, co, left = courses.build(first)
-    assert names(sk) == mine and not left, 'the first course is the elements the user made for it, and nothing else'
-    assert not any(e.get('draft') or e.get('borrowed') for e in sk['elements']) and not any(c.get('draft') for c in co['compositions'])
+    on_disk, doc = model.load(), courses._read(model.COMPOSITIONS)
+    own = lambda things: [copy.deepcopy(x) for x in things if courses.of(x) == FIRST and not x.get('taken_from')]
+    base = {**on_disk, 'elements': own(on_disk['elements']), 'states': {**courses.positions(), **on_disk['states']}}
+    comps = {**doc, 'compositions': own(doc['compositions']), 'sub_compositions': own(doc.get('sub_compositions', []))}
+    keys = lambda sk, *marks: sorted(courses.key(e) for e in sk['elements'] if all(bool(e.get(m.strip('!'))) != m.startswith('!') for m in marks))
+    first, first_comps, left, wrong = courses.build(FIRST, base, comps)
+    assert first['elements'] == base['elements'] and first_comps == comps and not left and not wrong, 'the first course is what the user made for it, and nothing else'
+    def same_first(d, m, what):
+        sk, co, left, wrong = courses.build(FIRST, d, m)
+        assert not wrong and keys(sk, '!borrowed') == sorted(courses.key(e) for e in d['elements'] if courses.of(e) == FIRST) and co['compositions'] == comps['compositions'], f'{what}: {wrong}'
+    def take(d, x, e, course, **changes):
+        d['elements'].append({**{k: v for k, v in copy.deepcopy(e).items() if k not in ('source', 'notes')}, 'course': course, 'taken_from': x, **changes}); return d['elements'][-1]
+    fresh = lambda: (copy.deepcopy(base), copy.deepcopy(comps))
 
     for course in courses.ids():
-        drafts, comps = courses.drafts_of(course)
+        drafts, dances = courses.drafts_of(course)
         if not drafts: continue
-        # everything taken over, as the editor writes it, the first figure under another name: every draft gives way to it
-        d, m = copy.deepcopy(data), copy.deepcopy(doc)
-        for x, e in drafts: d['elements'].append({**{k: v for k, v in e.items() if k not in ('source', 'notes')}, 'course': course, 'taken_from': x})
-        new = next(e for e in d['elements'] if e.get('taken_from') == drafts[0][0]); old = new['name']; new['name'] = 'a name of my own'
-        d['states'].update({k: v for k, v in courses._read(courses.HERE, 'from_videos', 'positions.json')['states'].items() if k not in d['states']})
-        m['compositions'] += [{**c, 'course': course, 'taken_from': c['name']} for c in comps]
-        sk, co, left = courses.build(course, d, m)
-        assert names(sk, draft=True) == [] and len(names(sk, borrowed=False)) == len(drafts), f'{course}: no draft beside the figure it became'
-        assert [e['name'] for e in sk['elements']][0] == 'a name of my own', f'{course}: in the place of its draft'
-        sk1, co1, _ = courses.build(first, d, m)
-        assert names(sk1) == mine and [c['name'] for c in co1['compositions']] == [c['name'] for c in doc['compositions'] if courses.of(c) == first], f'{course}: the first course is what it was'
-        # only that figure taken over, under its new name: the draft dances that name it stay out, the other drafts stay
-        d1 = copy.deepcopy(data); d1['elements'].append(copy.deepcopy(new)); d1['states'] = d['states']
-        sk, co, left = courses.build(course, d1, doc)
-        assert len(names(sk, draft=True)) == len(drafts) - 1 and len(names(sk, draft=False, borrowed=False)) == 1, course
-        assert left and all(old in x for x in left) and len(co['compositions']) == len(comps) - len(left), f'{course}: {left}'
-        # every dance of the course can be danced with what is in it
-        sk, co, left = courses.build(course)
-        for c in co['compositions']:
-            r = model.compose(sk, model.composition_sequence(c, co['sub_compositions']), c['start_state'], courses.SWING, ends=model.composition_ends(c, co['sub_compositions'])); assert not r['errors'], (c['name'], r['errors'])
-        used = {e['name'] for c in co['compositions'] for e in model.compose(sk, model.composition_sequence(c, co['sub_compositions']), c['start_state'], courses.SWING, ends=model.composition_ends(c, co['sub_compositions']))['elements']}
-        assert {e['name'] for e in sk['elements'] if e.get('borrowed')} <= used, f'{course} borrows only what it dances'
+        sk, co, left, wrong = courses.build(course, base, comps)
+        assert not left and not wrong and len(co['compositions']) == len(dances) and keys(sk, 'draft') == sorted(courses.key(e) for _, e in drafts), f'{course}: every draft and every dance {left}'
+        was = {c['name']: courses.danced(c, sk, co['sub_compositions'])[0] for c in co['compositions']}
+        assert keys(sk, 'borrowed') == sorted({k for ks in was.values() for k in ks} - set(keys(sk, '!borrowed'))), f'{course} borrows exactly what it dances'
+        # one figure taken over under another name: it stands in its draft's place, and the dances go on with it
+        for x, e in drafts:
+            d, m = fresh(); take(d, x, e, course, name='a name of my own')
+            sk1, co1, left, wrong = courses.build(course, d, m); own_key = ('a name of my own', *courses.key(e)[1:])
+            assert not left and not wrong and [c['name'] for c in co1['compositions']] == [c['name'] for c in co['compositions']], f'{x}: {left}'
+            assert keys(sk1, '!borrowed', '!draft') == [own_key] and courses.key(e) not in keys(sk1), f'{x}: no draft beside the figure it became'
+            for c in co1['compositions']: assert courses.danced(c, sk1, [])[0] == [own_key if k == courses.key(e) else k for k in was[c['name']]], f"{x}: {c['name']} is the same dance"
+        # everything taken over
+        d, m = fresh()
+        for x, e in drafts: take(d, x, e, course)
+        m['compositions'] += [{**c, 'course': course, 'taken_from': c['name']} for c in dances]
+        sk, co, left, wrong = courses.build(course, d, m)
+        assert not keys(sk, 'draft') and keys(sk, '!borrowed') == sorted(courses.key(e) for _, e in drafts) and not left and not wrong and not any(c.get('draft') for c in co['compositions']), f'{course}: {left} {wrong}'
+        same_first(d, m, f'{course} taken over')
+        # a figure of the same name, start, feet and ending that the user made in the first course: the draft stays, and its dances too
+        d, m = fresh(); d['elements'].append({k: v for k, v in copy.deepcopy(drafts[-1][1]).items() if k not in ('source', 'notes')})
+        sk, co, left, wrong = courses.build(course, d, m); assert courses.key(drafts[-1][1]) in keys(sk, 'draft') and not left, f'{course}: {left}'
+        # a building block of the first course with a figure's name: the draft dances dance the figure
+        d, m = fresh(); m['sub_compositions'].append({'name': drafts[0][1]['name'], 'start_state': 'side', 'repeat': 1, 'elements': ['rock step'], 'notes': ''})
+        sk, co, left, wrong = courses.build(course, d, m); assert not left and len(co['compositions']) == len(dances), f'{course}: {left}'
+        # a composition of the user's own with a building block of the first course
+        d, m = fresh(); m['compositions'].append({'name': 'mine', 'course': course, 'start_state': 'side', 'repeat': 2, 'elements': ['rock triple triple x2'], 'notes': ''})
+        sk, co, left, wrong = courses.build(course, d, m); assert not wrong and [c['name'] for c in co['sub_compositions']] == ['rock triple triple'] and courses.danced(co['compositions'][0], sk, co['sub_compositions'])[0], f'{course}: {wrong}'
+        same_first(d, m, f'{course} with a composition of the user\'s')
+        # an element of the first course moved to this one: the first course's dances still have it
+        for i, e in enumerate(base['elements']):
+            d, m = fresh(); d['elements'][i]['course'] = course; same_first(d, m, f"{courses.key(e)} moved to {course}")
+            sk, co, left, wrong = courses.build(course, d, m); assert not left and not wrong, f'{courses.key(e)} moved to {course}: {left} {wrong}'
+
+    # as it is on disk now
+    for course in courses.ids():
+        sk, co, left, wrong = courses.build(course)
+        for x in left: print(f'  {course}, left out: {x}')
+        assert not wrong, f'{course}: {wrong}'
+        for c in co['compositions']: assert courses.danced(c, sk, co['sub_compositions'])[0] or not c.get('draft'), c['name']
     print('the courses stay apart')
 
 

@@ -47,7 +47,7 @@ object Texts {
         else -> if (short) BOTH_RIGHT_FREE_SHORT else BOTH_RIGHT_FREE
     }
     const val CHOOSE_VERSION = "Choose the version"
-    const val DRAFT = "draft"   // after a name: read from a class video, and not taken over by the user yet
+    const val DRAFT = "draft"   // before a version's start and end: read from a class video, and not taken over by the user yet
 
     // the dance floor
     const val PLAY = "Play"

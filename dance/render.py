@@ -207,6 +207,7 @@ def main():
     ap.add_argument('--frames-dir', default=None, help='also write every frame as PNG here')
     ap.add_argument('--list', action='store_true')
     ap.add_argument('--composition', default=None, help='render a named composition from compositions.json instead of element names')
+    ap.add_argument('--course', default=None, help='with --composition: which course it is of, where two have one of that name ("" for the first)')
     ap.add_argument('--file', default=model.SKELETONS)
     a = ap.parse_args()
     data = model.load(a.file)
@@ -215,7 +216,7 @@ def main():
             print(f"{e['name']:35s} from {e['start_state']:14s} -> {e['end_state']:14s} free {model.feet_key(model.free_start(e)):2s}  {e['beats']} beats")
         return
     if a.composition:
-        comp_def = model.find_composition(a.composition)
+        comp_def = model.find_composition(a.composition, course=a.course)
         if comp_def is None:
             ap.error(f'no composition named {a.composition!r} in compositions.json')
         a.elements = model.composition_sequence(comp_def)

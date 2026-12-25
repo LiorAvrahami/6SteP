@@ -111,12 +111,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ghead .tri { flex: 0 0 auto; width: 22px; height: 22px; margin-left: 12px; background: #000; clip-path: polygon(12.5% 20.8%, 87.5% 20.8%, 50% 83.3%); }
 .group.folded .ghead .tri { transform: rotate(90deg); }
 .group.folded > .rows { display: none; }
-.row { display: flex; height: 92px; margin: 0 0 12px 20px; }
-.row .name { flex: 1 1 0; min-width: 0; background: var(--row); border: 1px solid var(--row-edge); border-radius: 10px 0 0 10px; padding: 0 16px 0 20px; display: flex; align-items: center; cursor: pointer; }
+.row { display: flex; min-height: 92px; margin: 0 0 12px 20px; }   /* higher only where a large text needs it */
+.row .name { flex: 1 1 0; min-width: 0; background: var(--row); border: 1px solid var(--row-edge); border-radius: 10px 0 0 10px; padding: 3px 16px 3px 20px; display: flex; align-items: center; cursor: pointer; }
 .row .col { flex: 1 1 0; min-width: 0; }
 .row .t { font-weight: 600; font-size: calc(20px * var(--sp)); line-height: 1.21; padding-top: var(--pad); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.row .t.two { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }   /* one version, no pills under it: room for a long name */
-.row .t .draft { margin-left: 8px; font-size: calc(13px * var(--sp)); color: #5C4448; }
+.row .t.two { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }   /* no pills under it: room for a long name */
 .row .f { margin-top: 4px; font-weight: 600; font-size: calc(13px * var(--sp)); line-height: 1.21; padding-top: var(--pad); color: #5C4448; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .pills { display: flex; gap: 6px; margin-top: 7px; }
 .pill { flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: 0 12px 0 11px; border: 1.5px solid #000; border-radius: 22px; background: transparent; color: #000; font-weight: 800; font-size: calc(12px * var(--sp)); line-height: 1.15; text-align: left; white-space: nowrap; }
@@ -125,10 +124,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pill img { display: none; width: 14px; height: 14px; margin-right: 5px; filter: invert(1); }
 .pill.on { background: #000; color: #fff; }
 .pill.on img { display: block; }
-.row .chip { position: relative; flex: 0 0 auto; margin-left: 12px; }
-.chipbox { display: flex; align-items: center; height: 52px; margin: 10px 13px 3px 0; padding: 0 12px 0 14px; font-weight: 800; font-size: calc(12px * var(--sp)); line-height: 1.15; text-align: left; white-space: pre; }
-.chipbox > span { padding-top: var(--pad); }
-.chipbox img { width: 18px; height: 18px; margin-left: 10px; }
+.row .chip { position: relative; flex: 0 1 auto; min-width: 0; margin-left: 12px; }
+.chipbox { display: flex; align-items: center; max-width: calc(100% - 13px); height: 52px; margin: 10px 13px 3px 0; padding: 0 12px 0 14px; font-weight: 800; font-size: calc(12px * var(--sp)); line-height: 1.15; text-align: left; white-space: nowrap; }
+.chipbox > span { flex: 0 1 auto; min-width: 0; padding-top: var(--pad); }
+.chipbox > span > div { overflow: hidden; text-overflow: ellipsis; }
+.chipbox img { flex: 0 0 auto; width: 18px; height: 18px; margin-left: 10px; }
 .chip .count { position: absolute; top: 0; right: 0; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #000; color: #fff; font-weight: 800; font-size: calc(11px * var(--sp)); display: flex; align-items: center; justify-content: center; }
 .verlist { position: absolute; top: calc(100% + 6px); right: 14px; width: 296px; padding: 6px; background: #fff; border-radius: 14px; box-shadow: 4px 4px 0 #000; z-index: 6; display: flex; flex-direction: column; gap: 4px; }
 .verlist button { min-height: 48px; padding: 0 14px; border: 0; border-radius: 9px; background: #fff; font-weight: 600; font-size: calc(14px * var(--sp)); text-align: left; }

@@ -59,6 +59,7 @@ class EngineTest {
             "follower underarm to arrow", "underarm circle", "send out and bring back", "yoyo", "tak turn"), first.elements.map { it.name.lowercase() })
         assertEquals(listOf("facing" to "facing"), first.elements[3].versions.map { it.startState to it.endState }, "the pass that stays face to face")
         assertTrue(first.blocks.any { it.name == "rock step" } && first.blocks.any { it.name == "follower underarm pass" })
+        assertEquals("side → side · left foot free", first.elements[6].versions[0].line)
         assertEquals("explore_version_element_Circle", first.elements[6].key, "the versions chosen before there were courses are still remembered")
         for (course in courses.all) if (!course.main) {
             val data = dataOf(course); val ex = ExploreModel(data, storeOf(course), course)
@@ -66,6 +67,7 @@ class EngineTest {
             assertEquals(data.elements.filter { !it.borrowed }.map { it.name }.distinct(), ex.elements.map { it.name }, course.name)
             assertEquals(data.elements.count { !it.borrowed }, ex.elements.sumOf { it.versions.size }, "${course.name}: every version")
             assertEquals(data.elements.count { it.borrowed }, ex.blocks.sumOf { r -> r.versions.count { it.piece.kind == Piece.ELEMENT } }, "${course.name}: borrowed ones are building blocks")
+            for (r in ex.elements + ex.compositions + ex.blocks) for (v in r.versions) assertEquals(v.draft, v.line.startsWith("draft · ") && v.foot.startsWith("draft · ") && v.footShort.startsWith("draft · "), "${r.name}: ${v.line}")
             for (r in ex.elements + ex.compositions + ex.blocks) assertTrue(r.key.startsWith("explore_version_${course.id}_"), "a choice of its own: ${r.key}")
         }
     }

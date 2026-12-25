@@ -167,14 +167,18 @@
   const draftList = () => drafts.dances.flatMap(dance => dance.figures.map(f => ({ dance, e: f.e, at: f.at, file: f.file })));
   // the courses that the app keeps apart (dance/courses.json, 2026-12-25). An element or a composition says which one it belongs to;
   // without a word it is the first course's
-  let courses = { default: 'lindy', courses: [{ id: 'lindy', name: 'Lindy Hop' }] };
+  let courses = { default: 'lindy', courses: [{ id: 'lindy', name: 'Lindy Hop' }] }, knowsCourses = false;   // false: the server that runs is older than this page
   const courseOf = x => x.course || courses.default;
   const courseName = id => (courses.courses.find(c => c.id === id) || { name: id }).name;
   const setCourse = (x, id) => { if (!id || id === courses.default) delete x.course; else x.course = id; return x; };
-  const courseOptions = id => courses.courses.map(c => `<option value="${esc(c.id)}"${c.id === id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+  const courseOptions = id => [...courses.courses, ...(courses.courses.some(c => c.id === id) ? [] : [{ id, name: id }])].map(c => `<option value="${esc(c.id)}"${c.id === id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
   /** the courses that have some of these things, in the order of the app's menu */
   const coursesWith = things => { const ids = new Set(things.map(courseOf)); return [...courses.courses.map(c => c.id).filter(id => ids.delete(id)), ...ids]; };
   const states = () => (mode === 'drafts' ? { ...drafts.states, ...data.states } : data.states);   // the positions: a draft may need one the user does not have yet
+  /** the sub-compositions in the order in which a composition finds them: where two courses have one of the same name the last one counts, which is
+      its own course's (model.blocks_for) */
+  const blocksOf = c => { const own = s => (c && courseOf(s) === courseOf(c) ? 1 : 0); return [...subs].sort((a, b) => own(a) - own(b)); };
+  const blockOf = (c, name) => blocksOf(c).filter(s => s.name === name).pop() || null;
   let listKind = 'composition';   // which list the dropdown shows and the editor edits: 'composition' | 'sub'
   function compList() { return listKind === 'sub' ? subs : comps; }
   // an entry: "name x N → ending" inside optional quiet parentheses (model.parse_entry_full and the app's Entry.parse read it the
@@ -540,7 +544,7 @@
     if (k < 0) k = vs.findIndex(i => data.elements[i].start_state === preferState);
     ei = vs[Math.max(0, k)]; selectCount(0); fillSelect(); renderVariant(); fit(); refresh();
   }
-  $('variant').addEventListener('change', ev => { stopPlay(); if (overlayKind === 'form') closeOverlay(); const vs = variantsOf(data.elements[ei].name); const k = Math.max(0, Math.min(vs.length - 1, parseInt(ev.target.value, 10) || 0)); ei = vs[k]; selectCount(0); renderVariant(); fit(); refresh(); });
+  $('variant').addEventListener('change', ev => { stopPlay(); if (overlayKind === 'form') closeOverlay(); const vs = variantsOf(data.elements[ei].name); const k = Math.max(0, Math.min(vs.length - 1, parseInt(ev.target.value, 10) || 0)); ei = vs[k]; selectCount(0); fillSelect(); renderVariant(); fit(); refresh(); });
 
   // ---------- adding, editing and removing elements and their steps. Every change is saved to disk at once; ctrl-z undoes it (a snapshot each)
   const COUNT_OK = /^\d+&?$/;
@@ -628,15 +632,13 @@
     if (!(start in data.states) || !(end in data.states) || !FEET_KEYS.includes(free)) return msg('pick where it starts and ends');
     const k = name + '|' + start + '|' + free + '|' + end, cur = data.elements[ei], course = $('feCourse').value || courseOf(cur);
     if (data.elements.some(e => keyOf(e) === k && e !== cur) || (!editing && keyOf(cur) === k)) return msg(`"${name}" already exists from ${stateName(start)}, ${feetWords(free)}, ending in ${stateName(end)}`);
-    pushSnapshot();
     if (editing) {
-      const oldName = cur.name;
+      const oldName = cur.name, was = dancedWith(oldName); pushSnapshot();
       setCourse(Object.assign(setFree(cur, free), { name, start_state: start, end_state: end }), course);
-      const orphaned = oldName !== name && !variantsOf(oldName).length ? [...comps, ...subs].filter(c => c.elements.some(x => parseEntry(x)[0] === oldName)).map(c => c.name) : [];
       closeOverlay(); fillSelect(); renderVariant(); markDirty(); refresh();
-      if (orphaned.length) setStatus(`renamed; these compositions still name "${oldName}" and no longer compose: ${orphaned.join(', ')}`);
-      return;
+      sayBroken(was, oldName !== name ? `renamed "${oldName}"` : `changed "${name}"`); return;
     }
+    pushSnapshot();
     const from = $('feFrom').value, t = from === '' ? null : data.elements[parseInt(from, 10)];
     const e = setCourse(setFree({ name, start_state: start, end_state: end, beats: 0, leader_free_start: 'L', hands: [], steps: [], winding: true }, free), course);
     if (t) {
@@ -647,16 +649,29 @@
     closeOverlay(); fillSelect(); renderVariant(); fit(); markDirty(); refresh();
     setStatus(`created ${name}, ${variantLabel(e)}` + (e.steps.length ? '' : ': right-click the column titles to insert the first count, then drag the feet'));
   }
+  /** what a composition names, its sub-compositions opened */
+  const namesIn = (c, inside = []) => c.elements.flatMap(x => { if (/^\s*say:/i.test(String(x))) return [];
+    const n = parseEntry(x)[0], b = inside.includes(n) ? null : blockOf(c, n); return b ? namesIn(b, [...inside, n]) : [n]; });
+  /** why a composition cannot be danced with the elements on disk, or '' */
+  const trouble = async c => ((await (await fetch('/api/compose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start_state: c.start_state, elements: c.elements, repeat: c.repeat || 1, sub_compositions: blocksOf(c) }) })).json()).errors || []).join('; ');
+  /** the compositions that dance an element of this name, those that can be danced now */
+  async function dancedWith(name) { const cs = [...comps, ...subs].filter(c => namesIn(c).includes(name)), ok = await Promise.all(cs.map(c => trouble(c).then(t => !t, () => false))); return cs.filter((c, i) => ok[i]); }
+  /** after an element was changed or deleted: says which dances it breaks. was: dancedWith, asked before the change; the change is saved only when that is answered */
+  async function sayBroken(was, what) {
+    clearTimeout(autosaveTimer); const before = await was; if (dirty) await save();
+    const still = await Promise.all(before.map(c => trouble(c).then(t => !t, () => true))), broken = before.filter((c, i) => !still[i]);
+    if (broken.length) setStatus(`${what}; now these can no longer be danced: ${broken.map(c => c.name).join(', ')}. Give them the new element, or take the change back with ctrl-z`);
+  }
   function deleteElement() {
     const e = data.elements[ei]; if (!e || data.elements.length < 2) return;
     const others = variantsOf(e.name).filter(i => i !== ei);
     const users = others.length ? [] : [...comps, ...subs].filter(c => c.elements.some(x => parseEntry(x)[0] === e.name)).map(c => c.name);
     if (!confirm(`Delete "${e.name}", ${variantLabel(e)} (${e.steps.length} steps)?` +
       (users.length ? `\n\nIt is the last starting condition of "${e.name}" and these compositions use it: ${users.join(', ')}. They will stop composing.` : '') + '\n\nctrl-z brings it back.')) return;
-    pushSnapshot(); data.elements.splice(ei, 1);
+    const was = dancedWith(e.name); pushSnapshot(); data.elements.splice(ei, 1);
     const next = others.length ? others[0] : Math.min(ei, data.elements.length - 1); ei = next > ei ? next - 1 : next;
     selectCount(0); fillSelect(); renderVariant(); fit(); markDirty(); refresh();
-    setStatus(`deleted ${e.name}, ${variantLabel(e)}; ctrl-z brings it back`);
+    setStatus(`deleted ${e.name}, ${variantLabel(e)}; ctrl-z brings it back`); sayBroken(was, `deleted ${e.name}, ${variantLabel(e)}`);
   }
   // steps: add a count, remove the selection, edit a count or a foot
   // where new counts go: after the selected count; each dancer's free foot there, where every foot stands, the count labels in use
@@ -984,24 +999,40 @@
   /** what the user does not have yet of a dance */
   const missing = dance => ({ figures: dance.figures.filter(f => !mine(f)), compositions: (dance.compositions || []).filter(c => !comps.some(x => x.name === c.name || x.taken_from === c.name)) });
   /** figures that are not the user's yet become their elements, with the positions they need: never one in place of theirs */
-  function takeOver(figures, compositions, course) {
+  async function takeOver(figures, compositions, course) {
     if (!figures.length && !compositions.length) return;
-    pushSnapshot(); undo[undo.length - 1].took = compositions.map(c => c.name);
+    if (!knowsCourses) return setStatus('nothing was taken over: the editor that runs is older than this page and does not know the courses yet. Close it, start python RunWeb.py again, and reload this page');
+    pushSnapshot(); const mark = undo[undo.length - 1]; mark.took = compositions.map(c => c.name);
     for (const { e, file } of figures) {
       for (const k of [e.start_state, e.end_state]) if (!(k in data.states)) data.states[k] = JSON.parse(JSON.stringify(drafts.states[k]));
       const { source, notes, ...own } = JSON.parse(JSON.stringify(e)); data.elements.push(setCourse(file ? { ...own, taken_from: file } : own, course));
     }
     if (figures.length) ei = data.elements.length - 1;
-    compositions.forEach(c => comps.push(setCourse({ ...JSON.parse(JSON.stringify(c)), taken_from: c.name }, course)));
     fillSelect(); refresh();
-    setStatus([figures.length === 1 ? `"${figures[0].e.name}" is now in your elements` : figures.length ? `${figures.length} figures are now in your elements` : '',
-      compositions.length ? `the dance is in your compositions as ${compositions.map(c => `"${c.name}"`).join(', ')}` : ''].filter(Boolean).join('; ') + '; ctrl-z takes it back');
-    saveTaken(compositions.length > 0);
+    const got = figures.length === 1 ? `"${figures[0].e.name}" is now in your elements` : figures.length ? `${figures.length} figures are now in your elements` : '';
+    if (got) setStatus(got + '; ctrl-z takes it back');
+    if (figures.length) await saveTaken(false); if (!compositions.length) return;
+    // then the dance, under the names that its figures have now. One that cannot be danced (the user has changed where a figure begins or ends) does
+    // not go into the compositions, where it would keep everything else out of the app
+    const taken = [], stuck = [];
+    for (const c of compositions) { const { dances, ...its } = JSON.parse(JSON.stringify(c)), own = setCourse({ ...its, elements: entriesNow(c), taken_from: c.name }, course), why = await trouble(own);
+      if (why) stuck.push(`"${c.name}" is not taken over: it cannot be danced with your figures (${why})`); else taken.push(own); }
+    if (!undo.includes(mark)) return;   // taken back meanwhile
+    comps.push(...taken); fillSelect(); refresh();
+    setStatus([got, taken.length ? `the dance is in your compositions as ${taken.map(c => `"${c.name}"`).join(', ')}` : '', ...stuck].filter(Boolean).join('; ') + '; ctrl-z takes it back');
+    if (taken.length) await saveDance();
   }
+  /** the entries of a draft dance with the names that the user has given its figures (c.dances: the draft that each entry dances, once per repetition) */
+  const entriesNow = c => c.elements.flatMap((t, i) => {
+    const p = parseEntryFull(t), names = ((c.dances || [])[i] || []).map(f => { const own = f && data.elements.find(x => x.taken_from === f); return own ? own.name : p.name; });
+    if (names.every(n => n === p.name)) return [t];
+    const runs = []; for (const name of names) { const last = runs[runs.length - 1]; if (last && last.name === name) last.times++; else runs.push({ ...p, name, times: 1 }); }
+    return runs.map(makeEntry);
+  });
   async function saveTaken(alsoComps) {   // first the elements, then the compositions that dance them: the server looks them up
-    dirty = true; clearTimeout(autosaveTimer); await save();
-    if (alsoComps) { clearTimeout(compsAutosaveTimer); const said = $('status').textContent; await saveComps(); if (!compsDirty) setStatus(said); }
+    dirty = true; clearTimeout(autosaveTimer); await save(); if (alsoComps) await saveDance();
   }
+  async function saveDance() { clearTimeout(compsAutosaveTimer); const said = $('status').textContent; await saveComps(); if (!compsDirty) setStatus(said); }   // the message of what was done stays
   $('takeDraft').addEventListener('click', () => { stopPlay(); const f = draftList()[di]; takeOver(mine(f) ? [] : [f], [], f.dance.course); });
   $('takeDance').addEventListener('click', () => { stopPlay(); const dance = draftList()[di].dance, m = missing(dance); takeOver(m.figures, m.compositions, dance.course); });
 
@@ -1015,10 +1046,9 @@
     $('compKind').checked = listKind === 'sub'; $('compCourse').innerHTML = courseOptions(c ? courseOf(c) : courses.default); $('compCourse').value = c ? courseOf(c) : courses.default;
     const ol = $('compList'); ol.innerHTML = '';
     // each entry expands to one or more composed elements: show the condition span of the whole entry
-    const subNames = new Set(subs.map(x => x.name));
     const spans = []; let k = 0;
     (c ? c.elements : []).forEach(entry => { if (/^\s*say:/i.test(String(entry))) { spans.push([k, k - 1, false, true]); return; }   // an annotation: no steps
-      const [nm, times] = parseEntry(entry); const sub = subNames.has(nm) ? subs.find(x => x.name === nm) : null;
+      const [nm, times] = parseEntry(entry); const sub = blockOf(c, nm);
       const per = sub ? sub.elements.reduce((a, e2) => a + parseEntry(e2)[1], 0) : 1; const cnt = per * times; spans.push([k, k + cnt - 1, !!sub]); k += cnt; });
     const condOf = i => { if (!compView || !compView.elements || spans[i][3]) return ''; const [a, b] = spans[i]; const ea = compView.elements[a], eb = compView.elements[b];
       if (!ea || !eb) return compView.errors && compView.errors.length ? '?' : '';
@@ -1051,7 +1081,7 @@
       const st = compView.end_state || c.start_state, l = compView.end_free || 'L', none = !c.elements.length, fr = none ? {} : { L: l, F: compView.end_free_f || otherFoot(l) };
       const starts = nm => data.elements.some(e => e.name === nm && e.start_state === st && canBegin(e, fr));
       legal = elementNames().filter(starts);
-      legalSubs = legalSubs.filter(nm => { const sub = subs.find(x => x.name === nm); const first = sub && sub.elements.length ? parseEntry(sub.elements[0])[0] : null; return first && (starts(first) || subs.some(x => x.name === first)); });
+      legalSubs = legalSubs.filter(nm => { const sub = blockOf(c, nm); const first = sub && sub.elements.length ? parseEntry(sub.elements[0])[0] : null; return first && (starts(first) || subs.some(x => x.name === first)); });
       nextCond = ` (next starts from ${stateName(st)}${none ? '' : ', ' + (feetWords(feetKey(fr)) || (fr.L === 'LR' && fr.F === 'LR' ? 'any foot free' : 'his ' + fr.L + ', her ' + fr.F + ' free'))})`;
     }
     legal.forEach(nm => { const o = document.createElement('option'); o.value = nm; o.textContent = nm + nextCond; add.appendChild(o); });
@@ -1183,7 +1213,7 @@
   });
   function doUndo() { const u = undo.pop(); if (!u) return;
     if (u.snap) { data.elements = JSON.parse(u.snap); data.states = JSON.parse(u.states); ei = Math.min(u.ei, data.elements.length - 1); if (mode === 'elements') sel = u.sel;
-      const took = u.took || []; if (took.length) { comps = comps.filter(c => !took.includes(c.name)); ci = 0; }
+      const took = u.took || []; if (took.length) { comps = comps.filter(c => !took.includes(c.taken_from)); ci = 0; }
       fillSelect(); renderVariant(); refresh(); setStatus('undone'); if (u.took) saveTaken(took.length > 0); else markDirty(); return; }
     const s = data.elements[u.ei].steps[u.i]; s.x = u.x; s.y = u.y; s.heading = u.heading; if (mode === 'elements') { ei = u.ei; fillSelect(); renderVariant(); } markDirty(); refresh(); }
   // ---------- one file, several writers (2026-10-25: an open tab saved over an element the agent had just added): the page
@@ -1230,7 +1260,7 @@
       setStatus(head && !head.startsWith('saved') && !head.startsWith('loaded') && !head.startsWith('SAVE FAILED') ? head + '\n' + msg : msg); } else setStatus('SAVE FAILED: ' + t);
   }
   async function renderVideo() {
-    const body = mode === 'compositions' ? { composition: compList()[ci] && compList()[ci].name, track: $('track').value } : { elements: [data.elements[ei].name], start: data.elements[ei].start_state, end: data.elements[ei].end_state, free: feetKey(freeStart(data.elements[ei])), track: $('track').value };
+    const body = mode === 'compositions' ? { composition: compList()[ci] && compList()[ci].name, course: (compList()[ci] && compList()[ci].course) || '', track: $('track').value } : { elements: [data.elements[ei].name], start: data.elements[ei].start_state, end: data.elements[ei].end_state, free: feetKey(freeStart(data.elements[ei])), track: $('track').value };
     if (mode === 'drafts') { setStatus('a video is rendered from your own elements: take it over first; "play" shows it here'); return; }
     if (mode === 'compositions' && listKind === 'sub') { setStatus('a sub-composition is rendered inside a composition; use play here'); return; }
     if (mode === 'compositions' && compsDirty) { setStatus('save the compositions first; the video is rendered from the saved file'); return; }
@@ -1394,7 +1424,7 @@
     let k00 = 0; grid.beats.forEach((t, i) => { if (Math.abs(t - barT0) < Math.abs(grid.beats[k00] - barT0)) k00 = i; });
     const chainBeats = Math.max(8, grid.beats.length - k00 + 16);
     const cc = compList()[ci];
-    const req = e.composition ? { start_state: cc.start_state, elements: cc.elements, repeat: cc.repeat || 1, pad: true, chain_beats: chainBeats, sub_compositions: subs }
+    const req = e.composition ? { start_state: cc.start_state, elements: cc.elements, repeat: cc.repeat || 1, pad: true, chain_beats: chainBeats, sub_compositions: blocksOf(cc) }
                               : { start_state: e.start_state, leader_free: freeStart(e).L, follower_free: freeStart(e).F, elements: [e.name], repeat: 1, pad: true, chain_beats: chainBeats, sub_compositions: [], end: e.end_state, ...(mode === 'drafts' ? { drafts: true } : {}) };   // the element itself, never a sub-composition of the same name
     let composed;
     try { composed = await (await fetch('/api/compose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(req) })).json(); }
@@ -1455,7 +1485,7 @@ it plays only as far as it composes: ${problem}` : ''));
   $('render').addEventListener('click', renderVideo);
   $('videoClose').addEventListener('click', () => { $('video').pause(); $('videoWrap').style.display = 'none'; });
   // after a pick the page has the keys again: s, t, k and space act on the count, they do not search the list
-  ['element', 'variant', 'track', 'compState'].forEach(id => $(id).addEventListener('change', () => { if ($(id).blur) $(id).blur(); }));
+  ['element', 'variant', 'track', 'compState', 'compCourse'].forEach(id => $(id).addEventListener('change', () => { if ($(id).blur) $(id).blur(); }));
   $('element').addEventListener('change', ev => { stopPlay(); if (mode === 'elements') { const cur = data.elements[ei], [course, name] = picked(ev.target.value); selectElement(name, cur.start_state, feetKey(freeStart(cur)), course); } else if (mode === 'drafts') { di = parseInt(ev.target.value, 10) || 0; selectCount(0); renderDraft(); fit(); refresh(); } else { const v = String(ev.target.value); listKind = v[0] === 's' ? 'sub' : 'composition'; ci = parseInt(v.slice(1), 10) || 0; renderCompEdit(); loadComposition(); } });
   $('modeElements').addEventListener('click', () => setMode('elements'));
   $('modeCompositions').addEventListener('click', () => setMode('compositions'));
@@ -1503,7 +1533,7 @@ it plays only as far as it composes: ${problem}` : ''));
     compView = null; const c = compList()[ci]; if (!c) { refresh(); return; }
     const seq = ++composeSeq; setStatus('composing ' + c.name + '…');
     if (dirty) { clearTimeout(autosaveTimer); await save(); if (seq !== composeSeq) return; }
-    const r = await fetch('/api/compose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start_state: c.start_state, elements: c.elements, repeat: c.repeat || 1, sub_compositions: subs }) });
+    const r = await fetch('/api/compose', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ start_state: c.start_state, elements: c.elements, repeat: c.repeat || 1, sub_compositions: blocksOf(c) }) });
     const v = await r.json(); if (seq !== composeSeq) return;
     compView = v; selectCount(0); fit(); refresh(); renderCompEdit();
     $('compErr').textContent = (v.errors && v.errors.length) ? v.errors.join('; ') : '';
@@ -1531,7 +1561,7 @@ it plays only as far as it composes: ${problem}` : ''));
     if (typeof setInterval === 'function') setInterval(pollFile, 3000);
     try { const doc = await (await fetch('/api/compositions')).json(); comps = doc.compositions || []; subs = doc.sub_compositions || []; } catch (e) { comps = []; subs = []; }
     try { const d = await (await fetch('/api/drafts')).json(); if (Array.isArray(d.dances)) drafts = d; } catch (e) {}
-    try { const d = await (await fetch('/api/courses')).json(); if (Array.isArray(d.courses)) courses = d; } catch (e) {}
+    try { const d = await (await fetch('/api/courses')).json(); if (Array.isArray(d.courses)) { courses = d; knowsCourses = true; } } catch (e) {}
     $('modeDrafts').style.display = draftList().length ? '' : 'none';
     selectCount(0); fillSelect(); renderCompEdit(); renderVariant(); resize(); fit(); refresh();
     checkVersion();

@@ -31,7 +31,7 @@ def composed(r):
 
 
 def of_course(course):
-    data, doc, _left = courses.build(course)
+    data, doc, _left, _wrong = courses.build(course)
     comps, subs = doc['compositions'], doc['sub_compositions']
     out = {'id': course, 'compositions': [], 'blocks': [], 'elements': []}
     for c in comps:

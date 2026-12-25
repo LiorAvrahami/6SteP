@@ -10,6 +10,7 @@ from the data), and the elements and compositions the daily exercise did not use
 | --- | --- |
 | `skeletons/` | **The element data, one file per element** (since 2026-10-25, so that several people can edit different elements and git merges them): `elements/<name>__<start state>__<free foot>__<end state>.json` holds one element's steps (count, dancer, foot, landing x, y, heading), `_states.json` the facing states. `model.load()` assembles the usual document; `model.save()` writes back only what changed. The editor writes it after every edit; `tools/make_assets.py` assembles one `skeletons.json` for the app. |
 | `compositions.json` | Compositions and sub-compositions: named lists of entries (an element, a sub-composition such as RTT, or either "x N"); edited in the editor. |
+| `courses.json`, `courses.py` | **The courses the app keeps apart** (since 2026-12-25): their names, colours and order, and what each is made of. `python dance/courses.py` lists it; `test_courses.py` checks that nothing taken over changes another course. See "Courses" below. |
 | `old_elements/` | The elements and compositions set aside on 2026-10-25, with the retired lurklurk authoring script, its baseline and `diff.py`. See its README. |
 | `model.py` | Shared model: units, rule constants, facing states, element lookup, composing a sequence of elements into a world timeline, compositions. |
 | `check.py` | Checks every skeleton against the hard rules; `--storyboard` draws one PNG per skeleton into `out/` for review by eye. Exit 1 on any error. |
@@ -33,6 +34,24 @@ python RunWeb.py                                        # the editor: starts the
 Needs Python 3.11 with Pillow, and ffmpeg on the PATH (the video). Nothing else (`from_videos/` also numpy and scipy). Newer Pythons
 accept things in an f-string that 3.11 does not even start with (the same quotes, or a backslash, inside its braces): compile what you
 changed with 3.11 before you push.
+
+## Courses (2026-12-25)
+
+The user: "I want separation between the courses ... Like it's best to have separation between the courses." The button in the app's top left corner
+chooses between them, in this order: Charleston, Lindy Hop, Lindy Hop course 2. Each has its own files in the app (`tools/make_assets.py` writes them
+with `courses.build`), so its own elements, compositions, daily exercise and quick recap, and nothing added to one can change another.
+
+- **Which course something belongs to:** `"course": "charleston"` or `"lindy2"` in the element or the composition, written by the editor ("edit…", the
+  composition's own line, and "take over", which takes the course of the class). Without it, it is the first course's, "Lindy Hop".
+- **Drafts:** a course also holds the drafts from its class videos that the user has not taken over (`from_videos/drafts/*/routine.json` says
+  `"course"`), marked `"draft": true`; the app writes "draft" after their names. `"taken_from"` in an element or a composition is the draft it was: the
+  draft then stays away, also when the user has renamed it.
+- **Borrowed:** what a course's dances need of another course's elements comes along (`"borrowed": true`), among the building blocks.
+- **Explore's Elements list:** for "Lindy Hop" the user's own list, in the order they learned them (in `courses.json`; user 2026-11-15: the rock step and the triple
+  step are building blocks, and so are the follower underarm pass from side by side; the one from face to face to face to face stays an element). A course
+  without such a list shows every element of its own, in the order of its classes.
+- **The daily exercise** of a course is its composition with "exercise" in the name; the quick recap is made from it when the course has none.
+- **A new course** is a new line in `courses.json`. After any change: `python dance/test_courses.py`, `python tools/make_assets.py`, `python tools/check_engine.py`.
 
 ## Elements (2026-10-18; set aside 2026-10-25)
 
@@ -199,7 +218,8 @@ any save it refuses). The page warns when the server runs older code than the fi
   start (the passes) restarts from its start position each time, and the status line says so.
 - **from videos** (since 2026-12-24): the drafts of `from_videos/drafts/`, dance by dance, to look at count by count and to play. "take it
   over" copies one figure into the user's elements, "take over the whole dance" its figures, the positions they need and the dance as a
-  composition; what the user has already is never replaced, and ctrl-z takes it back. Before that click nothing of it is theirs.
+  composition; what the user has already is never replaced, and ctrl-z takes it back. Before that click nothing of it is theirs. The last two
+  dances of the list are the proposals for the daily exercises of the two new courses.
 - **render video**: runs `render.py` on the chosen track and plays the mp4 in the corner of the floor. The file lands in `out/`.
 
 The page's logic is covered by a Node test with a stubbed DOM (`node dance/editor/test/test_editor.js`: selection by count,
@@ -209,5 +229,5 @@ what it expects.
 
 ## Known gaps
 
-- Elements that do not exist yet: lead underarm pass from side by side, anything from reversed side. The Charleston exists as drafts
-  from the class videos (`from_videos/drafts/`) until the user takes them over.
+- Elements that do not exist yet: lead underarm pass from side by side, anything from reversed side. The Charleston and the second Lindy Hop
+  course exist as drafts from the class videos (`from_videos/drafts/`) until the user takes them over; the app shows them as drafts.

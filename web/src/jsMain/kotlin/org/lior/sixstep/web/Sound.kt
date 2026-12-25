@@ -121,8 +121,10 @@ class WebAssets {
     }
 
     /** from now on this course: `done(null)` once its dances are here; otherwise what could not be read, and the course
-     *  stays the one it was. The choice is remembered for the next visit. */
-    fun use(c: Course, done: (String?) -> Unit) = fetchCourse(c) { failed ->
+     *  stays the one it was. The choice is remembered for the next visit. `wanted` is asked when they are here: false, and
+     *  nothing changes and `done` is not called (the listener has chosen something else meanwhile). */
+    fun use(c: Course, wanted: () -> Boolean = { true }, done: (String?) -> Unit) = fetchCourse(c) { failed ->
+        if (!wanted()) return@fetchCourse
         if (failed == null) { val d = dances.getValue(c.id); course = c; data = d.first; store = d.second; Prefs.put(Courses.PREF, c.id) }
         done(failed)
     }

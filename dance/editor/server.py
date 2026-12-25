@@ -11,7 +11,8 @@ POST /api/save?base=V       -> writes the document back (only the elements that 
                                since version V, and the page merges; the page saves after every edit
 GET  /api/drafts            -> the footwork written from class videos (dance/from_videos/drafts): {"states": the positions it needs, "dances":
                                [{"title", "course", "figures": [{"e": element, "at": [seconds in the video], "file": its file}],
-                               "compositions": [...]}]}; the page takes over what the user clicks
+                               "compositions": [{..., "dances": the files of the drafts that each entry dances}]}]}; the page takes over what the
+                               user clicks
 GET  /api/courses           -> dance/courses.json: the courses that the app keeps apart
 GET  /api/check             -> text of `python dance/check.py`
 GET  /api/version           -> {"stale": true} when a Python file is newer than this process (the page shows a banner)
@@ -23,7 +24,7 @@ POST /api/compose           -> {"start_state", "elements": [...], "repeat", "lea
                                of a draft; pad=true appends triple-step fillers (flagged) until it loops (the free foot restored);
                                chain_beats=N then chains a closing loop across N beats (chained = how many times), so the dance
                                continues from where the dancers are instead of restarting; drafts=true lets it use the drafts too
-POST /api/render            -> {"composition": name, "track": hot|sunday|slow} or {"elements": [...], "start": state, "end"?, "free"?: L|R|LL|RR, "track": ...};
+POST /api/render            -> {"composition": name, "course": its course, "track": hot|sunday|slow} or {"elements": [...], "start": state, "end"?, "free"?: L|R|LL|RR, "track": ...};
                                runs render.py, returns {"ok", "url", "log"}; the video is served under /out/
 GET  /out/<file>            -> files from dance/out (videos, storyboards), with byte ranges for the <video> element
 GET  /api/track/<key>       -> the beat grid JSON of a track (hot|sunday|slow)
@@ -99,6 +100,7 @@ def load_drafts():
         for x in sorted(os.listdir(os.path.join(DRAFTS, d))):
             if x.endswith('.json') and x != 'routine.json':
                 e = read(d, x); drafts.setdefault((e['name'], e['start_state'], e['end_state']), []).append(e)
+    files, user = courses.draft_files(DRAFTS), model.load()
     for d in dances:
         r, figures = read(d, 'routine.json'), {}
         for ps in r['passages']:
@@ -107,7 +109,8 @@ def load_drafts():
                 for e in drafts.get((f['name'], state, f['end']), []):
                     figures.setdefault(model.element_file(e), {'e': e, 'at': []})['at'].append(min(f['times'].values(), default=None))
                 state = f['end']
-        out['dances'].append({'title': r['title'], 'course': r.get('course'), 'figures': [{**f, 'file': k} for k, f in figures.items()], 'compositions': r.get('compositions', [])})
+        out['dances'].append({'title': r['title'], 'course': r.get('course'), 'figures': [{**f, 'file': k} for k, f in figures.items()], 
+                              'compositions': [{**c, 'dances': [[k if isinstance(k, str) else None for k in ks] for ks in courses.draft_parts(c, r, files, user) or []]} for c in r.get('compositions', [])]})
     return out
 
 def with_drafts(data):
@@ -386,11 +389,11 @@ class H(BaseHTTPRequestHandler):
                 return self._json({'ok': False, 'log': 'unknown track'}, 400)
             cmd = [sys.executable, os.path.join(DANCE, 'render.py'), '--track', track]
             if req.get('composition'):
-                name = req['composition']
-                if model.find_composition(name) is None:
+                name, course = req['composition'], req.get('course')   # the course, where two have a composition of that name
+                if model.find_composition(name, course=course) is None:
                     return self._json({'ok': False, 'log': f'no composition named {name!r}'}, 404)
-                out_name = f'{slug(name)}_{track}.mp4'
-                cmd += ['--composition', name]
+                out_name = f'{slug(name)}{"_" + slug(course) if course else ""}_{track}.mp4'
+                cmd += ['--composition', name] + (['--course', course] if course is not None else [])
             else:
                 elements = req.get('elements') or []
                 if not elements:
