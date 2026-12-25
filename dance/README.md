@@ -228,7 +228,7 @@ any save it refuses). The page warns when the server runs older code than the fi
 The page's logic is covered by a Node test with a stubbed DOM (`node dance/editor/test/test_editor.js`: selection by count,
 dragging, turning about the heel, undo, saving, variants, elements and steps editing, compositions editing, the timeline port
 against `render.py`'s numbers). It reads frozen copies of the data in `editor/test/`, so editing the live data never changes
-what it expects.
+what it expects. `python dance/editor/test/test_files.py`: the server's requests never read the elements while they are being written.
 
 ## Known gaps
 

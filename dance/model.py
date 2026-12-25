@@ -10,7 +10,7 @@ Charleston's, user 2026-12-24) move a foot too, but the weight stays where it wa
 see KINDS. Two steps of one dancer on the same count are a landing on both feet
 (a jump): each carries half of the weight, and either may move next.
 """
-import json, math, copy, os, re
+import functools, json, math, copy, os, re, threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The skeletons since 2026-10-25: a folder, one file per element, so that several people can edit different elements at once
@@ -47,6 +47,16 @@ def element_file(e):
     nm = re.sub(r'[^A-Za-z0-9]+', '_', e['name']).strip('_') or 'element'
     return f"{nm}__{e['start_state']}__{feet_key(free_start(e))}__{e['end_state']}.json"
 
+FILES = threading.RLock()
+
+def alone(f):
+    """The editor's server answers several requests at once: none reads the files while another one is writing them."""
+    @functools.wraps(f)
+    def g(*args, **kw):
+        with FILES: return f(*args, **kw)
+    return g
+
+@alone
 def skeletons_version(path=SKELETONS):
     """Changes whenever any of the files changes (the editor uses it to see that someone else wrote meanwhile)."""
     if not os.path.isdir(path):
@@ -162,6 +172,7 @@ class Frame:
         wy = self.y + x * rt[1] + y * f[1]
         return (wx, wy, h + self.h)
 
+@alone
 def load(path=SKELETONS):
     if not os.path.isdir(path):
         with open(path, encoding='utf-8') as f:
@@ -180,6 +191,7 @@ def load(path=SKELETONS):
     doc['elements'] = elements
     return doc
 
+@alone
 def save(data, path=SKELETONS):
     if not os.path.isdir(path) and path != SKELETONS:
         with open(path, 'w', encoding='utf-8') as f:
@@ -506,6 +518,7 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
             'end_state': state, 'end_free': free['L'], 'end_free_f': free['F'], 'length': t, 'errors': errors,
             'start_free': start_free['L'], 'start_free_f': start_free['F'], 'closes': not errors and t > 0 and state == start_state and back()}
 
+@alone
 def load_compositions(path=COMPOSITIONS):
     with open(path, encoding='utf-8') as f:
         return json.load(f)['compositions']
@@ -544,6 +557,7 @@ def parse_entry(entry):
     name, times, _end, _quiet = parse_entry_full(entry)
     return name, times
 
+@alone
 def load_subs(path=COMPOSITIONS):
     with open(path, encoding='utf-8') as f:
         return json.load(f).get('sub_compositions', [])

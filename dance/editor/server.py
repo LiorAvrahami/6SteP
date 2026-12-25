@@ -209,11 +209,13 @@ class H(BaseHTTPRequestHandler):
             with open(os.path.join(HERE, 'index.html'), 'rb') as f:
                 return self._send(200, f.read(), 'text/html; charset=utf-8')
         if p == '/api/skeletons':
-            return self._send(200, json.dumps(model.load(), ensure_ascii=False), 'application/json', {'X-Version': model.skeletons_version()})
+            with model.FILES:   # the elements and their version belong together
+                doc, version = json.dumps(model.load(), ensure_ascii=False), model.skeletons_version()
+            return self._send(200, doc, 'application/json', {'X-Version': version})
         if p == '/api/skeletons_version':
             return self._json({'version': model.skeletons_version()})
         if p == '/api/compositions':
-            with open(model.COMPOSITIONS, 'rb') as f:
+            with model.FILES, open(model.COMPOSITIONS, 'rb') as f:
                 return self._send(200, f.read(), 'application/json')
         if p == '/api/composition':
             name = (q.get('name') or [''])[0]
@@ -280,6 +282,12 @@ class H(BaseHTTPRequestHandler):
         p = urllib.parse.urlparse(self.path).path
         n = int(self.headers.get('Content-Length', '0'))
         raw = self.rfile.read(n)
+        if p in ('/api/save', '/api/compositions'):   # from the look at what is on disk to the last file written: one at a time (model.alone)
+            with model.FILES:
+                return self._post(p, raw)
+        return self._post(p, raw)
+
+    def _post(self, p, raw):
         if p == '/api/save':
             try:
                 data = json.loads(raw.decode('utf-8'))

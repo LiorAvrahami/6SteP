@@ -1036,7 +1036,9 @@
   async function saveTaken(alsoComps) {   // first the elements, then the compositions that dance them: the server looks them up
     dirty = true; clearTimeout(autosaveTimer); await save(); if (alsoComps) await saveDance();
   }
-  async function saveDance() { clearTimeout(compsAutosaveTimer); const said = $('status').textContent; await saveComps(); if (!compsDirty) setStatus(said); }   // the message of what was done stays
+  async function saveDance() {   // the message of what was done stays, unless that was undone meanwhile
+    clearTimeout(compsAutosaveTimer); const said = $('status').textContent, steps = undo.length; await saveComps(); if (!compsDirty) setStatus(undo.length === steps ? said : 'undone');
+  }
   $('takeDraft').addEventListener('click', () => { stopPlay(); const f = draftList()[di]; takeOver(mine(f) ? [] : [f], [], f.dance.course); });
   $('takeDance').addEventListener('click', () => { stopPlay(); const dance = draftList()[di].dance, m = missing(dance); takeOver(m.figures, m.compositions, dance.course); });
 
@@ -1107,7 +1109,7 @@
     L.push(setCourse({ name: nm, start_state: 'side', repeat: 1, elements: [], notes: '' }, like ? courseOf(like) : courses.default)); ci = L.length - 1; compChanged(); });
   $('deleteComp').addEventListener('click', () => { const L = compList(); const c = L[ci]; if (!c) return; if (!confirm('delete "' + c.name + '"?')) return; L.splice(ci, 1); ci = Math.max(0, Math.min(ci, L.length - 1)); compChanged(); });
   $('saveComps').addEventListener('click', saveComps);
-  async function saveComps() {
+  async function saveCompsNow() {
     const r = await fetch('/api/compositions', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ compositions: comps, sub_compositions: subs }) });
     const t = await r.text(); if (r.ok) { compsDirty = false; $('saveComps').classList.remove('dirty'); setStatus('compositions saved to dance/compositions.json at ' + new Date().toLocaleTimeString()); } else setStatus('SAVE FAILED: ' + t);
   }
@@ -1255,7 +1257,13 @@
     for (const k in (baseElems || {})) if (!(k in now)) deleted.add(k);
     return { changed, deleted, states: data.states };
   }
-  async function save() {
+  // one save at a time: the next one waits, because it needs the file version that the one before it gets from the server (an undo while a save is
+  // under way would else be refused as if somebody else had changed the file)
+  let lastSave = Promise.resolve();
+  const inTurn = f => { const p = lastSave.then(f); lastSave = p.catch(() => {}); return p; };
+  function save() { return inTurn(saveNow); }
+  function saveComps() { return inTurn(saveCompsNow); }
+  async function saveNow() {
     const r = await fetch('/api/save' + (fileVersion ? '?base=' + encodeURIComponent(fileVersion) : ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
     if (r.status === 409) {
       // the file changed on disk: merge my changes into it, then save that
@@ -1263,7 +1271,7 @@
       adopt(doc, versionOf(fr), mine); baseElems = snapshotElems(doc);
       for (const k in mine.changed) delete baseElems[k];   // still to be saved
       setStatus(`the file changed on disk meanwhile: your changes (${Object.keys(mine.changed).length + mine.deleted.size} element${Object.keys(mine.changed).length + mine.deleted.size === 1 ? '' : 's'}) were merged into it; the undo history starts again here`);
-      return save();
+      return saveNow();
     }
     const t = await r.text(); if (r.ok) { dirty = false; fileVersion = versionOf(r) || fileVersion; baseElems = snapshotElems(data); const was = $('status').textContent; const msg = 'saved to dance/skeletons/ at ' + new Date().toLocaleTimeString();
       // keep a message the last action wrote ("deleted …; ctrl-z brings it back"), with the save under it

@@ -92,7 +92,7 @@ class MainActivity : AppCompatActivity() {
         // on a very narrow screen the cap and the arrow shrink with their button, so that they stay clear of its edge
         val button = findViewById<ViewGroup>(R.id.course)
         button.post {
-            val k = button.width / Ui.dp(this, 64f)
+            val k = button.width / Ui.dp(this, 72f)
             if (k > 0f && k < 1f) for (i in 0 until button.childCount) button.getChildAt(i).let { v ->
                 v.layoutParams = v.layoutParams.also { p -> p.width = (p.width * k).toInt(); p.height = (p.height * k).toInt() }
             }
