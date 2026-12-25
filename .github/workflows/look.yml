@@ -1,0 +1,74 @@
+name: look
+
+# The Android app on an emulator, with pictures of its pages (tools/look_android.sh): there is no phone and no Android
+# SDK where the app is written, so this is how a change to its look is seen before a release. By hand (workflow_dispatch),
+# or when this file or the script changes on a working branch. It publishes nothing. The pictures are the run's artifact
+# "pictures"; and, small, notices of the run in base64 (gh api repos/…/check-runs/<job id>/annotations), for a
+# maintainer whose session cannot reach the place where GitHub keeps artifacts (tools/look_get.py reads them).
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - '.github/workflows/look.yml'
+      - 'tools/look_android.sh'
+  workflow_dispatch:
+
+concurrency:
+  group: look-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platforms;android-34 build-tools;34.0.0"
+
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.7"
+
+      - name: Build the app
+        run: gradle :app:assembleRelease --no-daemon
+
+      - name: Let the emulator use the machine's own virtualisation
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Tap through the app
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash tools/look_android.sh app/build/outputs/apk/release/app-release.apk pictures
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures
+          path: pictures
+
+      # ten notices to a step at most, 64 KB each
+      - name: Pictures 1 to 8 as notices
+        if: always()
+        run: python3 tools/look_get.py --tell pictures 0 8
+      - name: The other pictures as notices
+        if: always()
+        run: python3 tools/look_get.py --tell pictures 8 16

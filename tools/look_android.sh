@@ -1,0 +1,48 @@
+#!/bin/bash
+# Pictures of the Android app, taken on an emulator: the launcher, the list of courses, every course's launcher and
+# explore page, a dance floor, and the course still chosen after a restart. Run by .github/workflows/look.yml with an
+# emulator running:  bash tools/look_android.sh APK FOLDER
+# Writes 01_….png … and crashes.txt (empty when nothing crashed). Fails when something to tap is not there.
+set -eo pipefail
+APK=$1; OUT=$2; APP=org.lior.sixstep
+mkdir -p "$OUT"
+
+shot() { sleep "${2:-1}"; adb exec-out screencap -p > "$OUT/$1.png"; echo "picture $1"; }
+
+# tap a view by its id ("id:course") or its text ("text:Charleston")
+tap() {
+  for try in 1 2 3; do
+    adb shell uiautomator dump /sdcard/window.xml > /dev/null 2>&1 || true
+    adb exec-out cat /sdcard/window.xml > /tmp/window.xml || true
+    at=$(python3 - "$1" "$APP" <<'PY' || true
+import re, sys, xml.etree.ElementTree as E
+kind, what = sys.argv[1].split(':', 1)
+for n in E.parse('/tmp/window.xml').iter('node'):
+    if (n.get('resource-id') == f'{sys.argv[2]}:id/{what}') if kind == 'id' else (n.get('text') == what):
+        a, b, c, d = map(int, re.findall(r'\d+', n.get('bounds'))); print((a + c) // 2, (b + d) // 2); break
+PY
+)
+    if [ -n "$at" ]; then adb shell input tap $at; echo "tapped $1 at $at"; return 0; fi
+    sleep 2
+  done
+  echo "nothing to tap: $1"; adb exec-out screencap -p > "$OUT/99_missing.png"; exit 1
+}
+back() { adb shell input keyevent KEYCODE_BACK; sleep 1; }
+start() { adb shell am start -W -n $APP/.MainActivity > /dev/null; }
+
+adb install -r "$APK"
+adb shell settings put system font_scale 1.1      # as on the user's phone
+adb logcat -c || true
+start; shot 01_launcher 5
+tap id:course; shot 02_courses
+tap text:Charleston; shot 03_charleston 2
+tap id:explore; shot 04_charleston_explore 3
+adb shell input swipe 1300 900 1300 250 400; adb shell input swipe 1300 900 1300 250 400; shot 05_charleston_explore_further 2
+back; tap id:daily; shot 06_charleston_floor 7
+back; tap id:logo; tap "text:Lindy Hop course 2"; shot 07_course_2 2
+tap id:explore; shot 08_course_2_explore 3
+adb shell am force-stop $APP; start; shot 09_after_a_restart 4
+tap id:course; tap "text:Lindy Hop"; tap id:explore; shot 10_lindy_explore 3
+adb logcat -d -b crash > "$OUT/crashes.txt" || true
+grep -q "$APP" "$OUT/crashes.txt" && { echo "the app crashed:"; grep -m 30 "" "$OUT/crashes.txt"; exit 1; }
+echo "no crash"
