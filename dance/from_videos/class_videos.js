@@ -1,7 +1,7 @@
 // From event folders (events.py) to checked footwork drafts, for Claude Code's Workflow tool. README.md says when and how to run it.
 //   Workflow({scriptPath: '<project>/dance/from_videos/class_videos.js', args: {
 //     project: '/home/user/6SteP', work: '<a folder outside the project>',            work/drafts: a copy of dance/from_videos/drafts, the new dances come beside the old
-//     dances: [{event: '<work>/events/event01', folder: 'week6_lindy', title: 'Week 6 Lindy: ...'}, ...], extra: ''}})
+//     dances: [{event: '<work>/events/event01', folder: 'week6_lindy', title: 'Week 6 Lindy: ...', course: 'lindy2'}, ...], extra: ''}})
 export const meta = {
   name: 'class-videos',
   description: 'From class videos to footwork drafts: who dances what when, the figures, the feet, a check with fresh eyes, the corrections',
@@ -54,7 +54,7 @@ const chunks = (a, k) => a.reduce((o, x, i) => (i % k ? o[o.length - 1].push(x) 
 return await pipeline(dances,
   d => agent(`First read ${T}/WATCHER.md completely and follow it.\n${where(d)}Put every file you make into ${d.event}/watch/ (look.py's --out).\nGo through the whole event and return the result: every figure every time it is danced, with the second of every count. The seconds matter: others will look at the stills you name.\n${data}`,
     { label: `watch:${d.folder}`, phase: 'Watch', schema: WATCHED, effort: 'high' }),
-  (w, d) => w && agent(`First read ${T}/WRITER.md completely and follow it.\n${where(d)}<dance> = ${d.folder}, its title: ${d.title}\n\nThe watcher's result; save it first, as it is, as ${d.event}/watched.json:\n${JSON.stringify(w)}\n\nPut stills into ${d.event}/write/. Write ${work}/orders/${d.folder}.json and the figures on the spot into ${DRAFTS}/${d.folder}/, and return the orders for the readers.\n${data}`,
+  (w, d) => w && agent(`First read ${T}/WRITER.md completely and follow it.\n${where(d)}<dance> = ${d.folder}, its title: ${d.title}, its course: ${d.course} (both go into the order for routine.py)\n\nThe watcher's result; save it first, as it is, as ${d.event}/watched.json:\n${JSON.stringify(w)}\n\nPut stills into ${d.event}/write/. Write ${work}/orders/${d.folder}.json and the figures on the spot into ${DRAFTS}/${d.folder}/, and return the orders for the readers.\n${data}`,
     { label: `write:${d.folder}`, phase: 'Write', schema: WRITTEN, effort: 'high' }).then(o => o && ({ w, o })),
   async (x, d) => {
     if (!x) return null

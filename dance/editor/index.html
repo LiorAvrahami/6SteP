@@ -139,6 +139,7 @@
     </div>
     <div id="compEdit">
       <div class="row"><label>name</label><input id="compName" type="text"><label>from</label><select id="compState"></select><label>x</label><input id="compRepeat" type="number" min="1" max="50" value="1"></div>
+      <div class="row"><label>course</label><select id="compCourse" title="the course of the app that this composition belongs to"></select></div>
       <div class="row"><label><input id="compKind" type="checkbox"> sub-composition (a building block other compositions use by name)</label></div>
       <ol id="compList"></ol>
       <div class="row"><select id="addElement"></select><label>x</label><input id="addTimes" type="number" min="1" max="99" value="1" style="width:46px"><button id="addElementBtn">add</button></div>
@@ -163,7 +164,16 @@
   // the drafts that were written from class videos (dance/from_videos/drafts), dance by dance: this page shows and plays them, and
   // one becomes the user's own element only by the click on "take it over"
   let drafts = { states: {}, dances: [] }, di = 0;
-  const draftList = () => drafts.dances.flatMap(dance => dance.figures.map(f => ({ dance, e: f.e, at: f.at })));
+  const draftList = () => drafts.dances.flatMap(dance => dance.figures.map(f => ({ dance, e: f.e, at: f.at, file: f.file })));
+  // the courses that the app keeps apart (dance/courses.json, 2026-12-25). An element or a composition says which one it belongs to;
+  // without a word it is the first course's
+  let courses = { default: 'lindy', courses: [{ id: 'lindy', name: 'Lindy Hop' }] };
+  const courseOf = x => x.course || courses.default;
+  const courseName = id => (courses.courses.find(c => c.id === id) || { name: id }).name;
+  const setCourse = (x, id) => { if (!id || id === courses.default) delete x.course; else x.course = id; return x; };
+  const courseOptions = id => courses.courses.map(c => `<option value="${esc(c.id)}"${c.id === id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+  /** the courses that have some of these things, in the order of the app's menu */
+  const coursesWith = things => { const ids = new Set(things.map(courseOf)); return [...courses.courses.map(c => c.id).filter(id => ids.delete(id)), ...ids]; };
   const states = () => (mode === 'drafts' ? { ...drafts.states, ...data.states } : data.states);   // the positions: a draft may need one the user does not have yet
   let listKind = 'composition';   // which list the dropdown shows and the editor edits: 'composition' | 'sub'
   function compList() { return listKind === 'sub' ? subs : comps; }
@@ -518,12 +528,13 @@
     row.style.display = 'flex';
     const vs = variantsOf(data.elements[ei].name); const k = Math.max(0, vs.indexOf(ei));
     const sl = $('variant'); sl.innerHTML = '';
-    vs.forEach((i, j) => { const o = document.createElement('option'); o.value = String(j); o.textContent = variantLabel(data.elements[i]); sl.appendChild(o); });
+    const several = coursesWith(vs.map(i => data.elements[i])).length > 1;
+    vs.forEach((i, j) => { const e = data.elements[i], o = document.createElement('option'); o.value = String(j); o.textContent = variantLabel(e) + (several ? ` · ${courseName(courseOf(e))}` : ''); sl.appendChild(o); });
     sl.value = String(k); sl.disabled = vs.length < 2;
     $('variantLabel').textContent = vs.length > 1 ? `${k + 1} of ${vs.length}` : 'the only one';
   }
-  function selectElement(name, preferState, preferFree) {
-    const vs = variantsOf(name); if (!vs.length) return;
+  function selectElement(name, preferState, preferFree, course) {   // course: the group of the list it was picked from
+    const all = variantsOf(name), its = all.filter(i => courseOf(data.elements[i]) === course), vs = its.length ? its : all; if (!vs.length) return;
     if (overlayKind === 'form') closeOverlay();   // the form belongs to the element it was opened on
     let k = vs.findIndex(i => data.elements[i].start_state === preferState && feetKey(freeStart(data.elements[i])) === preferFree);
     if (k < 0) k = vs.findIndex(i => data.elements[i].start_state === preferState);
@@ -597,6 +608,7 @@
       <div class="hint">An existing name adds a new starting condition of that element; a new name makes a new element.</div>
       <label>starts from</label><div class="two"><select id="feStart">${stateOptions(start)}</select><select id="feFree">${freeOptions(free)}</select></div>
       <label for="feEnd">ends in</label><div class="two"><select id="feEnd">${stateOptions(end)}</select></div>
+      <label for="feCourse">course</label><div class="two"><select id="feCourse">${courseOptions(courseOf(cur))}</select></div>
       ${editing ? '<div class="hint">Changing where it starts does not move the steps: they stay where they are on the floor.</div>'
                 : `<label for="feFrom">steps</label><div class="two"><select id="feFrom"><option value="">none yet (add counts, then drag the feet)</option>${templates}</select></div>
       <div class="hint">A copy keeps the counts; each dancer dances it the same way from their own start, mirrored onto the other feet when the free foot differs. Then drag the feet where they belong.</div>`}
@@ -614,19 +626,19 @@
     const msg = t => { $('feMsg').textContent = t; };
     if (!name) return msg('give it a name');
     if (!(start in data.states) || !(end in data.states) || !FEET_KEYS.includes(free)) return msg('pick where it starts and ends');
-    const k = name + '|' + start + '|' + free + '|' + end, cur = data.elements[ei];
+    const k = name + '|' + start + '|' + free + '|' + end, cur = data.elements[ei], course = $('feCourse').value || courseOf(cur);
     if (data.elements.some(e => keyOf(e) === k && e !== cur) || (!editing && keyOf(cur) === k)) return msg(`"${name}" already exists from ${stateName(start)}, ${feetWords(free)}, ending in ${stateName(end)}`);
     pushSnapshot();
     if (editing) {
       const oldName = cur.name;
-      Object.assign(setFree(cur, free), { name, start_state: start, end_state: end });
+      setCourse(Object.assign(setFree(cur, free), { name, start_state: start, end_state: end }), course);
       const orphaned = oldName !== name && !variantsOf(oldName).length ? [...comps, ...subs].filter(c => c.elements.some(x => parseEntry(x)[0] === oldName)).map(c => c.name) : [];
       closeOverlay(); fillSelect(); renderVariant(); markDirty(); refresh();
       if (orphaned.length) setStatus(`renamed; these compositions still name "${oldName}" and no longer compose: ${orphaned.join(', ')}`);
       return;
     }
     const from = $('feFrom').value, t = from === '' ? null : data.elements[parseInt(from, 10)];
-    const e = setFree({ name, start_state: start, end_state: end, beats: 0, leader_free_start: 'L', hands: [], steps: [], winding: true }, free);
+    const e = setCourse(setFree({ name, start_state: start, end_state: end, beats: 0, leader_free_start: 'L', hands: [], steps: [], winding: true }, free), course);
     if (t) {
       e.steps = copySteps(t, start, free); e.beats = countSpan(e.steps) + holdOf(t);
       if (t.start_state === start && feetKey(freeStart(t)) === free) e.hands = JSON.parse(JSON.stringify(t.hands || []));
@@ -940,6 +952,7 @@
     'Elements. An element has one skeleton per starting condition (state and free feet): the dropdown picks it. Most begin with his left and her right foot, or the other way round; in the Charleston both may begin with the same foot ("edit element" sets it). "new element…" makes an element, or a new starting condition of one when you give its name: from no steps, or from a copy of any skeleton (mirrored onto the other feet when the free foot differs). A foot\'s path from where it was to where it lands is the dashed line: right-click it and "add an anchor" to bend it into a smooth curve through that point; drag the anchor to shape it (the foot follows the curve when it plays), right-click the anchor to remove it. A turning step shows a curved arrow at the toe of the foot\'s previous place: clockwise or anticlockwise, with the degrees; click it to make the foot turn the other way round (the foot\'s later steps keep their turns). Right-click a count for a menu: insert a count after it (each dancer\'s free foot, in place; later counts move a beat later when needed), insert a triple after it, make it half a count after the previous one, remove it, and on the last count, put her last step where the end position expects it; right-click the column titles to insert a count before the first. "follower mirrors leader" (a checkbox): ticked, every change to a leader step also puts her matching foot in the reflected place, across the line halfway between them at the start (changes to her steps do not touch his); in a figure both begin with the same foot she does what he does, from her own place; ticking and unticking change nothing by themselves. "½ after previous" turns the selected count into a half count after the previous one and moves every later count with it, "add triple" a whole triple step (three counts N, N&, N+1: the free foot, the other foot, the free foot again, in place); "remove steps" (or Delete) removes the selection. Every change is saved to dance/skeletons/ at once; ctrl-z undoes it.',
     'Play and video. "play" (or space) loops the element or composition on the floor with the music: the music runs on and the dance continues from where the dancers are, padded with triple steps (marked as filler) when it would not loop on its own; an element that ends in another position restarts from its start. "render video" makes an mp4. "check" runs the rule checker.',
     'From videos. The footwork that was written from the class videos, dance by dance: look at it count by count and play it. Nothing of it is yours until you press "take it over" (one figure) or "take over the whole dance" (its figures, and the dance as a composition); then it is an element like any other. What you already have is never replaced; ctrl-z takes it back.',
+    'Courses. The app keeps the courses apart: the button in its top left corner chooses one. Every element and composition belongs to a course ("edit…" and the composition\'s own line say which); what you take over belongs to the course of its class. The app shows the drafts of a course too, marked "draft", until you take them over.',
     'Compositions. Lists of entries: an element, a sub-composition (a named list of elements, e.g. RTT), or either "x N". Each entry\'s starting condition is dictated by the previous one, and the add list offers only what can follow.',
   ].join('\n\n');
   let overlayKind = null;
@@ -955,31 +968,33 @@
 
   // ---------- the drafts from the class videos
   const sameFigure = (a, b) => JSON.stringify([a.beats, a.steps]) === JSON.stringify([b.beats, b.steps]);
-  const mine = e => data.elements.find(x => keyOf(x) === keyOf(e)) || null;   // the user's own element of that name, start, feet and ending
+  // the user's own element of that name, start, feet and ending, or what became of the draft when it was taken over, whatever they call it now
+  const mine = f => data.elements.find(x => keyOf(x) === keyOf(f.e)) || (f.file && data.elements.find(x => x.taken_from === f.file)) || null;
   function renderDraft() {
     const box = $('draftBox'); if (mode !== 'drafts') { box.style.display = 'none'; return; }
     box.style.display = 'block';
-    const { dance, e, at } = draftList()[di], own = mine(e), clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-    $('draftDance').textContent = dance.title;
-    $('draftText').textContent = `${variantLabel(e)}, ${e.beats} beats; in the class video at ${at.map(clock).join(', ')}` + (e.notes ? '\n' + e.notes : '') +
-      (own ? (sameFigure(own, e) ? '\n✓ it is in your elements' : '\n✓ you have an element of this name, start and ending; yours is different and stays as it is') : '');
+    const f = draftList()[di], { dance, e } = f, own = mine(f), at = f.at.filter(t => t !== null), clock = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    $('draftDance').textContent = dance.title + (dance.course ? ` (course: ${courseName(dance.course)})` : '');
+    const plan = at.length ? '' : (dance.compositions || []).map(c => c.notes).filter(Boolean).join('\n');   // put together from the class dances: what it is and why, in the place of the seconds
+    $('draftText').textContent = `${variantLabel(e)}, ${e.beats} beats` + (at.length ? `; in the class video at ${at.map(clock).join(', ')}` : '') + (e.notes ? '\n' + e.notes : '') + (plan ? '\n' + plan : '') +
+      (own ? (own.name !== e.name ? `\n✓ it is in your elements, as "${own.name}"` : sameFigure(own, e) ? '\n✓ it is in your elements' : '\n✓ you have an element of this name, start and ending; yours is different and stays as it is') : '');
     $('takeDraft').disabled = !!own;
     $('takeDance').disabled = !missing(dance).figures.length && !missing(dance).compositions.length;
   }
   /** what the user does not have yet of a dance */
-  const missing = dance => ({ figures: dance.figures.map(f => f.e).filter(e => !mine(e)), compositions: (dance.compositions || []).filter(c => !comps.some(x => x.name === c.name)) });
+  const missing = dance => ({ figures: dance.figures.filter(f => !mine(f)), compositions: (dance.compositions || []).filter(c => !comps.some(x => x.name === c.name || x.taken_from === c.name)) });
   /** figures that are not the user's yet become their elements, with the positions they need: never one in place of theirs */
-  function takeOver(figures, compositions) {
+  function takeOver(figures, compositions, course) {
     if (!figures.length && !compositions.length) return;
     pushSnapshot(); undo[undo.length - 1].took = compositions.map(c => c.name);
-    for (const e of figures) {
+    for (const { e, file } of figures) {
       for (const k of [e.start_state, e.end_state]) if (!(k in data.states)) data.states[k] = JSON.parse(JSON.stringify(drafts.states[k]));
-      const { source, notes, ...own } = JSON.parse(JSON.stringify(e)); data.elements.push(own);
+      const { source, notes, ...own } = JSON.parse(JSON.stringify(e)); data.elements.push(setCourse(file ? { ...own, taken_from: file } : own, course));
     }
     if (figures.length) ei = data.elements.length - 1;
-    compositions.forEach(c => comps.push(JSON.parse(JSON.stringify(c))));
+    compositions.forEach(c => comps.push(setCourse({ ...JSON.parse(JSON.stringify(c)), taken_from: c.name }, course)));
     fillSelect(); refresh();
-    setStatus([figures.length === 1 ? `"${figures[0].name}" is now in your elements` : figures.length ? `${figures.length} figures are now in your elements` : '',
+    setStatus([figures.length === 1 ? `"${figures[0].e.name}" is now in your elements` : figures.length ? `${figures.length} figures are now in your elements` : '',
       compositions.length ? `the dance is in your compositions as ${compositions.map(c => `"${c.name}"`).join(', ')}` : ''].filter(Boolean).join('; ') + '; ctrl-z takes it back');
     saveTaken(compositions.length > 0);
   }
@@ -987,8 +1002,8 @@
     dirty = true; clearTimeout(autosaveTimer); await save();
     if (alsoComps) { clearTimeout(compsAutosaveTimer); const said = $('status').textContent; await saveComps(); if (!compsDirty) setStatus(said); }
   }
-  $('takeDraft').addEventListener('click', () => { stopPlay(); const e = draftList()[di].e; takeOver(mine(e) ? [] : [e], []); });
-  $('takeDance').addEventListener('click', () => { stopPlay(); const m = missing(draftList()[di].dance); takeOver(m.figures, m.compositions); });
+  $('takeDraft').addEventListener('click', () => { stopPlay(); const f = draftList()[di]; takeOver(mine(f) ? [] : [f], [], f.dance.course); });
+  $('takeDance').addEventListener('click', () => { stopPlay(); const dance = draftList()[di].dance, m = missing(dance); takeOver(m.figures, m.compositions, dance.course); });
 
   // ---------- composition editing
   function renderCompEdit() {
@@ -997,7 +1012,7 @@
     box.style.display = 'block';
     const c = compList()[ci];
     $('compState').innerHTML = stateOptions(c ? c.start_state : 'side'); $('compName').value = c ? c.name : ''; $('compState').value = c ? c.start_state : 'side'; $('compRepeat').value = c ? (c.repeat || 1) : 1;
-    $('compKind').checked = listKind === 'sub';
+    $('compKind').checked = listKind === 'sub'; $('compCourse').innerHTML = courseOptions(c ? courseOf(c) : courses.default); $('compCourse').value = c ? courseOf(c) : courses.default;
     const ol = $('compList'); ol.innerHTML = '';
     // each entry expands to one or more composed elements: show the condition span of the whole entry
     const subNames = new Set(subs.map(x => x.name));
@@ -1043,18 +1058,19 @@
     legalSubs.forEach(nm => { const o = document.createElement('option'); o.value = nm; o.textContent = 'sub: ' + nm + nextCond; add.appendChild(o); });
     if ([...legal, ...legalSubs].includes(prev)) add.value = prev;
     $('addElementBtn').disabled = !c || !(legal.length + legalSubs.length);
-    ['compName', 'compState', 'compRepeat', 'addElement', 'addElementBtn', 'deleteComp'].forEach(id => $(id).disabled = !c);
+    ['compName', 'compState', 'compRepeat', 'compCourse', 'addElement', 'addElementBtn', 'deleteComp'].forEach(id => $(id).disabled = !c);
   }
   let compsAutosaveTimer = null;
   function markCompsDirty() { compsDirty = true; $('saveComps').classList.add('dirty'); clearTimeout(compsAutosaveTimer); compsAutosaveTimer = setTimeout(saveComps, 400); }
   function compChanged() { markCompsDirty(); fillSelect(); renderCompEdit(); loadComposition(); }
   $('compName').addEventListener('input', ev => { const c = compList()[ci]; if (!c) return; c.name = ev.target.value; markCompsDirty(); fillSelect(); });
   $('compState').addEventListener('change', ev => { const c = compList()[ci]; if (!c) return; c.start_state = ev.target.value; compChanged(); });
+  $('compCourse').addEventListener('change', ev => { const c = compList()[ci]; if (!c) return; setCourse(c, ev.target.value); compChanged(); });
   $('compRepeat').addEventListener('change', ev => { const c = compList()[ci]; if (!c) return; c.repeat = Math.max(1, parseInt(ev.target.value, 10) || 1); compChanged(); });
   $('addElementBtn').addEventListener('click', () => { const c = compList()[ci]; if (!c) return; const times = Math.max(1, parseInt($('addTimes').value, 10) || 1); c.elements.push($('addElement').value + (times > 1 ? ' x' + times : '')); compChanged(); });
   $('compKind').addEventListener('change', ev => { const c = compList()[ci]; if (!c) return; const from = compList(); from.splice(ci, 1); listKind = ev.target.checked ? 'sub' : 'composition'; compList().push(c); ci = compList().length - 1; markCompsDirty(); fillSelect(); renderCompEdit(); loadComposition(); });
-  $('newComp').addEventListener('click', () => { const L = compList(); const base = listKind === 'sub' ? 'sub-composition ' : 'composition '; let k = L.length + 1, nm = base + k; while (L.some(c => c.name === nm)) nm = base + (++k);
-    L.push({ name: nm, start_state: 'side', repeat: 1, elements: [], notes: '' }); ci = L.length - 1; compChanged(); });
+  $('newComp').addEventListener('click', () => { const L = compList(), like = L[ci]; const base = listKind === 'sub' ? 'sub-composition ' : 'composition '; let k = L.length + 1, nm = base + k; while (L.some(c => c.name === nm)) nm = base + (++k);
+    L.push(setCourse({ name: nm, start_state: 'side', repeat: 1, elements: [], notes: '' }, like ? courseOf(like) : courses.default)); ci = L.length - 1; compChanged(); });
   $('deleteComp').addEventListener('click', () => { const L = compList(); const c = L[ci]; if (!c) return; if (!confirm('delete "' + c.name + '"?')) return; L.splice(ci, 1); ci = Math.max(0, Math.min(ci, L.length - 1)); compChanged(); });
   $('saveComps').addEventListener('click', saveComps);
   async function saveComps() {
@@ -1440,25 +1456,35 @@ it plays only as far as it composes: ${problem}` : ''));
   $('videoClose').addEventListener('click', () => { $('video').pause(); $('videoWrap').style.display = 'none'; });
   // after a pick the page has the keys again: s, t, k and space act on the count, they do not search the list
   ['element', 'variant', 'track', 'compState'].forEach(id => $(id).addEventListener('change', () => { if ($(id).blur) $(id).blur(); }));
-  $('element').addEventListener('change', ev => { stopPlay(); if (mode === 'elements') { const cur = data.elements[ei]; selectElement(ev.target.value, cur.start_state, feetKey(freeStart(cur))); } else if (mode === 'drafts') { di = parseInt(ev.target.value, 10) || 0; selectCount(0); renderDraft(); fit(); refresh(); } else { const v = String(ev.target.value); listKind = v[0] === 's' ? 'sub' : 'composition'; ci = parseInt(v.slice(1), 10) || 0; renderCompEdit(); loadComposition(); } });
+  $('element').addEventListener('change', ev => { stopPlay(); if (mode === 'elements') { const cur = data.elements[ei], [course, name] = picked(ev.target.value); selectElement(name, cur.start_state, feetKey(freeStart(cur)), course); } else if (mode === 'drafts') { di = parseInt(ev.target.value, 10) || 0; selectCount(0); renderDraft(); fit(); refresh(); } else { const v = String(ev.target.value); listKind = v[0] === 's' ? 'sub' : 'composition'; ci = parseInt(v.slice(1), 10) || 0; renderCompEdit(); loadComposition(); } });
   $('modeElements').addEventListener('click', () => setMode('elements'));
   $('modeCompositions').addEventListener('click', () => setMode('compositions'));
   $('modeDrafts').addEventListener('click', () => setMode('drafts'));
   window.addEventListener('beforeunload', ev => { if (dirty || compsDirty) { ev.preventDefault(); ev.returnValue = ''; } });
 
+  // an element in the list: its name, with its course before it when that is not the first one (a name can be in two courses)
+  const pickValue = (course, name) => (course === courses.default ? name : course + '\u001f' + name);
+  const picked = v => { const k = String(v).indexOf('\u001f'); return k < 0 ? [courses.default, String(v)] : [v.slice(0, k), v.slice(k + 1)]; };
   function fillSelect() {
     const selEl = $('element'); selEl.innerHTML = '';
     if (mode === 'elements') {
-      elementNames().forEach(nm => { const o = document.createElement('option'); o.value = nm; o.textContent = `${nm} (${variantsOf(nm).length} starting condition${variantsOf(nm).length > 1 ? 's' : ''})`; selEl.appendChild(o); });
-      selEl.value = data.elements[ei].name;
+      const byCourse = coursesWith(data.elements);
+      for (const id of byCourse) {
+        const box = byCourse.length > 1 ? document.createElement('optgroup') : selEl; if (box !== selEl) { box.label = courseName(id); selEl.appendChild(box); }
+        for (const nm of elementNames()) { const n = variantsOf(nm).filter(i => courseOf(data.elements[i]) === id).length; if (!n) continue;
+          const o = document.createElement('option'); o.value = pickValue(id, nm); o.textContent = `${nm} (${n} starting condition${n > 1 ? 's' : ''})`; box.appendChild(o); }
+      }
+      selEl.value = pickValue(courseOf(data.elements[ei]), data.elements[ei].name);
     } else if (mode === 'drafts') {
       let i = 0;
       for (const dance of drafts.dances) { const g = document.createElement('optgroup'); g.label = dance.title; selEl.appendChild(g);
-        for (const { e } of dance.figures) { const o = document.createElement('option'); o.value = String(i++); o.textContent = `${mine(e) ? '✓ ' : ''}${e.name} (${e.beats} beat${e.beats === 1 ? '' : 's'})`; g.appendChild(o); } }
+        for (const f of dance.figures) { const e = f.e, o = document.createElement('option'); o.value = String(i++); o.textContent = `${mine(f) ? '✓ ' : ''}${e.name} (${e.beats} beat${e.beats === 1 ? '' : 's'})`; g.appendChild(o); } }
       selEl.value = String(di); renderDraft();
     } else {
-      comps.forEach((c, i) => { const o = document.createElement('option'); o.value = 'c' + i; o.textContent = `${c.name} — from ${c.start_state}, ${c.elements.length}${c.repeat > 1 ? ' x ' + c.repeat : ''} entries`; selEl.appendChild(o); });
-      subs.forEach((c, i) => { const o = document.createElement('option'); o.value = 's' + i; o.textContent = `sub: ${c.name} — ${c.elements.join(', ')}`; selEl.appendChild(o); });
+      const byCourse = coursesWith([...comps, ...subs]), boxes = {};
+      for (const id of byCourse) { boxes[id] = selEl; if (byCourse.length > 1) { boxes[id] = document.createElement('optgroup'); boxes[id].label = courseName(id); selEl.appendChild(boxes[id]); } }
+      comps.forEach((c, i) => { const o = document.createElement('option'); o.value = 'c' + i; o.textContent = `${c.name} — from ${c.start_state}, ${c.elements.length}${c.repeat > 1 ? ' x ' + c.repeat : ''} entries`; boxes[courseOf(c)].appendChild(o); });
+      subs.forEach((c, i) => { const o = document.createElement('option'); o.value = 's' + i; o.textContent = `sub: ${c.name} — ${c.elements.join(', ')}`; boxes[courseOf(c)].appendChild(o); });
       selEl.value = (listKind === 'sub' ? 's' : 'c') + ci;
     }
   }
@@ -1505,6 +1531,7 @@ it plays only as far as it composes: ${problem}` : ''));
     if (typeof setInterval === 'function') setInterval(pollFile, 3000);
     try { const doc = await (await fetch('/api/compositions')).json(); comps = doc.compositions || []; subs = doc.sub_compositions || []; } catch (e) { comps = []; subs = []; }
     try { const d = await (await fetch('/api/drafts')).json(); if (Array.isArray(d.dances)) drafts = d; } catch (e) {}
+    try { const d = await (await fetch('/api/courses')).json(); if (Array.isArray(d.courses)) courses = d; } catch (e) {}
     $('modeDrafts').style.display = draftList().length ? '' : 'none';
     selectCount(0); fillSelect(); renderCompEdit(); renderVariant(); resize(); fit(); refresh();
     checkVersion();

@@ -59,8 +59,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .launcher .head { flex: 0 0 64px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .launcher.five .head { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .launcher .course { min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0; background: var(--course, var(--title)); }
-.launcher .course img { flex: 0 0 auto; width: 38px; height: 38px; }
-.launcher .course .down { width: 18px; height: 18px; margin: 0 -3px 0 1px; }
+.launcher .course img { flex: 0 0 auto; width: min(38px, 58%); height: auto; }   /* smaller where the button is narrow, on a very small phone */
+.launcher .course .down { width: min(18px, 27%); margin: 0 -3px 0 1px; }
 .launcher .logo { grid-column: 2 / -1; min-width: 0; background: var(--course, var(--title)); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
 .launcher .logo .app { font-weight: 800; font-size: min(calc(26px * var(--sp)), 34px); line-height: 1.15; }
 .launcher .logo .which { max-width: 100%; padding: 0 6px; font-weight: 600; font-size: min(calc(13px * var(--sp)), 17px); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

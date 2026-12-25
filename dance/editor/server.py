@@ -10,8 +10,9 @@ GET  /api/skeletons         -> the skeletons document, assembled from dance/skel
 POST /api/save?base=V       -> writes the document back (only the elements that changed); refused (409) when the files changed
                                since version V, and the page merges; the page saves after every edit
 GET  /api/drafts            -> the footwork written from class videos (dance/from_videos/drafts): {"states": the positions it needs, "dances":
-                               [{"title", "figures": [{"e": element, "at": [seconds in the video]}], "compositions": [...]}]}; the page takes
-                               over what the user clicks
+                               [{"title", "course", "figures": [{"e": element, "at": [seconds in the video], "file": its file}],
+                               "compositions": [...]}]}; the page takes over what the user clicks
+GET  /api/courses           -> dance/courses.json: the courses that the app keeps apart
 GET  /api/check             -> text of `python dance/check.py`
 GET  /api/version           -> {"stale": true} when a Python file is newer than this process (the page shows a banner)
 GET  /api/compositions      -> dance/compositions.json
@@ -36,9 +37,9 @@ DANCE = os.path.dirname(HERE)
 OUT = os.path.join(DANCE, 'out')
 MUSIC = os.path.join(os.path.dirname(DANCE), 'music', 'chosen')
 sys.path.insert(0, DANCE)
-import model
+import courses, model
 STARTED = time.time()
-CODE_FILES = [os.path.abspath(__file__), os.path.join(DANCE, 'model.py')]
+CODE_FILES = [os.path.abspath(__file__), os.path.join(DANCE, 'model.py'), os.path.join(DANCE, 'courses.py')]
 TRACKS = {
     'hot': 'Hot Swing - Kevin MacLeod - 5min loop (144bpm, CC BY)',
     'sunday': '15 - Laughing Manny - Sunday Reflection (127bpm)',
@@ -92,7 +93,7 @@ def load_drafts():
     if not os.path.isdir(DRAFTS):
         return out
     out['states'] = read(os.pardir, 'positions.json')['states']
-    dances = [d for d in sorted(os.listdir(DRAFTS)) if os.path.exists(os.path.join(DRAFTS, d, 'routine.json'))]
+    dances = [d for d, _ in courses.dances(DRAFTS)]
     drafts = {}
     for d in dances:
         for x in sorted(os.listdir(os.path.join(DRAFTS, d))):
@@ -106,7 +107,7 @@ def load_drafts():
                 for e in drafts.get((f['name'], state, f['end']), []):
                     figures.setdefault(model.element_file(e), {'e': e, 'at': []})['at'].append(min(f['times'].values(), default=None))
                 state = f['end']
-        out['dances'].append({'title': r['title'], 'figures': list(figures.values()), 'compositions': r.get('compositions', [])})
+        out['dances'].append({'title': r['title'], 'course': r.get('course'), 'figures': [{**f, 'file': k} for k, f in figures.items()], 'compositions': r.get('compositions', [])})
     return out
 
 def with_drafts(data):
@@ -222,6 +223,8 @@ class H(BaseHTTPRequestHandler):
             return self._json(comp)
         if p == '/api/drafts':
             return self._json(load_drafts())
+        if p == '/api/courses':
+            return self._json(courses.load())
         if p == '/api/version':
             # the page warns when this process runs older code than the files on disk
             newest = max(os.path.getmtime(f) for f in CODE_FILES if os.path.exists(f))

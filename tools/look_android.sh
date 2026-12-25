@@ -32,6 +32,7 @@ start() { adb shell am start -W -n $APP/.MainActivity > /dev/null; }
 
 adb install -r "$APK"
 adb shell settings put system font_scale 1.1      # as on the user's phone
+adb shell settings put secure immersive_mode_confirmations confirmed   # else the system's "Viewing full screen" lies over the dance floor and takes the first back
 adb logcat -c || true
 start; shot 01_launcher 5
 tap id:course; shot 02_courses

@@ -2,14 +2,14 @@
 
 Every figure keeps the rules of dance/check.py; its file has the name the editor would give it, and no file of the user's has that name;
 every dance's running order fits together from its first figure to its last, with the beats it takes in the video; its composition (what
-the editor's "take over the whole dance" gives the user) is the same dance; and no draft lies there that nobody dances. Exit 1 on any fault.
+the editor's "take over the whole dance" gives the user) is the same dance; and no draft lies there that nobody dances; every dance says which course it is. Exit 1 on any fault.
 LOOK is no fault: a join that turns the couple by more than 25 degrees, because a free foot is left far from where it would stand beside
 the other one. When it swings or touches on the last count in the video, draw that kick or touch, and the join is straight.
 
 --list only says which figures there are, the user's own and the drafts: name, start, end, beats, which feet are free at the start."""
 import glob, json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.dirname(HERE))
-import model, check, beside
+import model, check, courses, beside
 
 
 def main():
@@ -24,7 +24,8 @@ def main():
     data = beside.load_data(os.path.dirname(dances[0])); own = {model.element_file(e) for e in model.load()['elements']}; seen = {}
     key = lambda e: (e['name'], e['start_state'], e['end_state'])
     for r in dances:
-        d = os.path.dirname(r); dance = os.path.basename(d)
+        d = os.path.dirname(r); dance = os.path.basename(d); course = json.load(open(r, encoding='utf-8')).get('course')
+        if course not in courses.ids(): bad.append(f'{dance}: its routine.json does not say which course it is ({course!r}; dance/courses.json has {", ".join(courses.ids())})')
         for f in sorted(glob.glob(os.path.join(d, '*.json'))):
             if f == r: continue
             e = json.load(open(f, encoding='utf-8')); n += 1; name = os.path.basename(f)

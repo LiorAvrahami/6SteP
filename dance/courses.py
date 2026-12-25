@@ -86,31 +86,46 @@ def build(course, data=None, doc=None):
     have = {c['name'] for c in doc.get('compositions', [])} | {c['taken_from'] for c in doc.get('compositions', []) if c.get('taken_from')}
     waiting = [{**c, 'draft': True} for c in draft_comps if c['name'] not in have]
 
-    # what they dance that is another course's: the building blocks, and every version of the elements
-    all_subs = {c['name']: c for c in doc.get('sub_compositions', [])}; own_subs = {c['name'] for c in subs}
+    # what they dance that is another course's: the building blocks they name, and every version of the elements that the course
+    # does not have at all. (An element of the same name in another course is no reason: this course has its own.)
+    all_subs = {c['name']: c for c in doc.get('sub_compositions', [])}; own_subs = {c['name'] for c in subs}; own_names = {e['name'] for e in elements}
     lent_subs, lent = [], []
-    def need(entries, inside=()):
+    def lend(name):
+        lent.extend({**e, 'borrowed': True} for e in data['elements'] if e['name'] == name and of(e, main) != course and not any(q['name'] == name and model.element_file(q) == model.element_file(e) for q in elements + lent))
+    def named_in(entries, inside=()):
+        """the elements that a list of entries dances, its building blocks opened (and lent, when they are another course's)"""
+        out = set()
         for t in entries:
             if str(t).strip().lower().startswith('say:'): continue
             name = model.parse_entry_full(t)[0]
             if name in all_subs and name not in inside:
                 if name not in own_subs and not any(c['name'] == name for c in lent_subs): lent_subs.append({**all_subs[name], 'borrowed': True})
-                need(all_subs[name]['elements'], (*inside, name)); continue
-            for e in data['elements']:
-                if e['name'] == name and of(e, main) != course and not any(q['name'] == name and model.element_file(q) == model.element_file(e) for q in elements + lent): lent.append({**e, 'borrowed': True})
-    for c in subs + comps + waiting: need(c['elements'])
-    elements += lent; subs += lent_subs
+                out |= named_in(all_subs[name]['elements'], (*inside, name))
+            else: out.add(name)
+        return out
+    wanted = {id(c): named_in(c['elements']) for c in subs + comps + waiting}
+    for name in sorted(set().union(*wanted.values()) if wanted else ()):
+        if name not in own_names: lend(name)
+    subs += lent_subs
 
     states = dict(data['states']); extra = _read(HERE, 'from_videos', 'positions.json')['states']
     if course != main:
         used = {s for e in elements for s in (e['start_state'], e['end_state'])}
         states = {k: v for k, v in {**extra, **data['states']}.items() if k in used or k in data['states']}
-    out = {**{k: v for k, v in data.items() if k != 'elements'}, 'states': states, 'elements': elements}
+    out = {**{k: v for k, v in data.items() if k != 'elements'}, 'states': states, 'elements': elements + lent}
     left = []
+    def errors(c):
+        return model.compose(out, model.composition_sequence(c, subs), c.get('start_state', 'side'), SWING, ends=model.composition_ends(c, subs))['errors']
     def fits(c):
-        r = model.compose(out, model.composition_sequence(c, subs), c.get('start_state', 'side'), SWING, ends=model.composition_ends(c, subs))
-        if r['errors']: left.append(f"{c['name']}: " + '; '.join(r['errors']))
-        return not r['errors']
+        """whether it can be danced; when it cannot with the course's own versions of its elements, with another course's as well"""
+        e = errors(c)
+        if e:
+            before = list(lent)
+            for name in sorted(wanted.get(id(c), ())): lend(name)
+            out['elements'] = elements + lent
+            if errors(c): lent[:] = before; out['elements'] = elements + lent; left.append(f"{c['name']}: " + '; '.join(e)); return False
+        return True
+    for c in comps: fits(c)      # one of the user's that cannot be danced stays (make_assets.py refuses it by name)
     drafts_that_fit = [c for c in waiting if fits(c)]    # one that dances a figure the user has renamed no longer fits: theirs is the newer word
     # a daily exercise first, as in the user's own list
     drafts_that_fit.sort(key=lambda c: 'exercise' not in c['name'].lower())

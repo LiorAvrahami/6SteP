@@ -3,8 +3,8 @@ name: look
 # The Android app on an emulator, with pictures of its pages (tools/look_android.sh): there is no phone and no Android
 # SDK where the app is written, so this is how a change to its look is seen before a release. By hand (workflow_dispatch),
 # or when this file or the script changes on a working branch. It publishes nothing. The pictures are the run's artifact
-# "pictures"; and, small, notices of the run in base64 (gh api repos/…/check-runs/<job id>/annotations), for a
-# maintainer whose session cannot reach the place where GitHub keeps artifacts (tools/look_get.py reads them).
+# "pictures"; and, small, lines of its log in base64, for a maintainer whose session cannot reach the place where GitHub
+# keeps artifacts (tools/look_get.py reads them).
 on:
   push:
     branches: ['claude/**']
@@ -65,10 +65,6 @@ jobs:
           name: pictures
           path: pictures
 
-      # ten notices to a step at most, 64 KB each
-      - name: Pictures 1 to 8 as notices
+      - name: Small copies into the log
         if: always()
-        run: pip install -q --break-system-packages pillow && python3 tools/look_get.py --tell pictures 0 8
-      - name: The other pictures as notices
-        if: always()
-        run: python3 tools/look_get.py --tell pictures 8 16
+        run: pip install -q --break-system-packages pillow && python3 tools/look_get.py --tell pictures

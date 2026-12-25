@@ -6,7 +6,7 @@ figures.py and the editor's "from videos" page read.
 EVENT/watched.json holds the seconds of every count of every dance ("dances": [{"id": "d1", "beats": 6, "count_times": {"start": 13.6, "1": 14.0, ...}}, ...]).
 ORDER.json names the figures, in the order in which they are danced; a new passage begins where they stopped or started again from another position:
 
-    {"title": "Week 6 Lindy: ...", "view": "A", "passages": [{"start_state": "side", "free": "L", "figures": [
+    {"title": "Week 6 Lindy: ...", "course": "lindy2", "view": "A", "passages": [{"start_state": "side", "free": "L", "figures": [
         {"from": "d1", "name": "send out", "end": "facing", "faces": 90},
         {"from": "d2", "name": "triple step", "times": 6, "end": "facing", "faces": 90},          twelve counts: six triple steps
         {"from": "d6:1-10 d7:1-4", "name": "squat and jump", "end": "facing", "faces": 180},      fourteen counts out of two dances
@@ -82,7 +82,7 @@ def main():
             if f['beats'] != e['beats']: print(f"passage {n}: {f['name']} ({f['from']}) is danced in {f['beats']} beats and drawn in {e['beats']}"); bad += 1
         q = composition(data, p, order['title'] + (f' ({len(comps) + 1})' if comps else ''))
         if len(p['figures']) > 1 and not any(x['elements'] == q['elements'] and x['start_state'] == q['start_state'] for x in comps): comps.append(q)
-    json.dump({'title': order['title'], 'view': order.get('view', 'A'), 'passages': passages, 'compositions': comps}, open(o.out, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    json.dump({'title': order['title'], **({'course': order['course']} if order.get('course') else {}), 'view': order.get('view', 'A'), 'passages': passages, 'compositions': comps}, open(o.out, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print(o.out, f"{sum(len(p['figures']) for p in passages)} figures in {len(passages)} passage(s),", 'everything fits together' if not bad else f'{bad} faults'); sys.exit(1 if bad else 0)
 
 

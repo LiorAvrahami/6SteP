@@ -47,10 +47,12 @@ const DRAFTS = (() => {
   const tap = { name: 'tap', start_state: 'side', end_state: 'side', beats: 1, leader_free_start: 'L', source: 'class 2', notes: '', hands: [], winding: true, steps: [s('1', 'L', 'L', 0, 20, 0, 'touch'), s('1', 'F', 'R', 54, 20, 0, 'touch')] };
   const circle = copy('circle'); circle.steps[0].x += 5;
   return { states: { hand_to_hand: { desc: 'right side to right side', feet: { 'L.L': [0, 0, 0], 'L.R': [20, 0, 0], 'F.L': [54, -26, 180], 'F.R': [34, -26, 180] }, leader_free: 'R', hands: ['LR-FR'] } },
-    dances: [{ title: 'Class 1', figures: [{ e: copy('triple step'), at: [3] }, { e: past, at: [12.3, 75] }], compositions: [{ name: 'Class 1', start_state: 'side', repeat: 1, elements: ['triple step', 'walk past'], notes: '' }] },
-      { title: 'Class 2', figures: [{ e: circle, at: [5] }, { e: tap, at: [8] }], compositions: [] }] };
+    dances: [{ title: 'Class 1', course: 'second', figures: [{ e: copy('triple step'), at: [3] }, { e: past, at: [12.3, 75], file: 'walk_past.json' }], compositions: [{ name: 'Class 1', start_state: 'side', repeat: 1, elements: ['triple step', 'walk past'], notes: '' }] },
+      { title: 'Class 2', figures: [{ e: circle, at: [5] }, { e: tap, at: [null] }], compositions: [] }] };
 })();
+const COURSES = { default: 'first', courses: [{ id: 'second', name: 'Second course' }, { id: 'first', name: 'First course' }] };
 const fetch = async (url, opts) => {
+  if (url === '/api/courses') return { ok: true, json: async () => JSON.parse(JSON.stringify(COURSES)) };
   if (url === '/api/drafts') return { ok: true, json: async () => JSON.parse(JSON.stringify(DRAFTS)) };
   if (refuseOnce && url.startsWith('/api/save')) { refuseOnce = false; return { ok: false, status: 409, text: async () => 'conflict' }; }
   if (url === '/api/skeletons') return { ok: true, json: async () => JSON.parse(fs.readFileSync(path.join(__dirname, 'skeletons_fixture.json'), 'utf8')) };
@@ -610,7 +612,7 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     assert(E.mode === 'drafts' && $('draftBox').style.display === 'block' && $('elemEdit').style.display === 'none' && $('compEdit').style.display === 'none', 'the page shows its own box and no editing buttons');
     assert(listed().join('; ') === 'Class 1: ✓ triple step (2 beats); Class 1: walk past (2 beats); Class 2: ✓ circle (8 beats); Class 2: tap (1 beat)', 'the dropdown lists the figures dance by dance and marks the ones the user has: ' + listed().join('; '));
     assert(E.elem().name === 'triple step' && /it is in your elements/.test(words()) && $('takeDraft').disabled, 'a figure the user has cannot be taken over again');
-    show(1); assert(E.elem().name === 'walk past' && $('draftDance').textContent === 'Class 1' && /from side, left foot free → hand to hand/.test(words()) && /0:12, 1:15/.test(words()) && /Not sure of count 2/.test(words()) && !$('takeDraft').disabled, 'a new figure: from where to where, when it is danced in the video, what is unsure: ' + words());
+    show(1); assert(E.elem().name === 'walk past' && $('draftDance').textContent === 'Class 1 (course: Second course)' && /from side, left foot free → hand to hand/.test(words()) && /0:12, 1:15/.test(words()) && /Not sure of count 2/.test(words()) && !$('takeDraft').disabled, 'a new figure: from where to where, when it is danced in the video, what is unsure: ' + words());
     const was = JSON.stringify(E.elem()), steps0 = E.undo.length; $('rows').children[0].dispatch('click', {});
     for (const key of ['k', 't', 's', 'b', 'Delete', 'ArrowDown']) document.dispatchKey({ key }); $('rows').children[0].dispatch('contextmenu', { clientX: 10, clientY: 10 });
     { const st = E.elem().steps[0], q = E.px([st.x, st.y]); for (const button of [0, 2]) { els['floor'].dispatch('mousedown', { button, clientX: q[0], clientY: q[1] }); window.dispatch('mousemove', { clientX: q[0] + 30, clientY: q[1] + 30 }); window.dispatch('mouseup', {}); } }
@@ -619,18 +621,26 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     $('takeDraft').dispatch('click', {}); await tick(500);
     { const got = E.data.elements[E.data.elements.length - 1];
       assert(E.mode === 'drafts' && got.name === 'walk past' && !('source' in got) && !('notes' in got) && got.steps.length === 4 && got.steps[2].kind === 'kick', '"take it over" makes it one of the user\'s elements');
-      assert(saves.join() === 'elements' && saved.elements.some(e => e.name === 'walk past') && saved.states.hand_to_hand && saved.states.hand_to_hand.hands[0] === 'LR-FR', 'and saves it with the position it needs'); }
+      assert(saves.join() === 'elements' && saved.elements.some(e => e.name === 'walk past') && saved.states.hand_to_hand && saved.states.hand_to_hand.hands[0] === 'LR-FR', 'and saves it with the position it needs');
+      assert(got.course === 'second' && got.taken_from === 'walk_past.json', 'it belongs to the course of its class, and remembers the draft it was: ' + got.course + ', ' + got.taken_from);
+      // the user calls it something else: it is still that draft, which is neither offered again nor shown beside it in the app
+      got.name = 'strut'; show(1); assert($('takeDraft').disabled && /as "strut"/.test(words()), 'a figure taken over and renamed is still theirs: ' + words()); got.name = 'walk past'; show(1);
+      // the list of the elements page, by course now that there are two; the first element is one of the first course's
+      els['modeElements'].dispatch('click', {}); const groups = els['element'].children;
+      assert(groups.map(g => g.label).join() === 'Second course,First course' && groups[0].children.map(o => o.textContent).join() === 'walk past (1 starting condition)' && groups[1].children.length === new Set(before.split(',').map(k => k.split('|')[0])).size, 'the elements are listed course by course: ' + groups.map(g => g.label + ' ' + g.children.length).join('; '));
+      els['element'].dispatch('change', { target: { value: groups[0].children[0].value } }); assert(E.elem().name === 'walk past', 'and one is picked from its course\'s group');
+      $('modeDrafts').dispatch('click', {}); show(1); }
     assert($('takeDraft').disabled && listed()[1].startsWith('Class 1: ✓ ') && /now in your elements/.test($('status').textContent), 'now it is marked: ' + $('status').textContent);
     $('takeDraft').dispatch('click', {}); await tick(100); assert(saves.length === 1 && E.data.elements.filter(e => e.name === 'walk past').length === 1, 'a second click does nothing');
     undoBtn(); await tick(100); assert(names() === before && !E.data.states.hand_to_hand && !saved.elements.some(e => e.name === 'walk past') && !saved.states.hand_to_hand && !$('takeDraft').disabled, 'undo takes it back, the position too');
     saves.length = 0; $('takeDance').dispatch('click', {}); await tick(100);
-    assert(saves.join() === 'elements,compositions' && E.data.elements.some(e => e.name === 'walk past') && E.comps.length === nComps + 1 && savedComps.compositions.some(c => c.name === 'Class 1'), '"take over the whole dance" saves the missing figures, then the dance as a composition: ' + saves.join());
+    assert(saves.join() === 'elements,compositions' && E.data.elements.some(e => e.name === 'walk past') && E.comps.length === nComps + 1 && savedComps.compositions.some(c => c.name === 'Class 1' && c.course === 'second' && c.taken_from === 'Class 1'), '"take over the whole dance" saves the missing figures, then the dance as a composition: ' + saves.join());
     assert($('takeDance').disabled && /in your compositions as "Class 1"/.test($('status').textContent), 'and says so: ' + $('status').textContent);
     undoBtn(); await tick(100); assert(names() === before && E.comps.length === nComps && !savedComps.compositions.some(c => c.name === 'Class 1'), 'undo takes the whole dance back');
     const circles = () => JSON.stringify(E.data.elements.filter(e => e.name === 'circle')), was2 = circles(); show(2);
     assert(/yours is different and stays as it is/.test(words()) && $('takeDraft').disabled && !$('takeDance').disabled, 'a figure the user dances differently: ' + words());
     saves.length = 0; $('takeDance').dispatch('click', {}); await tick(100);
-    assert(saves.join() === 'elements' && circles() === was2 && E.data.elements.some(e => e.name === 'tap'), 'the dance brings its new figure and leaves the user\'s own circle alone');
+    assert(saves.join() === 'elements' && circles() === was2 && E.data.elements.some(e => e.name === 'tap' && !('course' in e)), 'the dance brings its new figure and leaves the user\'s own circle alone');
     undoBtn(); await tick(100); assert(names() === before, 'and back');
     refuseOnce = true; show(1); $('takeDraft').dispatch('click', {}); await tick(100);
     assert(!refuseOnce && saved.elements.some(e => e.name === 'walk past') && saved.states.hand_to_hand, 'the file changed on disk meanwhile: the figure is put into the newer file, with its position');
@@ -639,4 +649,15 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     show(3); $('play').dispatch('click', {}); await tick(100); const req = composeCalls.slice(m).find(c => c.pad);
     assert(req && req.drafts === true && req.elements[0] === 'tap', 'play asks for the draft, not for an element of the user\'s'); if ($('play').textContent === 'stop') $('play').dispatch('click', {}); delete window.AudioContext;
     rendered = null; $('render').dispatch('click', {}); await tick(50); assert(rendered === null && /take it over first/.test($('status').textContent), '"render video" says to take it over first'); }
+  // ---- the course of an element and of a composition (the app keeps the courses apart)
+  { els['modeElements'].dispatch('click', {}); els['element'].dispatch('change', { target: { value: 'rock step' } }); const cur = E.elem(), was = JSON.stringify(cur);
+    assert(!('course' in cur), 'an element of the first course does not say so');
+    $('editElem').dispatch('click', {}); assert(/id="feCourse"/.test($('ovBody').innerHTML) && /<option value="first" selected>First course/.test($('ovBody').innerHTML), 'the form shows the course it belongs to');
+    const fill = course => { $('feName').value = cur.name; $('feStart').value = cur.start_state; $('feFree').value = cur.leader_free_start; $('feEnd').value = cur.end_state; $('feCourse').value = course; $('feOk').dispatch('click', {}); };
+    fill('second'); await tick(600); assert(E.elem().course === 'second' && saved.elements.some(e => e.name === 'rock step' && e.course === 'second'), 'and moves it to another one');
+    $('editElem').dispatch('click', {}); fill('first'); await tick(600); assert(JSON.stringify(E.elem()) === was, 'and back: it is what it was');
+    els['modeCompositions'].dispatch('click', {}); await tick(150); const n = E.comps.length; $('newComp').dispatch('click', {}); await tick(150); const c = E.comps[n];
+    assert(c && !('course' in c) && $('compCourse').value === 'first', 'a new composition belongs to the course of the one that was open');
+    $('compCourse').dispatch('change', { target: { value: 'second' } }); await tick(600); assert(c.course === 'second' && savedComps.compositions[n].course === 'second', 'until it is given another');
+    assert(els['element'].children.map(g => g.label).join() === 'Second course,First course', 'the compositions are listed course by course too: ' + els['element'].children.map(g => g.label).join()); }
 })();
