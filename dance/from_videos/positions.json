@@ -2,12 +2,12 @@
  "_about": "Positions the new course needs that dance/skeletons/_states.json does not have yet. Proposals: the drafts use them; they go into the user's own file only when a draft is taken over in the editor.",
  "states": {
   "hand_to_hand": {
-   "desc": "Side by side, but facing opposite ways: right side to right side, right hand in right hand (the user, 2026-12-25: \"basically side to side but facing opposite directions\"). Each is half a step past the other. His right shoe and her right shoe are 4 cm apart sideways, she is 26 cm (a shoe's length) further back than he: so the half turns, heel to heel, bring them to the same picture on the other side.",
+   "desc": "Side by side, but facing opposite ways: right side to right side, right hand in right hand (the user, 2026-12-25: \"basically side to side but facing opposite directions\"). Each is half a step past the other. His right shoe and her right shoe are 4 cm apart sideways, she is 26 cm (a shoe's length) further back than he: so the half turns, heel to heel, bring them to the same picture on the other side. The leg with the weight, the left one, is turned 30 degrees towards the partner; the kicks go straight on (the user, 2026-12-25: \"rotate their left legs 30 degrees clockwise around their own axis, hand to hand is with the legs rotated like this\").",
    "feet": {
     "L.L": [
      0,
      0,
-     0
+     30
     ],
     "L.R": [
      20,
@@ -17,7 +17,7 @@
     "F.L": [
      54,
      -26,
-     180
+     210
     ],
     "F.R": [
      34,
@@ -31,7 +31,7 @@
    ]
   },
   "reversed_hand_to_hand": {
-   "desc": "Hand to hand the other way round: left side to left side.",
+   "desc": "Hand to hand the other way round: left side to left side; the leg with the weight is the right one here, turned 30 degrees the other way, towards the partner again.",
    "feet": {
     "L.L": [
      0,
@@ -41,7 +41,7 @@
     "L.R": [
      20,
      0,
-     0
+     -30
     ],
     "F.L": [
      -14,
@@ -51,7 +51,7 @@
     "F.R": [
      -34,
      -26,
-     180
+     150
     ]
    },
    "leader_free": "L",

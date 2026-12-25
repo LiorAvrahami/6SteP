@@ -104,11 +104,29 @@ class EngineTest {
         for (p in four) assertEquals(2, block.versions.count { it.endState == p }, "and two into it")
         assertEquals(listOf("hand_to_hand" to "hand_to_hand", "hand_to_hand" to "reversed_side"), ex.elements.first { it.name == "side to side" }.versions.map { it.startState to it.endState })
         fun land(names: List<String>, start: String, free: Free, ends: List<String?>) = Composer.compose(data, names.zip(ends).map { (n, e) -> SeqItem(n, null, null, 0, true, n, e) }, start, swing, free)
-            .let { c -> assertTrue(c.errors.isEmpty(), "$names: ${c.errors}"); c.steps.map { listOf(it.t, it.dancer, it.foot, kotlin.math.round(it.x) + 0.0, kotlin.math.round(it.y) + 0.0, it.kind) } }
+            .let { c -> assertTrue(c.errors.isEmpty(), "$names: ${c.errors}"); c.steps.map { listOf(it.t, it.dancer, it.foot, kotlin.math.round(it.x) + 0.0, kotlin.math.round(it.y) + 0.0, kotlin.math.round(it.heading).mod(360.0), it.kind) } }
         fun same(name: String, start: String, free: Free, end: String, via: String) = assertEquals(land(listOf(name), start, free, listOf(end)), land(listOf("side to side", "side to side"), start, free, listOf(via, end)), "$name, $start to $end, is two side to sides")
         same("kick throughs", "side", Free('R'), "side", "reversed_side")
         same("side to side", "hand_to_hand", Free('R', 'R'), "hand_to_hand", "reversed_hand_to_hand")
         same("side to side", "hand_to_hand", Free('R', 'R'), "reversed_side", "reversed_hand_to_hand")
+        // hand to hand: the leg with the weight is turned 30 degrees towards the partner, "the kick itself is still in the same direction" (the user, 2026-12-25)
+        val round = Composer.compose(data, List(8) { SeqItem("side to side", null, null, 0, true, "side to side", "hand_to_hand") }, "hand_to_hand", swing, Free('R', 'R'))
+        assertEquals(setOf(30.0, 150.0, 210.0, 330.0), round.steps.filter { it.kind == null }.map { kotlin.math.round(it.heading).mod(360.0) }.toSet())
+        assertEquals(setOf(0.0, 180.0), round.steps.filter { it.kind == Kind.KICK }.map { kotlin.math.round(it.heading).mod(360.0) }.toSet())
+        val last = round.steps.last { it.dancer == 'L' && it.kind == null }; assertEquals(listOf(0.0, 0.0), listOf(last.x, last.y).map { kotlin.math.round(it * 100) / 100 + 0.0 }, "and they stay on their spot")
+    }
+
+    /** the user, 2026-12-25: "daily exercise for charleston should be 3 minutes on 120 BPM ... start with basic step 5 times" */
+    @Test fun theCharlestonExerciseTakesThreeMinutes() {
+        val course = courses.find("charleston"); val data = dataOf(course); val store = storeOf(course)
+        val c = store.daily()!!; val r = Piece.find(data, store, Piece.COMPOSITION, c.name)!!.compose(data, swing)
+        assertEquals(List(5) { "Basic Charleston" }, r.elements.take(5).map { it.name }); assertTrue(r.elements[5].name != "Basic Charleston", "the basic five times, then the others")
+        assertEquals(3.0, r.length / 120, 0.1, "minutes at 120 beats a minute")
+        val own = ExploreModel(data, store, course).elements.flatMap { row -> row.versions.map { Triple(row.name, it.startState, it.endState) } }.toSet()
+        fun danced(x: Composed) = x.elements.map { Triple(it.name, it.startState, it.endState) }
+        assertTrue(danced(r).toSet().containsAll(own), "with every element in it")
+        val recap = store.find(CompositionStore.QUICK_RECAP)!!; val once = danced(Piece.find(data, store, Piece.COMPOSITION, recap.name)!!.compose(data, swing)).filter { it in own }
+        assertEquals(own, once.toSet()); assertTrue(once.size - own.size <= 1, "and the quick recap has each of them once, but for a bridge: $once")
     }
 
     @Test fun everyElementAndBuildingBlockCanBeDanced() {

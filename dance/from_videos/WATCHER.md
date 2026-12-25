@@ -56,7 +56,7 @@ hides, and never take the mirror's people for the couple, nor the students in it
 
 ## Words
 
-Where they stand: **side by side** (both look the same way, she on his right; closed or open hold), **hand to hand** (side by side, but looking opposite ways, right sides together), each of them also **reversed** (the left sides together: she on his
+Where they stand: **side by side** (both look the same way, she on his right; closed or open hold), **hand to hand** (side by side, but looking opposite ways, right sides together; the standing leg turned a little towards the partner, the kicks straight), each of them also **reversed** (the left sides together: she on his
 left), **face to face**, **front to back** (one behind the other, both looking the same way: say who is behind), or your own words. Actions of a foot: a **step** takes the weight; a **touch** (tap) puts the foot on the floor without
 weight; a **kick** swings the leg in the air; say which way: straight, or across in front of the standing leg, towards the partner or away. After a touch or a kick the same foot moves again. Note also hops, jumps onto both feet, slides,
 the weight going over without a foot moving, and counts on which nothing moves (a hold).

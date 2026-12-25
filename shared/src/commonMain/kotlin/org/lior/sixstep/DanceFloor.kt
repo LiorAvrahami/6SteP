@@ -743,7 +743,7 @@ class DanceFloor(
         // kick there, or left behind by half a turn: beside the other one, since it stands on it here)
         val at = LinkedHashMap<String, Placement>(); val acts = HashMap<String, Kind?>()
         for (d in listOf('L', 'F')) for (f in listOf('L', 'R')) main.dancers[d]!!.tracks[f]!!.around(start - 1e-6).first.let { at["$d.$f"] = it.p; acts["$d.$f"] = it.kind }
-        val stand = Composer.stood(at, acts, if (k > 0) main.composed.elements[k - 1].endFree else e.free)
+        val stand = Composer.stood(at, acts, if (k > 0) main.composed.elements[k - 1].endFree else e.free, data.states[e.startState]?.feet ?: emptyMap())
         val hands = main.handsAt(start - 1e-6)
         val steps = ArrayList<CStep>()
         for (d in listOf('L', 'F')) {

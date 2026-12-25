@@ -54,7 +54,8 @@ with `courses.build`), so its own elements, compositions, daily exercise and qui
   step are building blocks, and so are the follower underarm pass from side by side; the one from face to face to face to face stays an element). A course
   without such a list shows every element of its own, in the order of its classes. The Charleston says instead which of its
   elements are building blocks (`"blocks"` in `courses.json`: all of 2 beats or less, and the way out of the hallelujahs); `courses.picks` makes the list from that, so a figure that the user renames stays an element.
-- **The daily exercise** of a course is its composition with "exercise" in the name; the quick recap is made from it when the course has none.
+- **The daily exercise** of a course is its composition with "exercise" in the name; the quick recap is made from it when the course has none (the Charleston has its own since its exercise repeats every element). The Charleston's
+  is 360 beats, "3 minutes on 120 BPM", and starts with the Basic Charleston five times (the user, 2026-12-25; a test in `EngineTest` holds both).
 - **A new course** is a new line in `courses.json`. After any change: `python dance/test_courses.py`, `python tools/make_assets.py`, `python tools/check_engine.py`.
 
 ## Elements (2026-10-18; set aside 2026-10-25)
@@ -88,6 +89,8 @@ previous one, so the composer picks the variant itself and refuses a sequence th
   `side` (follower on his right, both facing the same way, his right shoe and her left shoe 4 cm apart = 34 cm between body centres, user 2026-10-19; it was 45, an agent guess),
   `hand_to_hand` (the Charleston: side by side, but facing opposite ways, right sides together), it and `side` also reversed (left sides together), `follower_behind_leader` (front to back) and
   `apart` come from `from_videos/positions.json` until the user takes a figure over that needs them;
+  hand to hand **the leg with the weight is turned 30 degrees towards the partner** (the left one +30, reversed the right one -30) while the kicks go straight on (the user, 2026-12-25: "hand to hand is with the legs rotated like this").
+  So a foot may point elsewhere than its dancer faces: who needs that direction asks `model.faces` (the leg that is out in a kick or a touch shows it), never the heading of the standing foot;
   `facing` (open hold, the facing shoes 5 cm apart toe to toe = 31 cm between centres, user 2026-10-19; it was 70, user Q5), `reversed_side` (follower on his left; defined, no element leads there now).
   Each state also lists its default hand connections and that the leader starts with his left foot free (6-beat_rhythm.html).
 - **Lookup key** for a skeleton: (element name, start state, which of the leader's feet is free) = the element and its starting condition. Two courses may have an element of the same name and
@@ -126,7 +129,8 @@ previous one, so the composer picks the variant itself and refuses a sequence th
 
 ## The rules and how they are checked (`check.py`)
 
-1. A weighted foot never moves or rotates: by construction (a step moves only the stepping foot).
+1. A weighted foot never moves or rotates: by construction (a step moves only the stepping foot). So one who stands still while only the partner turns into or out of hand to hand
+   keeps the foot as it is, 30 degrees off what the position says, until the next step; `check.py` allows that (`STAYED_TOL_DEG`).
 2. A dancer's two feet are never more than 70 cm apart: checked at every count.
 3. The shoe outlines of the two dancers (`shoe.py`) stay at least 4 cm apart (`model.MIN_GAP`): checked at every count with
    `shoe.gap`. User 2026-10-19; until then 20 cm circles on the foot centres, which forbade the 4 cm side gap.
@@ -205,7 +209,7 @@ any save it refuses). The page warns when the server runs older code than the fi
   join; this only decides where the next steps land. So an element that ends somewhere a little different from what its
   ending says shares the difference between both dancers, instead of one of them jumping. The editor, the videos and the
   app all join this way (until then each element was placed from the leader's weighted foot). A free foot that is out in a touch or a kick,
-  or was left behind by half a turn on the spot (more than 135 degrees), counts as if it stood beside the other one (`model.stood`).
+  or was left behind by half a turn on the spot (more than 135 degrees), counts as if it stood where the position has it, seen from the other one (`model.stood`).
 - **Versions that start alike** (since 2026-10-25): an element may have several versions with the same start (state and free
   foot) and different endings; a version is name + start + free foot + end. In a composition, each element entry has an
   "ends:" dropdown: "auto" (the default: the composer picks the first version that lets the rest of the sequence continue,

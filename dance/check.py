@@ -23,6 +23,7 @@ import draw
 
 OWN_FEET_MIN = 10.0   # own feet may touch; below this they overlap (agent threshold, warn only)
 END_TOL_CM, END_TOL_DEG = 3.0, 10.0
+STAYED_TOL_DEG = 35.0   # a foot with weight never turns: one who stood still while the partner turned into or out of hand to hand has it 30 degrees off
 FREE_FOOT_WARN = 30.0
 
 # after a count's landings: feet {'L.L': (x, y, h), ...}, weighted {'L': 'R', 'F': 'L'} (the foot that carries the weight; 'LR' both),
@@ -137,8 +138,9 @@ def check_element(elem, states, out):
                 if not ok:   # hands are set aside for now (user 2026-10-19): out of reach is a warning, not an error
                     warns.append(f"count {count}: hand {conn}: {d}'s {hs} shoulder is {reach:.0f} cm from the hand point (arm max {ARM_MAX:.0f})")
     # 4. end state
-    end_frame = model.element_end_frame(elem, model.state_feet({'states': states}, elem['start_state']))
     nom_end = model.state_feet({'states': states}, elem['end_state'])
+    end_frame = model.element_end_frame(elem, model.state_feet({'states': states}, elem['start_state']), nom_end)
+    landed = {d: max([model.count_time(s['count'], 0.5) for s in elem['steps'] if s['dancer'] == d and model.takes_weight(s)], default=0.0) for d in 'LF'}
     last = list(moments(elem, states))[-1]
     last_feet, last_w = last.feet, last.weighted
     for key, p in nom_end.items():
@@ -147,7 +149,7 @@ def check_element(elem, states, out):
         d, f = key.split('.')
         off = dist((wx, wy), (ax, ay)); dh = abs(norm_angle(wh - ah))
         if f in last_w[d]:
-            if off > END_TOL_CM or dh > END_TOL_DEG:
+            if off > END_TOL_CM or dh > (STAYED_TOL_DEG if landed[d] < landed[model.OTHER_DANCER[d]] else END_TOL_DEG):
                 errs.append(f"end: weighted foot {key} is at ({ax:.0f},{ay:.0f},{ah:.0f}) but the {elem['end_state']} state puts it at ({wx:.0f},{wy:.0f},{wh:.0f})")
         elif not last.acts[key]:   # a foot that is out in a touch or a kick is meant to be elsewhere
             if off > FREE_FOOT_WARN or dh > 45:

@@ -366,27 +366,36 @@ object Composer {
         return Frame(c1x - rc.x, c1y - rc.y, h)
     }
 
+    /** The frame of a position that is turned by h, with the foot that a dancer stands on in its place (model.frame_on): `stand`:
+     *  where the position has that foot, `real`: where it is. A foot may point elsewhere than its dancer faces (hand to hand), so
+     *  h is given. */
+    private fun frameOn(stand: Placement, real: Placement, h: Double): Frame {
+        val r = right(h); val f = fwd(h)
+        return Frame(real.x - stand.x * r.first - stand.y * f.first, real.y - stand.x * r.second - stand.y * f.second, h)
+    }
+
     /** The four feet as the dancers stand on them (model.stood): a foot that is out in a touch or a kick (`acts`: its key ->
-     *  what it did last) counts where it would stand beside the foot that carries the weight, the dancer facing the mean of
-     *  the two shoes; and so does a foot that was left behind by half a turn on the spot (leftBehind). */
-    fun stood(feet: Map<String, Placement>, acts: Map<String, Kind?>, free: Free): Map<String, Placement> {
+     *  what it did last) counts where the position they are in (`position`: its four feet) has it, seen from the foot that carries
+     *  the weight; and so does a foot that was left behind by half a turn on the spot (leftBehind). The dancer faces where the leg
+     *  that is out points (model.faces): in hand to hand the leg with the weight is turned 30 degrees towards the partner, while the
+     *  kicks go straight on (the user, 2026-12-25). */
+    fun stood(feet: Map<String, Placement>, acts: Map<String, Kind?>, free: Free, position: Map<String, Placement>): Map<String, Placement> {
         val out = HashMap(feet)
         for ((k, out0) in feet) {
-            val on = feet["${k[0]}.${otherFoot(k[2])}"] ?: continue
-            val behind = free[k[0]] == k[2].toString() && leftBehind(feet, free, k[0])
+            val o = "${k[0]}.${otherFoot(k[2])}"; val on = feet[o] ?: continue; val here = position[k] ?: continue; val there = position[o] ?: continue
+            val behind = free[k[0]] == k[2].toString() && leftBehind(feet, free, k[0], position)
             if (acts[k] == null && !behind) continue
-            val r = right(if (behind) on.h else on.h + normAngle(out0.h - on.h) / 2); val side = if (k[2] == 'R') DanceData.STANCE else -DanceData.STANCE
-            out[k] = Placement(on.x + r.first * side, on.y + r.second * side, on.h)
+            out[k] = frameOn(there, on, if (behind) on.h - there.h else out0.h - here.h).apply(here.x, here.y, here.h)
         }
         return out
     }
 
     /** Whether a dancer's free foot was left behind by a turn on the other one (model.left_behind): after half a turn on the spot,
      *  heel to heel, it still points the other way, more than 135 degrees off. It goes on with the dancer's next move. */
-    private fun leftBehind(feet: Map<String, Placement>, free: Free, d: Char): Boolean {
-        val f = free[d]; if (f.length != 1) return false
-        val a = feet["$d.$f"] ?: return false; val b = feet["$d.${otherFoot(f[0])}"] ?: return false
-        return abs(normAngle(a.h - b.h)) > 135.0
+    private fun leftBehind(feet: Map<String, Placement>, free: Free, d: Char, position: Map<String, Placement>): Boolean {
+        val f = free[d]; if (f.length != 1) return false; val o = otherFoot(f[0])
+        val a = feet["$d.$f"] ?: return false; val b = feet["$d.$o"] ?: return false
+        return abs(normAngle(a.h - b.h - ((position["$d.$f"]?.h ?: 0.0) - (position["$d.$o"]?.h ?: 0.0)))) > 135.0
     }
 
     /** "his left and her right foot" (model.feet_words) */
@@ -430,14 +439,14 @@ object Composer {
             val stFeet = data.states[state]?.feet ?: state0.feet
             // his and her weight-bearing foot: the one that is not free (for one who stands on both, the one this element leaves standing)
             val weighted = listOf('L', 'F').map { d -> "$d.${otherFoot((if (free[d].length == 1) free else elem.free)[d][0])}" }
-            frame = coupleFrame(stFeet, stood(cur, acts, free), frame, weighted)   // the join: the middle of the weighted feet and his-to-her direction stay
+            frame = coupleFrame(stFeet, stood(cur, acts, free, stFeet), frame, weighted)   // the join: the middle of the weighted feet and his-to-her direction stay
             val wind = HashMap<String, Double>()
             for ((k, h) in lastH) {
                 val nominal = frame.h + (stFeet[k]?.h ?: 0.0)
                 wind[k] = 360.0 * round((h - nominal) / 360.0)
             }
             // a foot left behind by half a turn follows the way its dancer turned, not the other way round
-            for (d in listOf('L', 'F')) if (leftBehind(cur, free, d)) wind["$d.${free[d]}"] = wind["$d.${otherFoot(free[d][0])}"] ?: 0.0
+            for (d in listOf('L', 'F')) if (leftBehind(cur, free, d, stFeet)) wind["$d.${free[d]}"] = wind["$d.${otherFoot(free[d][0])}"] ?: 0.0
             for (s in elem.steps) {
                 if (changes.containsKey(s.count) && seen.add(s.count)) hands = changes[s.count]!!
                 val w = frame.apply(s.x, s.y, s.heading)
@@ -448,13 +457,12 @@ object Composer {
                 val via = s.via.map { v -> val q = frame.apply(v.first, v.second, 0.0); Pair(q.x, q.y) }
                 steps.add(CStep(t + countTime(s.count, elem.and ?: swing) - base, s.count, s.dancer, s.foot, w.x, w.y, wh, idx, hands, filler, via, s.kind, s.both))
             }
-            // the end frame: where the leader's left foot stands in natural stance, from the foot he stands on then
-            val (foot, last) = elem.standsAtEnd('L', stFeet)
-            val lx: Double; val ly: Double
-            if (foot == 'L') { lx = last.x; ly = last.y } else {
-                val r = right(last.h); lx = last.x - r.first * DanceData.STANCE; ly = last.y - r.second * DanceData.STANCE
-            }
-            val ef = frame.apply(lx, ly, last.h)
+            // the end frame (model.element_end_frame): where the position it ends in stands, from the foot the leader stands on then
+            val (foot, last) = elem.standsAtEnd('L', stFeet); val end = data.states[elem.endState]?.feet
+            val nominal = end?.get("L.$foot") ?: Placement(if (foot == 'L') 0.0 else DanceData.STANCE, 0.0, 0.0)
+            val out = elem.steps.lastOrNull { it.dancer == 'L' }?.takeIf { it.kind != null && it.foot != foot }
+            val turned = if (out != null) out.heading - (end?.get("L.${otherFoot(foot)}")?.h ?: 0.0) else last.h - nominal.h
+            val own = frameOn(nominal, last, turned); val ef = frame.apply(own.x, own.y, own.h)
             frame = Frame(ef.x, ef.y, ef.h)
             free = elem.endFree
             state = elem.endState

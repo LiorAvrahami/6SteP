@@ -75,7 +75,7 @@ down without doing it. When one is finished, move it to "Done" with the date and
 - **Added:** 2026-12-25, by the user: "You made way too many elements and they are very confusing. and their names are wrong."
 - **What:** they choose and name on a private page ("Pick the elements": clips of all three courses). Then: drop what they skip, merge clips with the same
   name into one element, rename the rest, rebuild the daily exercises, release.
-- **Where it stands:** the Charleston is done after their second round (v89): 16 figures under their names, what they skipped is gone, the side to side is a building block of 2 beats. The two Lindy tabs wait for them (handover, section 13).
+- **Where it stands:** the Charleston is done after their third round (v90): 16 figures under their names, what they skipped is gone, the side to side is a building block of 2 beats, hand to hand with the standing leg turned, the daily exercise 3 minutes. The two Lindy tabs wait for them (handover, section 13).
 
 ### The drafts from the class videos
 - **Added:** 2026-12-24, by the maintainer (the user: "I upload the videos to you and you make the footwork based on

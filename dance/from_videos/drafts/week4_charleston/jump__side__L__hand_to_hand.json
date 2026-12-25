@@ -100,7 +100,7 @@
    "foot": "L",
    "x": 0,
    "y": 0,
-   "heading": 0
+   "heading": 30
   },
   {
    "count": "6",
@@ -116,7 +116,7 @@
    "foot": "L",
    "x": 54,
    "y": -26,
-   "heading": -180
+   "heading": -150
   },
   {
    "count": "6",

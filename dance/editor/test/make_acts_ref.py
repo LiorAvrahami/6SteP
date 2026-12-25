@@ -60,10 +60,11 @@ del ELEMENTS[-1]['steps'][-1]   # her last step: he ends with his right foot fre
 for s in ELEMENTS[-2]['steps']:   # her right foot in front, to the side, behind and in front, a kick among them; the left one stands
     if s['dancer'] == 'F': s.update(foot='R', kind='kick' if s['count'] == '3' else 'touch', x={'1': 48, '2': 74, '3': 54, '4': 48}[s['count']], y={'1': 28, '2': 4, '3': -32, '4': 28}[s['count']])
 
-# right side to right side, facing opposite ways, both on the same foot: three kicks, half a turn on the spot, three kicks, and back
-HAND = {'desc': 'made up', 'feet': {'L.L': [0, 0, 0], 'L.R': [20, 0, 0], 'F.L': [54, -26, 180], 'F.R': [34, -26, 180]}, 'leader_free': 'R', 'hands': []}
-HANDS = [('1', 'R', 20, -32, 0, 'kick'), ('2', 'R', 20, 40, 0, 'kick'), ('3', 'R', 20, -32, 0, 'kick'), ('4', 'R', 0, -26, 180, None),
-         ('5', 'L', 20, 6, 180, 'kick'), ('6', 'L', 20, -66, 180, 'kick'), ('7', 'L', 20, 6, 180, 'kick'), ('8', 'L', 0, 0, 0, None)]
+# right side to right side, facing opposite ways, both on the same foot, the one with the weight turned 30 degrees towards the partner: three kicks,
+# half a turn on the spot, three kicks, and back, the free leg already swinging again
+HAND = {'desc': 'made up', 'feet': {'L.L': [0, 0, 30], 'L.R': [20, 0, 0], 'F.L': [54, -26, 210], 'F.R': [34, -26, 180]}, 'leader_free': 'R', 'hands': []}
+HANDS = [('1', 'R', 20, -32, 0, 'kick'), ('2', 'R', 20, 40, 0, 'kick'), ('3', 'R', 20, -32, 0, 'kick'), ('4', 'R', 0, -26, 150, None),
+         ('5', 'L', 20, 6, 180, 'kick'), ('6', 'L', 20, -66, 180, 'kick'), ('7', 'L', 20, 6, 180, 'kick'), ('8', 'L', 0, 0, 30, None), ('8&', 'R', 20, -32, 0, 'kick')]
 TURNS += [{'name': 'test hand to hand', 'start_state': 'test_hand_to_hand', 'end_state': 'test_hand_to_hand', 'beats': 8, 'leader_free_start': 'R', 'follower_free_start': 'R', 'hands': [], 'winding': True,
            'steps': [{'count': c, 'dancer': who, 'foot': f, 'x': px, 'y': py, 'heading': ph, **({'kind': kind} if kind else {})} for c, f, x, y, h, kind in HANDS for who, px, py, ph in (('L', x, y, h), ('F', 54 - x, -26 - y, h + 180))]}]
 ELEMENTS += TURNS
@@ -89,7 +90,7 @@ def main():
             last = {}
             for s in c['steps']:
                 k = s['dancer'] + s['foot']
-                if not s['kind'] or 'kicks' in c['elements'][s['element']]['name']: assert min(abs(model.norm_angle(s['heading'] - q)) for q in (0, 180)) < 1e-6, s
+                if not s['kind'] or 'kicks' in c['elements'][s['element']]['name']: assert min(abs(model.norm_angle(s['heading'] - q)) for q in ((30, 150, 210, 330) if 'hand' in seq[0] and not s['kind'] else (0, 180))) < 1e-6, s
                 assert abs(s['heading'] - last.get(k, s['heading'])) <= 205, (s, last.get(k)); last[k] = s['heading']
         T = render.build_tracks(c, SWING); frames = []
         for k in range(int((c['length'] + 1.5) * 8)):

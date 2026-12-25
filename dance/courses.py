@@ -162,7 +162,8 @@ def build(course, data=None, doc=None):
     clash = {model.element_file(e, False) for e in lent} & {model.element_file(e, False) for e in waiting}
     elements = [e for e in elements if not (any(e is q for q in waiting) and model.element_file(e, False) in clash)]
     drafts, left = [], [f'the draft {x}: one of the compositions dances another figure of that name' for x in sorted(clash)]      # the draft dances, as they were written, with the figures that the user has now
-    have = {c['name'] for c in doc.get('compositions', [])} | {c['taken_from'] for c in doc.get('compositions', []) if c.get('taken_from')}
+    # (two courses may each have a "Quick recap": only one of this course's own keeps the draft of that name away)
+    have = {c['name'] for c in doc.get('compositions', []) if of(c, main) == course} | {c['taken_from'] for c in doc.get('compositions', []) if c.get('taken_from')}
     for _d, r in dances():
         for c in r.get('compositions', []) if r.get('course') == course else []:
             if c['name'] in have: continue
@@ -200,8 +201,8 @@ def build(course, data=None, doc=None):
             got, why = danced(d, out, subs)
             if got == wants: fit.append(d); break
         else: left.append(f"{c['name']}: " + ('; '.join(why) if why else 'a building block of the course has the name of one of its figures'))
-    # a daily exercise first, as in the user's own list
-    fit.sort(key=lambda c: 'exercise' not in c['name'].lower())
+    # a daily exercise first and then the quick recap, as in the user's own list
+    fit.sort(key=lambda c: 0 if 'exercise' in c['name'].lower() else 1 if c['name'] == 'Quick recap' else 2)
     return out, {**{k: v for k, v in doc.items() if k not in ('compositions', 'sub_compositions')}, 'compositions': comps + fit, 'sub_compositions': subs}, left, wrong
 
 

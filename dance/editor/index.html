@@ -814,7 +814,6 @@
   }
   // ---------- the end position (user 2026-10-25): after the leader's last step, the element's end state fixes where the
   // follower's weighted foot stands (what check.py checks); the last count's menu puts her last step there
-  const STANCE = 20;   // cm between a dancer's feet in natural stance (model.STANCE)
   /** where a dancer stands at the end (model.stands_at_end): the last row of the foot that carries the weight then, {foot, x, y, heading, count},
       or that foot's place in the start position (no count) when it never moved; null without rows of that dancer */
   function standsAtEnd(e, d) {
@@ -824,11 +823,12 @@
     const [x, y, heading] = data.states[e.start_state].feet[d + '.' + foot]; return { foot, x, y, heading };
   }
   function endExpected(e) {
-    // the end state's four feet in the frame of the foot the leader stands on then (model.element_end_frame): his left foot in natural stance
+    // the end state's four feet, from the foot the leader stands on then (model.element_end_frame). A leg that is out in a touch or a kick shows
+    // where they face, since in hand to hand the foot with the weight is turned towards the partner; without one that foot does
     const last = standsAtEnd(e, 'L'); if (!last) return null;
-    const r0 = right(last.heading);
-    const fx = last.foot === 'L' ? last.x : last.x - r0[0] * STANCE, fy = last.foot === 'L' ? last.y : last.y - r0[1] * STANCE, fh = last.heading;
-    const F = fwd(fh), R = right(fh), st = data.states[e.end_state].feet, out = {};
+    const st = data.states[e.end_state].feet, own = st['L.' + last.foot], leg = e.steps.filter(t => t.dancer === 'L').pop();
+    const fh = !takesWeight(leg) && leg.foot !== last.foot ? leg.heading - st['L.' + leg.foot][2] : last.heading - own[2], F = fwd(fh), R = right(fh), out = {};
+    const fx = last.x - own[0] * R[0] - own[1] * F[0], fy = last.y - own[0] * R[1] - own[1] * F[1];
     for (const k in st) { const [x, y, h] = st[k]; out[k] = [fx + x * R[0] + y * F[0], fy + x * R[1] + y * F[1], h + fh]; }
     return out;
   }
@@ -1000,7 +1000,7 @@
     $('takeDance').disabled = !missing(dance).figures.length && !missing(dance).compositions.length;
   }
   /** what the user does not have yet of a dance */
-  const missing = dance => ({ figures: dance.figures.filter(f => !mine({ ...f, dance })), compositions: (dance.compositions || []).filter(c => !comps.some(x => x.name === c.name || x.taken_from === c.name)) });
+  const missing = dance => ({ figures: dance.figures.filter(f => !mine({ ...f, dance })), compositions: (dance.compositions || []).filter(c => !comps.some(x => (x.name === c.name && courseOf(x) === (dance.course || courses.default)) || x.taken_from === c.name)) });
   /** figures that are not the user's yet become their elements, with the positions they need: never one in place of theirs */
   let taking = false;   // a second click while the first is still at work does nothing
   async function takeOver(figures, compositions, course) {

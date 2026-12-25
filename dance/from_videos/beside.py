@@ -58,7 +58,7 @@ class Passage:
         self.begin = self.knots[0][0] - 1.2; self.end = self.seconds(self.comp['length']) + 0.5
         self.new = [any(e.get('draft') and e['name'] == f['name'] and e['start_state'] == c['start_state'] and e['end_state'] == c['end_state'] for e in data['elements'])
                     for f, c in zip(self.figures, self.comp['elements'])]
-        self.turns = self.views()
+        self.turns = self.views(data)
         self.clock = self.beats() if self.figures and all(any(not beat.half(c) for c in f['times'] if c != 'start') for f in self.figures) else None
     def beats(self):
         """per figure (the second of its beat 1, seconds a beat, where in its beat an "&" falls when somebody steps on it). Beats are even, whatever the feet
@@ -113,13 +113,17 @@ class Passage:
         return k[-1][0] + (b - k[-1][1]) * self.beat
     def feet(self, b):
         return {f'{d}.{f}': self.tracks[d]['tracks'][f].placement_at(b) for d in 'LF' for f in 'LR'}
-    def views(self):
+    def views(self, data):
         """per figure: by how much the floor is turned so that he faces on the screen where he faces in the video"""
         out = []; now = None
         for f, e in zip(self.figures, self.comp['elements']):
             if f.get('faces') is not None:
-                q = self.feet(e['start'] - 0.02); free = e['free']; stand = 'L.' + model.OTHER[free if len(free) == 1 else 'L']
-                want = model.norm_angle(f['faces'] - q[stand][2])
+                # where he faces, which is not always where his standing foot points: hand to hand it is turned towards the partner (model.faces)
+                # and what every foot did last counts, not where it is swinging to
+                q = dict(self.comp['start']); did = {}; free = e['free'] if len(e['free']) == 1 else 'L'; at = model.state_feet(data, e['start_state'])
+                for s in self.comp['steps']:
+                    if s['t'] < e['start'] - 0.01: k = f"{s['dancer']}.{s['foot']}"; q[k] = (s['x'], s['y'], s['heading']); did[k] = s['kind']
+                want = model.norm_angle(f['faces'] - model.faces(q, did, 'L', model.OTHER[free], at, model.left_behind(q, {'L': free}, 'L', at)))
                 if now is None or abs(model.norm_angle(want - now)) > 40: now = want
             out.append(now or 0.0)
         return out

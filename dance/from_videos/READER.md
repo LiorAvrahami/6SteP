@@ -23,8 +23,8 @@ A figure starts and ends in one of these positions (middle of each shoe, heading
 | `side` | 0, 0, 0 | 20, 0, 0 | 34, 0, 0 | 54, 0, 0 | side by side, both facing the same way, she on his right |
 | `facing` | 0, 0, 0 | 20, 0, 0 | 20, 31, 180 | 0, 31, 180 | face to face, toes almost touching |
 | `reversed_side` | 0, 0, 0 | 20, 0, 0 | -34, 0, 0 | -14, 0, 0 | side by side, she on his left |
-| `hand_to_hand` | 0, 0, 0 | 20, 0, 0 | 54, -26, 180 | 34, -26, 180 | side by side but facing opposite ways, right side to right side, each half a step past the other (Charleston) |
-| `reversed_hand_to_hand` | 0, 0, 0 | 20, 0, 0 | -14, -26, 180 | -34, -26, 180 | the same, left side to left side |
+| `hand_to_hand` | 0, 0, **30** | 20, 0, 0 | 54, -26, **210** | 34, -26, 180 | side by side but facing opposite ways, right side to right side, each half a step past the other (Charleston); the left leg, with the weight, turned 30 degrees towards the partner |
+| `reversed_hand_to_hand` | 0, 0, 0 | 20, 0, **-30** | -14, -26, 180 | -34, -26, **150** | the same, left side to left side; the right leg, with the weight, turned |
 | `follower_behind_leader` | 0, 0, 0 | 20, 0, 0 | 0, -42, 0 | 20, -42, 0 | front to back, both facing the same way |
 | `apart` | 0, 0, 0 | 20, 0, 0 | 20, 91, 180 | 0, 91, 180 | face to face, a jump apart, no hands |
 
@@ -150,13 +150,14 @@ is on the `&`, never on a beat of its own, also on the last one (`6&`: it swings
   one at which it touched down): stepping onto the right foot with half a turn, facing 0 before and 180 after, is a landing at heading 180.
 - **Half a turn on the spot**: the new foot lands behind the standing one, heel to heel, pointing the other way: he stands on L (0, 0, 0) and turns onto R (0, -26, 180); she the same on her side. So the
   next half turn brings him back to (0, 0), and nobody drifts.
-- Kicks hand to hand, both on the same foot, from `hand_to_hand` (a teacher's drawing keeps these places every time):
+- Kicks hand to hand, both on the same foot, from `hand_to_hand` (a teacher's drawing keeps these places every time). **The leg with the weight is turned 30 degrees towards the partner, the kicks go straight on** (the user: "the kick itself
+  is still in the same direction, just the leg with weight is rotated"): every step that lands hand to hand has it, left foot +30, right foot -30. One who does not turn has no step there, so that foot stays as it was.
 
   | | he stands on | his free foot behind / in front | she stands on | her free foot behind / in front |
   |---|---|---|---|---|
-  | right sides together, right foot free | L 0, 0, 0 | R 20, -32, 0 / 20, 40, 0 | L 54, -26, 180 | R 34, 6, 180 / 34, -66, 180 |
-  | both step on the right foot, half a turn clockwise | R 0, -26, 180 | L 20, 6, 180 / 20, -66, 180 | R 54, 0, 360 | L 34, -32, 360 / 34, 40, 360 |
-  | both step on the left foot, half a turn anticlockwise | L 0, 0, 0 | as in the first row | L 54, -26, 180 | as in the first row |
+  | right sides together, right foot free | L 0, 0, 30 | R 20, -32, 0 / 20, 40, 0 | L 54, -26, 210 | R 34, 6, 180 / 34, -66, 180 |
+  | both step on the right foot, half a turn clockwise | R 0, -26, 150 | L 20, 6, 180 / 20, -66, 180 | R 54, 0, 330 | L 34, -32, 360 / 34, 40, 360 |
+  | both step on the left foot, half a turn anticlockwise | L 0, 0, 30 | as in the first row | L 54, -26, 210 | as in the first row |
 - The legs that swing side by side keep to their own lines: at least 14 cm between his line and hers.
 - Walks forward or back side by side: 22 cm each, the feet 20 cm apart sideways.
 - When the free foot swings on into the next figure after the last step, write that too (step 4, **up behind 4&**). Left out, the foot stays

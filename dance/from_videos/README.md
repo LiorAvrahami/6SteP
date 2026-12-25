@@ -105,6 +105,9 @@ rows in `feet.py` were the first two seconds of week 4, so its touch and step at
 the break away, and which way the follower turns in each. What the test found wrong was the maintainer's: `feet.py` took the usual gap between two landings for the beat (0.61 s instead of 0.66 s); it now looks for the beat on which all of them fall together, follows music that drags, and takes a foot that lies on the floor while the weight rocks for what it is.
 In Lindy Hop course 2 the same look at the triple steps found every step on an `&` real, and the seconds right.
 
+**The third look** (a note on one card, meant for all): hand to hand the leg with the weight is turned 30 degrees towards the partner, while the kicks go straight on. The readers had seen feet that "swivel" and left it out, as drawings leave out
+swivelling; here it belongs to the position. It stands in `positions.json` and in READER.md now. Three places had taken the standing foot's heading for the direction the dancer faces (the join of two figures, the end of a figure, the clips' camera); they ask `model.faces` now.
+
 - **Which foot is free** decides everything in the Charleston: both often stand on the same foot, and a kick or a touch does not change it. Follow it through the whole dance.
 - Words alone are not enough: of 28 figures written from a description, 9 had a slip that the stills showed at once.
 - Two phones are worth much more than one: what is hidden from one is mostly seen by the other.

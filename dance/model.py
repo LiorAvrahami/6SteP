@@ -21,6 +21,7 @@ SKELETONS = os.path.join(HERE, 'skeletons')
 LEGACY_SKELETONS = os.path.join(HERE, 'skeletons.json')
 STATES_FILE = '_states.json'
 OTHER = {'L': 'R', 'R': 'L'}
+OTHER_DANCER = {'L': 'F', 'F': 'L'}
 
 def free_start(e):
     """The foot each dancer moves first in an element, {'L': his, 'F': hers}. They mirror each other (his left, her right) unless
@@ -282,13 +283,19 @@ def element_base_count(elem):
     """Beat offset of the element's first count (counts are the musical labels, e.g. a triple on 5&6 starts at count 5)."""
     return min(count_time(s['count'], 0.0) for s in elem['steps'])
 
-def nominal_left_frame(foot, placement):
-    """Given the leader's weighted foot and its placement, where his left foot stands in natural stance (the frame origin)."""
-    x, y, h = placement
-    if foot == 'L':
-        return Frame(x, y, h)
-    lx, ly = add((x, y), right(h), -STANCE)
-    return Frame(lx, ly, h)
+def frame_on(stand, placement, h):
+    """The frame of a position that is turned by h, with the foot that a dancer stands on in its place: stand: where the position has that
+    foot, placement: where it really is. A foot may point elsewhere than its dancer faces (hand to hand, below), so h is given."""
+    rt, fd = right(h), fwd(h)
+    return Frame(placement[0] - stand[0] * rt[0] - stand[1] * fd[0], placement[1] - stand[0] * rt[1] - stand[1] * fd[1], h)
+
+def faces(feet, acts, d, on, position, behind=False):
+    """How far dancer d is turned against the position they are in (its four feet), standing on the foot `on`. In hand to hand the leg with the
+    weight is turned 30 degrees towards the partner while the kicks go straight on (the user, 2026-12-25), and one who stays there while only the
+    other one turns keeps the foot as it is, because a foot with weight never turns. So the leg that is out in a touch or a kick shows the
+    direction, and without one the foot they stand on; each less what the position gives it."""
+    out = f'{d}.{OTHER[on]}'; k = out if acts.get(out) and not behind else f'{d}.{on}'
+    return feet[k][2] - position[k][2]
 
 def stands_at_end(elem, d, start_feet):
     """The foot dancer d stands on at the end of an element and its place, (foot, (x, y, heading)): the last one that landed when both
@@ -298,9 +305,15 @@ def stands_at_end(elem, d, start_feet):
     rows = [s for s in mine if s['foot'] == foot]
     return foot, (rows[-1]['x'], rows[-1]['y'], rows[-1]['heading']) if rows else tuple(start_feet[f'{d}.{foot}'][:3])
 
-def element_end_frame(elem, start_feet):
-    """Frame at the end of an element (local coords of that element), from the foot the leader stands on then."""
-    return nominal_left_frame(*stands_at_end(elem, 'L', start_feet))
+PLAIN = {'L.L': (0, 0, 0), 'L.R': (STANCE, 0, 0)}   # where every position but hand to hand has the leader's feet
+
+def element_end_frame(elem, start_feet, end_feet=None):
+    """Frame at the end of an element (local coords of that element), from the foot the leader stands on then. end_feet: the four feet of the
+    position it ends in."""
+    foot, at = stands_at_end(elem, 'L', start_feet); end = end_feet or PLAIN; mine = [s for s in elem['steps'] if s['dancer'] == 'L']
+    out = mine[-1] if not takes_weight(mine[-1]) and mine[-1]['foot'] != foot else None
+    feet = {f'L.{foot}': at, f'L.{OTHER[foot]}': (out['x'], out['y'], out['heading']) if out else (0, 0, 0)}
+    return frame_on(end[f'L.{foot}'], at, faces(feet, {f'L.{OTHER[foot]}': out and out['kind']}, 'L', foot, end))
 
 def element_free_feet_end(elem):
     """Which foot is free for each dancer at the end of an element: 'L' or 'R', or 'LR' when the dancer stands on both feet (either
@@ -319,22 +332,29 @@ def element_free_feet_end(elem):
 
 LEFT_BEHIND = 135.0   # degrees; nobody stands like that (the user's own figures end with the two shoes up to 100 apart)
 
-def left_behind(feet, free, d):
+def left_behind(feet, free, d, position=None):
     """Whether dancer d's free foot was left behind by a turn on the other one: after half a turn on the spot, heel to heel (the
-    Charleston), it still points the other way. It has no place of its own any more: it goes on with the dancer's next move."""
+    Charleston), it still points the other way. It has no place of its own any more: it goes on with the dancer's next move.
+    position: the four feet of the position they are in, for the one that turns a foot (hand to hand)."""
     f = free[d]
-    return len(f) == 1 and abs(norm_angle(feet[f'{d}.{f}'][2] - feet[f'{d}.{OTHER[f]}'][2])) > LEFT_BEHIND
+    if len(f) != 1: return False
+    a, b = f'{d}.{f}', f'{d}.{OTHER[f]}'; own = position[a][2] - position[b][2] if position else 0
+    return abs(norm_angle(feet[a][2] - feet[b][2] - own)) > LEFT_BEHIND
 
-def stood(feet, acts, free=None):
+def stood(feet, acts, free=None, position=None):
     """The four feet as the dancers stand on them: a foot that is out in a touch or a kick (acts: its key -> the kind) counts
-    where it would stand beside the foot that carries the weight, the dancer facing the mean of the two shoes (as draw.body). The
-    body is over the standing foot, not half way to a leg that is swung out, so this is what the bodies' distance (check.py) and
-    the join of two elements (couple_frame) go by. With free (each dancer's free foot) also a foot that was left behind by a turn
-    (left_behind) counts beside the standing one: without it every half turn on the spot would turn the next figure by 16 to 37 degrees."""
+    where it would stand beside the foot that carries the weight. The body is over the standing foot, not half way to a leg that is
+    swung out, so this is what the bodies' distance (check.py) and the join of two elements (couple_frame) go by. With free (each
+    dancer's free foot) also a foot that was left behind by a turn (left_behind) counts beside the standing one: without it every half
+    turn on the spot would turn the next figure by 16 to 37 degrees.
+    position: the four feet of the position they are in: the foot counts where it has it, for a dancer who faces as `faces` says. Without it
+    (the bodies in the middle of a figure) 20 cm beside the standing foot, the dancer facing the mean of the two shoes (as draw.body)."""
     out = dict(feet)
     for k in feet:
-        d, f = k.split('.'); x, y, h = feet[f'{d}.{OTHER[f]}'][:3]; behind = bool(free) and free[d] == f and left_behind(feet, free, d)
-        if acts.get(k) or behind:
+        d, f = k.split('.'); on = f'{d}.{OTHER[f]}'; x, y, h = feet[on][:3]; behind = bool(free) and free[d] == f and left_behind(feet, free, d, position)
+        if (acts.get(k) or behind) and position:
+            turn = faces(feet, acts, d, OTHER[f], position, behind); out[k] = frame_on(position[on], (x, y), turn).apply(position[k])
+        elif acts.get(k) or behind:
             nx, ny = add((x, y), right(h if behind else h + norm_angle(feet[k][2] - h) / 2), STANCE if f == 'R' else -STANCE)
             out[k] = (nx, ny, h)
     return out
@@ -436,12 +456,12 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
         st = state_feet(data, state)
         # his and her weight-bearing foot: the one that is not free (for one who stands on both, the one this element leaves standing)
         weighted = [f'{d}.' + OTHER[free[d] if len(free[d]) == 1 else begins[d]] for d in 'LF']
-        frame = couple_frame(st, stood(cur, acts, free), frame, weighted)   # the join: the middle of the weighted feet and his-to-her direction stay
+        frame = couple_frame(st, stood(cur, acts, free, st), frame, weighted)   # the join: the middle of the weighted feet and his-to-her direction stay
         # an element's headings assume its start state's headings: a foot that arrives wound by a full turn keeps it, instead of
         # spinning back on its first step
         wind = {k: 360.0 * round((last_h[k] - (frame.h + st[k][2])) / 360.0) for k in last_h}
         for d in 'LF':   # a foot left behind by half a turn follows the way its dancer turned, not the other way round
-            if left_behind(cur, free, d): wind[f'{d}.{free[d]}'] = wind[f'{d}.{OTHER[free[d]]}']
+            if left_behind(cur, free, d, st): wind[f'{d}.{free[d]}'] = wind[f'{d}.{OTHER[free[d]]}']
         for s in elem['steps']:
             c = str(s['count'])
             if c in hand_changes and c not in seen:
@@ -454,7 +474,7 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
             steps.append({'t': t + count_time(c, and_at) - base, 'count': c, 'dancer': s['dancer'], 'foot': s['foot'],
                           'x': wx, 'y': wy, 'heading': wh, 'element': len(elements) - 1,
                           'exempt': bool(s.get('exempt')), 'hands': list(hands), 'filler': is_filler, 'kind': s.get('kind') or None, 'via': via, **({'note': s['note']} if s.get('note') else {})})
-        ef = element_end_frame(elem, st)
+        ef = element_end_frame(elem, st, state_feet(data, elem['end_state']) if elem['end_state'] in data['states'] else None)
         frame = Frame(*frame.apply((ef.x, ef.y, ef.h)))   # only a fallback for the next join (see couple_frame)
         free = ends_
         state = elem['end_state']
