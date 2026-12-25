@@ -1072,8 +1072,11 @@ Hop course 2. Like it's best to have separation between the courses."
   layers, signpost); the cap alone was read as "choose a course", and all five wondered whether the title can be tapped too, so it can. The choice is remembered (`Courses.PREF`,
   "course"), and everything the app shows is that course's. Explore has the course's name at the top right.
 - **The web page:** an address names its course when that is not the first one (`#charleston/explore`), so that it always leads to the same page; the other courses'
-  files come quietly after the start.
+  files come quietly after the start. On a slow connection a chosen course may still be coming (`App.coming`): the launcher has its name at once, the next tap
+  waits for it, and only the latest choice counts.
 - **The Android app:** `Ui.list` is the one list under a button (this one and Explore's versions); `ExploreActivity` runs on the shared `ExploreModel`.
+- **The tests:** `python dance/test_courses.py` (whatever is taken over, renamed, moved or made in one course, the others stay what they are, and the
+  draft dances go on with the user's figures), `EngineTest.theCoursesAreApart`, `DanceFloorTest.everyPartOfEveryCourseCanBeSwipedTo`, the editor's own test.
 - **Seeing the Android app without a phone:** `.github/workflows/look.yml` starts it on an emulator, `tools/look_android.sh` taps through it, `tools/look_get.py`
   fetches the pictures (by hand: `gh api -X POST repos/LiorAvrahami/6SteP/actions/workflows/look.yml/dispatches -f ref=main`; on a working branch, a change to one of the two files starts it).
 - **The maintainer's guesses, for the user to correct:** the drafts shown in the app; the daily exercises of the two new courses (`dance/from_videos/drafts/week_all_*`,
