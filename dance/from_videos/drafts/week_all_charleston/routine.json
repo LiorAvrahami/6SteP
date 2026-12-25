@@ -7,165 +7,207 @@
    "free": "L",
    "figures": [
     {
-     "name": "twenties charleston",
+     "name": "Basic Charleston",
      "end": "side",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
-     "name": "twenties charleston walking",
+     "name": "touch back",
      "end": "side",
-     "beats": 16,
+     "beats": 1,
      "times": {}
     },
     {
-     "name": "walk walk kick",
+     "name": "step forward",
      "end": "side",
-     "beats": 12,
+     "beats": 1,
      "times": {}
     },
     {
-     "name": "walk walk kick, turn away",
+     "name": "step forward",
      "end": "side",
-     "beats": 12,
+     "beats": 1,
+     "times": {}
+    },
+    {
+     "name": "touch forward",
+     "end": "side",
+     "beats": 1,
+     "times": {}
+    },
+    {
+     "name": "step back",
+     "end": "side",
+     "beats": 1,
+     "times": {}
+    },
+    {
+     "name": "touch back",
+     "end": "side",
+     "beats": 1,
+     "times": {}
+    },
+    {
+     "name": "step forward",
+     "end": "side",
+     "beats": 1,
+     "times": {}
+    },
+    {
+     "name": "step forward",
+     "end": "side",
+     "beats": 1,
+     "times": {}
+    },
+    {
+     "name": "touch forward",
+     "end": "side",
+     "beats": 1,
+     "times": {}
+    },
+    {
+     "name": "step back",
+     "end": "side",
+     "beats": 1,
+     "times": {}
+    },
+    {
+     "name": "kick the dog",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "kick the dog turn",
+     "end": "side",
+     "beats": 6,
      "times": {}
     },
     {
      "name": "half turn together",
      "end": "side",
+     "beats": 3,
+     "times": {}
+    },
+    {
+     "name": "mess around, 4 beats",
+     "end": "side",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "high kick",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side with a dip",
+     "end": "side",
      "beats": 6,
      "times": {}
     },
     {
-     "name": "mess around, 10",
+     "name": "opening out",
      "end": "side",
-     "beats": 10,
-     "times": {}
-    },
-    {
-     "name": "twenties kick and turn out",
-     "end": "reversed_side",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "twenties turn in and out",
-     "end": "reversed_side",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "twenties turn in, high kick",
-     "end": "side",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "dip, kick and turn out",
-     "end": "reversed_side",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "twenties turn in and out, quarter line",
-     "end": "facing",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "twenties turn in",
-     "end": "side",
-     "beats": 6,
+     "beats": 5,
      "times": {}
     },
     {
      "name": "side by side charleston",
      "end": "side",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
      "name": "side by side charleston, half turn",
      "end": "reversed_side",
-     "beats": 10,
+     "beats": 5,
      "times": {}
     },
     {
-     "name": "charleston kicks, turn in and out",
+     "name": "side to side",
      "end": "reversed_side",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
-     "name": "charleston kicks, he touches",
+     "name": "side to side into hand to hand",
      "end": "hand_to_hand",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
-     "name": "hand to hand charleston",
+     "name": "hand to hand",
      "end": "hand_to_hand",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
-     "name": "hand to hand charleston",
+     "name": "hand to hand",
      "end": "facing_offset",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
-     "name": "touch and pass",
+     "name": "in, out, release",
      "end": "hand_to_hand",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
-     "name": "hand to hand, he touches",
+     "name": "hand to hand into side to side",
      "end": "reversed_side",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
      "name": "back to back charleston",
      "end": "facing_offset",
-     "beats": 16,
+     "beats": 8,
      "times": {}
     },
     {
      "name": "hand to hand, turning out",
      "end": "facing",
-     "beats": 16,
+     "beats": 8,
      "times": {}
     },
     {
      "name": "change of places and back to back",
      "end": "facing_offset",
-     "beats": 16,
+     "beats": 8,
      "times": {}
     },
     {
      "name": "charleston bring back",
      "end": "side",
-     "beats": 6,
+     "beats": 3,
      "times": {}
     },
     {
      "name": "squat and jump",
      "end": "facing",
-     "beats": 14,
+     "beats": 7,
      "times": {}
     },
     {
      "name": "turning out, from a stand",
      "end": "facing",
-     "beats": 12,
+     "beats": 6,
      "times": {}
     },
     {
      "name": "underarm turn and lunges",
      "end": "side",
-     "beats": 18,
+     "beats": 9,
      "times": {}
     },
     {
@@ -232,27 +274,33 @@
    "start_state": "side",
    "repeat": 1,
    "elements": [
-    "twenties charleston",
-    "twenties charleston walking",
-    "walk walk kick",
-    "walk walk kick, turn away",
+    "Basic Charleston",
+    "say: walking",
+    "(touch back)",
+    "(step forward x2)",
+    "(touch forward)",
+    "(step back)",
+    "(touch back)",
+    "(step forward x2)",
+    "(touch forward)",
+    "(step back)",
+    "kick the dog",
+    "kick the dog turn",
     "half turn together",
     "say: mess around",
-    "(mess around, 10)",
-    "twenties kick and turn out",
-    "twenties turn in and out",
-    "twenties turn in, high kick",
-    "dip, kick and turn out",
-    "twenties turn in and out, quarter line",
-    "twenties turn in",
+    "(mess around, 4 beats)",
+    "side to side",
+    "high kick",
+    "side to side with a dip",
+    "opening out",
     "side by side charleston",
     "side by side charleston, half turn",
-    "charleston kicks, turn in and out",
-    "charleston kicks, he touches",
-    "hand to hand charleston → hand_to_hand",
-    "hand to hand charleston → facing_offset",
-    "touch and pass",
-    "hand to hand, he touches",
+    "side to side",
+    "side to side into hand to hand",
+    "hand to hand → hand_to_hand",
+    "hand to hand → facing_offset",
+    "in, out, release",
+    "hand to hand into side to side",
     "back to back charleston",
     "hand to hand, turning out",
     "change of places and back to back",
@@ -270,7 +318,7 @@
     "boogie forward",
     "playing on the spot"
    ],
-   "notes": "A proposal (2026-12-25), put together from the five class dances by the rules of the 3 minutes exercise: as short as possible, with as many figures as possible, each once and in the order of the classes; quiet bridges only where two figures do not fit. Left out: the versions that only end in a rock step, the long mess around, and three versions of the boogie."
+   "notes": "A proposal (2026-12-25), put together from the five class dances by the rules of the 3 minutes exercise: as short as possible, with as many figures as possible, each once and in the order of the classes; quiet bridges only where two figures do not fit. The walking dances all eight building blocks of the basic. Left out: the longer mess arounds, the bring back from face to face, and three versions of the boogie."
   }
  ]
 }

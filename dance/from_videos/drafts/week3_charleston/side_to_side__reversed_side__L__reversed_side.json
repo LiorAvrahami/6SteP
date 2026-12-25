@@ -1,33 +1,25 @@
 {
- "name": "charleston kicks, he touches",
+ "name": "side to side",
  "start_state": "reversed_side",
- "end_state": "hand_to_hand",
- "beats": 8,
+ "end_state": "reversed_side",
+ "beats": 4,
+ "and": 0.5,
  "leader_free_start": "L",
- "source": "new06 d8",
- "notes": "On 4 he only touches, she steps: from here both dance on the same foot.",
+ "source": "new06 d6, d7",
+ "notes": "The same from the other side: she is on his left when it starts.",
  "hands": [],
  "steps": [
   {
    "count": "1",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": -32,
+   "dancer": "F",
+   "foot": "R",
+   "x": -14,
+   "y": 40,
    "heading": 0,
    "kind": "kick"
   },
   {
    "count": "1",
-   "dancer": "F",
-   "foot": "R",
-   "x": -14,
-   "y": -32,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "2",
    "dancer": "L",
    "foot": "L",
    "x": 0,
@@ -36,43 +28,25 @@
    "kind": "kick"
   },
   {
+   "count": "1&",
+   "dancer": "F",
+   "foot": "R",
+   "x": -14,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "1&",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
    "count": "2",
-   "dancer": "F",
-   "foot": "R",
-   "x": -14,
-   "y": 40,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "3",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": -32,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "3",
-   "dancer": "F",
-   "foot": "R",
-   "x": -14,
-   "y": -32,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "4",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": -28,
-   "heading": 0,
-   "kind": "touch"
-  },
-  {
-   "count": "4",
    "dancer": "F",
    "foot": "R",
    "x": -34,
@@ -80,61 +54,7 @@
    "heading": 180
   },
   {
-   "count": "5",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": -32,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "5",
-   "dancer": "F",
-   "foot": "L",
-   "x": -14,
-   "y": 6,
-   "heading": 180,
-   "kind": "kick"
-  },
-  {
-   "count": "6",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": 40,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "6",
-   "dancer": "F",
-   "foot": "L",
-   "x": -14,
-   "y": -66,
-   "heading": 180,
-   "kind": "kick"
-  },
-  {
-   "count": "7",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": -32,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "7",
-   "dancer": "F",
-   "foot": "L",
-   "x": -14,
-   "y": 6,
-   "heading": 180,
-   "kind": "kick"
-  },
-  {
-   "count": "8",
+   "count": "2",
    "dancer": "L",
    "foot": "L",
    "x": 20,
@@ -142,12 +62,92 @@
    "heading": -180
   },
   {
-   "count": "8",
+   "count": "2&",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": 6,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "2&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": 6,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": -34,
+   "y": -61,
+   "heading": 205,
+   "kind": "kick"
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -61,
+   "heading": -205,
+   "kind": "kick"
+  },
+  {
+   "count": "3&",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": 6,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "3&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": 6,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
    "dancer": "F",
    "foot": "L",
    "x": -34,
    "y": 0,
    "heading": 0
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "4&",
+   "dancer": "F",
+   "foot": "R",
+   "x": -14,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "4&",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
   }
  ],
  "winding": true

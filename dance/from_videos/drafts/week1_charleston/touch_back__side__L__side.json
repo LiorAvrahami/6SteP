@@ -1,33 +1,15 @@
 {
- "name": "mess around, 10",
+ "name": "touch back",
  "start_state": "side",
  "end_state": "side",
- "beats": 10,
+ "beats": 1,
  "leader_free_start": "L",
- "source": "new02 d11",
+ "source": "new02 d2, d10",
  "notes": "",
  "hands": [],
  "steps": [
   {
    "count": "1",
-   "dancer": "L",
-   "foot": "L",
-   "x": -4,
-   "y": 6,
-   "heading": 0,
-   "kind": "both"
-  },
-  {
-   "count": "1",
-   "dancer": "F",
-   "foot": "R",
-   "x": 58,
-   "y": 6,
-   "heading": 0,
-   "kind": "both"
-  },
-  {
-   "count": "9",
    "dancer": "L",
    "foot": "L",
    "x": 0,
@@ -36,7 +18,7 @@
    "kind": "touch"
   },
   {
-   "count": "9",
+   "count": "1",
    "dancer": "F",
    "foot": "R",
    "x": 54,

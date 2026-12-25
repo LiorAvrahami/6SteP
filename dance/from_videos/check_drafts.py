@@ -4,14 +4,36 @@ Every figure keeps the rules of dance/check.py; its file has the name the editor
 the element that they made of it, by taking it over);
 every dance's running order fits together from its first figure to its last, with the beats it takes in the video; its composition (what
 the editor's "take over the whole dance" gives the user) is the same dance; and no draft lies there that nobody dances; every dance says which course it is. Exit 1 on any fault.
-LOOK is no fault: a join that turns the couple by more than 25 degrees, because a free foot is left far from where it would stand beside
-the other one. When it swings or touches on the last count in the video, draw that kick or touch, and the join is straight.
+the counts are beats, one step, touch or kick on each (beat.py). A dance that is faster or slower than any the user has counted says in its routine.json why that is right: "beat".
+LOOK is no fault:
+- a join that turns the couple by more than 25 degrees, because a free foot is left far from where it would stand beside
+  the other one. When it swings or touches at the end in the video, draw that kick or touch, and the join is straight;
+- a figure that ends with the leader's touch back or rock step: that is mostly the first beat of the next one (the user, 2026-12-25);
+- two figures with the same feet but for the last beat, or one only longer: versions of one element.
 
 --list only says which figures there are, the user's own and the drafts: name, start, end, beats, which feet are free at the start."""
-import glob, json, os, sys
+import glob, json, math, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.dirname(HERE))
-import model, check, courses, beside
+import model, check, courses, beside, beat
 
+
+def by_beat(e):
+    """what is done on every beat of an element, without the legs that only swing"""
+    out = {}
+    for s in e['steps']:
+        if not (beat.half(s['count']) and s.get('kind') == 'kick'): out.setdefault(beat.whole(s['count']), set()).add((s['dancer'], s['foot'], s.get('kind'), beat.half(s['count']), round(s['x'] / 9), round(s['y'] / 9), round(s['heading'] / 45)))
+    return out
+
+def ends_back(P, i):
+    """does figure i of a passage end with the leader's touch back, or with his rock step"""
+    mine = [(s, back) for s, back in zip(P.comp['steps'], beat.swings(P)) if s['element'] == i and s['dancer'] == 'L' and not back]
+    if len(mine) < 3: return None
+    t = P.comp['elements'][i]['start']
+    def behind(s):      # how far behind the foot that carries before it
+        q = P.feet(s['t'] - 0.02)['L.' + model.OTHER[s['foot']]]; a = math.radians(q[2]); return -((s['x'] - q[0]) * math.sin(a) + (s['y'] - q[1]) * math.cos(a))
+    last, before = mine[-1][0], mine[-2][0]
+    if last['kind'] == 'touch' and behind(last) > 15: return 'touch back'
+    if not last['kind'] and not before['kind'] and last['t'] - before['t'] <= 1.01 and before['t'] > t + 0.9 and behind(before) > 25 and before['foot'] == 'L': return 'rock step'
 
 def main():
     args = [a for a in sys.argv[1:] if a != '--list']; top = os.path.abspath(args[0] if args else os.path.join(HERE, 'drafts')); bad, danced, n = [], set(), 0
@@ -48,11 +70,26 @@ def main():
             danced |= {key(e) for e in c['elements']}; runs.append([key(e) for e in c['elements']])
             for a, b, turn in zip(c['elements'], c['elements'][1:], turns[1:]):
                 if abs(turn) > 25: look[f"{dance}: {a['name']} > {b['name']}: the couple is turned by {turn:.0f} degrees at this join"] = 1
+        if all(f.get('times') for p in doc['passages'] for f in p['figures']):
+            ps = [beside.Passage(data, p) for p in doc['passages']]
+            for x in beat.words(*beat.of_passages(ps), doc.get('beat')):
+                if x.startswith('FAULT'): bad.append(f'{dance}: {x[6:]}')
+                else: look[f'{dance}: {x[4:]}'] = 1
+            for P in ps:
+                for i, e in enumerate(P.comp['elements']):
+                    how = ends_back(P, i)
+                    if how: look[f"{dance}: {e['name']} ends with his {how}: is that not the first beat of the next figure?"] = 1
         for comp in doc.get('compositions', []):
             c = model.compose(data, model.composition_sequence(comp, []), comp['start_state'], beside.SWING, ends=model.composition_ends(comp, []))
             if c['errors'] or [key(e) for e in c['elements']] not in runs: bad.append(f"{dance}: the composition {comp['name']} is not the dance: {c['errors'] or [e['name'] for e in c['elements']]}")
         print(f"{dance:18} {doc['title']}: {sum(len(p['figures']) for p in doc['passages'])} figures in {len(doc['passages'])} passage(s)")
     bad += [f'nobody dances {k}' for k in sorted({key(e) for e in data['elements'] if e.get('draft')} - danced)]
+    drafts = [(e, by_beat(e)) for e in data['elements'] if e.get('draft') and e['beats'] > 2]
+    for k, (a, A) in enumerate(drafts):
+        for b, B in drafts[k + 1:]:
+            m = int(min(a['beats'], b['beats'])) - 1
+            if a['name'] != b['name'] and a['start_state'] == b['start_state'] and m > 1 and all(A.get(q) == B.get(q) for q in range(1, m + 1)):
+                look[f"{a['name']} and {b['name']} are the same but for the end: versions of one element?"] = 1
     for x in look: print('  LOOK ', x)
     for x in bad: print('  FAULT', x)
     print(f"{n} drafts, {len(bad)} faults"); sys.exit(1 if bad else 0)

@@ -20,7 +20,7 @@ def sheet(data, e, f, path):
     """the figure alone, from its own start position, turned as the phone sees it that time"""
     p = beside.Passage(data, {'start_state': e['start_state'], 'free': model.feet_key(model.free_start(e)), 'figures': [f]})
     counts = sorted({s['count'] for s in e['steps']}, key=lambda c: model.count_time(c, beside.SWING)); base = model.count_time(counts[0], 0.0)
-    tiles = [('start', -0.6)] + [(c, model.count_time(c, beside.SWING) - base + 0.14) for c in counts]
+    tiles = [('start', -0.6)] + [(c, model.count_time(c, e.get('and', beside.SWING)) - base + 0.14) for c in counts]
     img = Image.new('RGB', (COLS * TILE, math.ceil(len(tiles) / COLS) * (TILE + HEAD) + TOP), (255, 255, 255)); d = ImageDraw.Draw(img)
     d.text((8, 6), f"{e['name']}: {e['start_state']} -> {e['end_state']}, {e['beats']} beats", font=draw._font(20), fill=(20, 20, 20))
     spots = [r for b in (0, p.comp['length'] / 2, p.comp['length']) for r in p.feet(b).values()]; cx = sum(r[0] for r in spots) / len(spots); cy = sum(r[1] for r in spots) / len(spots)

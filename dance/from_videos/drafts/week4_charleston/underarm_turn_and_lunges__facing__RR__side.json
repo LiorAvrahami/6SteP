@@ -2,21 +2,14 @@
  "name": "underarm turn and lunges",
  "start_state": "facing",
  "end_state": "side",
- "beats": 18,
+ "beats": 9,
+ "and": 0.5,
  "leader_free_start": "R",
  "follower_free_start": "R",
  "source": "new07 d9",
- "notes": "The lunges on 5 and 9 are really almost twice as long. From 14 to 16 he turns half round on his left foot, which the drawing cannot show.",
+ "notes": "The lunges on 3 and 5 are really almost twice as long. On 8 he turns half round on his left foot, which the drawing cannot show.",
  "hands": [],
  "steps": [
-  {
-   "count": "1",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": -30,
-   "heading": 0
-  },
   {
    "count": "1",
    "dancer": "F",
@@ -26,7 +19,23 @@
    "heading": 180
   },
   {
-   "count": "2",
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "1&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 31,
+   "heading": 180
+  },
+  {
+   "count": "1&",
    "dancer": "L",
    "foot": "L",
    "x": 0,
@@ -35,22 +44,6 @@
   },
   {
    "count": "2",
-   "dancer": "F",
-   "foot": "L",
-   "x": 20,
-   "y": 31,
-   "heading": 180
-  },
-  {
-   "count": "3",
-   "dancer": "L",
-   "foot": "R",
-   "x": -6,
-   "y": 28,
-   "heading": -100
-  },
-  {
-   "count": "3",
    "dancer": "F",
    "foot": "R",
    "x": 40,
@@ -68,12 +61,44 @@
    ]
   },
   {
-   "count": "5",
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": -6,
+   "y": 28,
+   "heading": -100
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 36,
+   "y": -27,
+   "heading": -180
+  },
+  {
+   "count": "3",
    "dancer": "L",
    "foot": "L",
    "x": 0,
    "y": -26,
    "heading": -180
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": 40,
+   "y": 22,
+   "heading": -135
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": -6,
+   "y": 28,
+   "heading": -135
   },
   {
    "count": "5",
@@ -84,23 +109,7 @@
    "heading": -180
   },
   {
-   "count": "7",
-   "dancer": "L",
-   "foot": "R",
-   "x": -6,
-   "y": 28,
-   "heading": -135
-  },
-  {
-   "count": "7",
-   "dancer": "F",
-   "foot": "R",
-   "x": 40,
-   "y": 22,
-   "heading": -135
-  },
-  {
-   "count": "9",
+   "count": "5",
    "dancer": "L",
    "foot": "L",
    "x": 0,
@@ -108,23 +117,7 @@
    "heading": -180
   },
   {
-   "count": "9",
-   "dancer": "F",
-   "foot": "L",
-   "x": 36,
-   "y": -27,
-   "heading": -180
-  },
-  {
-   "count": "11",
-   "dancer": "L",
-   "foot": "R",
-   "x": -6,
-   "y": 28,
-   "heading": -135
-  },
-  {
-   "count": "11",
+   "count": "6",
    "dancer": "F",
    "foot": "R",
    "x": 40,
@@ -132,16 +125,15 @@
    "heading": -135
   },
   {
-   "count": "11&",
+   "count": "6",
    "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": -12,
-   "heading": -180,
-   "kind": "kick"
+   "foot": "R",
+   "x": -6,
+   "y": 28,
+   "heading": -135
   },
   {
-   "count": "11&",
+   "count": "6&",
    "dancer": "F",
    "foot": "L",
    "x": 36,
@@ -150,15 +142,16 @@
    "kind": "kick"
   },
   {
-   "count": "13",
+   "count": "6&",
    "dancer": "L",
    "foot": "L",
    "x": 0,
-   "y": -4,
-   "heading": -270
+   "y": -12,
+   "heading": -180,
+   "kind": "kick"
   },
   {
-   "count": "13",
+   "count": "7",
    "dancer": "F",
    "foot": "L",
    "x": 37,
@@ -166,7 +159,15 @@
    "heading": -180
   },
   {
-   "count": "14",
+   "count": "7",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -4,
+   "heading": -270
+  },
+  {
+   "count": "7&",
    "dancer": "L",
    "foot": "R",
    "x": -14,
@@ -175,7 +176,7 @@
    "kind": "kick"
   },
   {
-   "count": "15",
+   "count": "8",
    "dancer": "F",
    "foot": "R",
    "x": 46,
@@ -183,7 +184,16 @@
    "heading": -60
   },
   {
-   "count": "16",
+   "count": "8&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 64,
+   "y": -25,
+   "heading": -60,
+   "kind": "kick"
+  },
+  {
+   "count": "8&",
    "dancer": "L",
    "foot": "R",
    "x": 20,
@@ -202,24 +212,7 @@
    ]
   },
   {
-   "count": "16",
-   "dancer": "F",
-   "foot": "L",
-   "x": 64,
-   "y": -25,
-   "heading": -60,
-   "kind": "kick"
-  },
-  {
-   "count": "17",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": -22,
-   "heading": -360
-  },
-  {
-   "count": "17",
+   "count": "9",
    "dancer": "F",
    "foot": "L",
    "x": 34,
@@ -227,7 +220,15 @@
    "heading": 0
   },
   {
-   "count": "17&",
+   "count": "9",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -22,
+   "heading": -360
+  },
+  {
+   "count": "9&",
    "dancer": "F",
    "foot": "R",
    "x": 54,
@@ -236,7 +237,7 @@
    "kind": "kick"
   },
   {
-   "count": "18",
+   "count": "9&",
    "dancer": "L",
    "foot": "L",
    "x": 0,

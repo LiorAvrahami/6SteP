@@ -1,5 +1,5 @@
 {
- "title": "Week 2 Charleston: turning in and out",
+ "title": "Week 2 Charleston: side to side",
  "course": "charleston",
  "view": "A",
  "passages": [
@@ -8,145 +8,136 @@
    "free": "L",
    "figures": [
     {
-     "name": "twenties charleston, touch behind first",
+     "name": "Basic Charleston",
      "end": "side",
-     "beats": 8,
+     "beats": 4,
      "faces": 180,
-     "from": "d1",
+     "from": "",
      "times": {
       "1": 13.01,
-      "3": 13.74,
-      "5": 14.34,
-      "7": 14.97
+      "2": 13.74,
+      "3": 14.34,
+      "4": 14.97
      }
     },
     {
-     "name": "twenties kick and turn out",
-     "end": "reversed_side",
-     "beats": 8,
-     "faces": 180,
-     "from": "d2",
-     "times": {
-      "1": 15.6,
-      "3": 16.37,
-      "5": 16.93,
-      "7": 17.62
-     }
-    },
-    {
-     "name": "twenties turn in and out",
-     "end": "reversed_side",
-     "beats": 8,
-     "faces": 0,
-     "from": "d3",
-     "times": {
-      "1": 18.25,
-      "3": 18.9,
-      "5": 19.53,
-      "7": 20.2
-     }
-    },
-    {
-     "name": "twenties turn in, high kick",
-     "end": "side",
-     "beats": 8,
-     "faces": 0,
-     "from": "d4",
-     "times": {
-      "1": 20.83,
-      "3": 21.47,
-      "5": 22.17,
-      "7": 22.74
-     }
-    },
-    {
-     "name": "dip, kick and turn out",
-     "end": "reversed_side",
-     "beats": 8,
-     "faces": 180,
-     "from": "d5",
-     "times": {
-      "1": 23.46,
-      "3": 24.12,
-      "5": 24.74,
-      "7": 25.44
-     }
-    },
-    {
-     "name": "twenties turn in and out, quarter line",
-     "end": "facing",
-     "beats": 8,
-     "faces": 0,
-     "from": "d6",
-     "times": {
-      "1": 26.07,
-      "3": 26.72,
-      "5": 27.32,
-      "7": 28.02
-     }
-    },
-    {
-     "name": "twenties turn in",
+     "name": "side to side",
      "end": "side",
      "beats": 6,
-     "faces": 0,
-     "from": "d7",
+     "faces": 180,
+     "from": "",
      "times": {
-      "1": 28.74,
-      "3": 29.32,
+      "1": 15.6,
+      "2": 16.37,
+      "3": 16.93,
+      "4": 17.62,
+      "5": 18.25,
+      "6": 18.9
+     }
+    },
+    {
+     "name": "side to side",
+     "end": "side",
+     "beats": 4,
+     "faces": 180,
+     "from": "",
+     "times": {
+      "1": 19.53,
+      "2": 20.2,
+      "3": 20.83,
+      "4": 21.47
+     }
+    },
+    {
+     "name": "high kick",
+     "end": "side",
+     "beats": 2,
+     "faces": 180,
+     "from": "",
+     "times": {
+      "1": 22.17,
+      "2": 22.74
+     }
+    },
+    {
+     "name": "side to side with a dip",
+     "end": "side",
+     "beats": 6,
+     "faces": 180,
+     "from": "",
+     "times": {
+      "1": 23.46,
+      "2": 24.12,
+      "3": 24.74,
+      "4": 25.44,
+      "5": 26.07,
+      "6": 26.72
+     }
+    },
+    {
+     "name": "opening out",
+     "end": "side",
+     "beats": 5,
+     "faces": 270,
+     "from": "",
+     "times": {
+      "1": 27.32,
+      "2": 28.02,
+      "3": 28.74,
+      "4": 29.32,
       "5": 29.97
      }
     },
     {
-     "name": "twenties charleston, touch behind first",
+     "name": "Basic Charleston",
      "end": "side",
-     "beats": 8,
+     "beats": 4,
      "faces": 270,
-     "from": "d8",
+     "from": "",
      "times": {
       "1": 30.62,
-      "3": 31.32,
-      "5": 31.94,
-      "7": 32.58
+      "2": 31.32,
+      "3": 31.94,
+      "4": 32.58
      }
     },
     {
-     "name": "twenties kick and turn out",
-     "end": "reversed_side",
-     "beats": 8,
+     "name": "side to side",
+     "end": "side",
+     "beats": 6,
      "faces": 270,
-     "from": "d9",
+     "from": "",
      "times": {
       "1": 33.22,
-      "3": 33.9,
-      "5": 34.53,
-      "7": 35.21
+      "2": 33.9,
+      "3": 34.53,
+      "4": 35.21,
+      "5": 35.86,
+      "6": 36.53
      }
     },
     {
-     "name": "twenties turn in and out",
-     "end": "reversed_side",
-     "beats": 8,
-     "faces": 90,
-     "from": "d10",
-     "times": {
-      "1": 35.86,
-      "3": 36.53,
-      "5": 37.18,
-      "7": 37.83
-     }
-    },
-    {
-     "name": "twenties turn in, high kick",
+     "name": "side to side",
      "end": "side",
-     "beats": 8,
-     "faces": 90,
-     "from": "d11",
+     "beats": 4,
+     "faces": 270,
+     "from": "",
      "times": {
-      "1": 38.48,
-      "3": 39.11,
-      "5": 39.83,
-      "7": 40.41
+      "1": 37.18,
+      "2": 37.83,
+      "3": 38.48,
+      "4": 39.11
+     }
+    },
+    {
+     "name": "high kick",
+     "end": "side",
+     "beats": 2,
+     "faces": 270,
+     "from": "",
+     "times": {
+      "1": 39.83,
+      "2": 40.41
      }
     }
    ]
@@ -154,21 +145,18 @@
  ],
  "compositions": [
   {
-   "name": "Week 2 Charleston: turning in and out",
+   "name": "Week 2 Charleston: side to side",
    "start_state": "side",
    "repeat": 1,
    "elements": [
-    "twenties charleston, touch behind first",
-    "twenties kick and turn out",
-    "twenties turn in and out",
-    "twenties turn in, high kick",
-    "dip, kick and turn out",
-    "twenties turn in and out, quarter line",
-    "twenties turn in",
-    "twenties charleston, touch behind first",
-    "twenties kick and turn out",
-    "twenties turn in and out",
-    "twenties turn in, high kick"
+    "Basic Charleston",
+    "side to side x2",
+    "high kick",
+    "side to side with a dip",
+    "opening out",
+    "Basic Charleston",
+    "side to side x2",
+    "high kick"
    ],
    "notes": "The dance the teachers show at the end of the class, as it was read from the video."
   }

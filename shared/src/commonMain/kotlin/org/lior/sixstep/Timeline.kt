@@ -246,7 +246,7 @@ class Timeline(val composed: Composed, val swing: Double) {
         val rel = t - e.start
         val n = base + floor(rel).toInt()
         val frac = rel - floor(rel)
-        return if (frac >= swing - 0.02 && counts.contains("$n&")) "$n&" else "$n"
+        return if (frac >= (e.and ?: swing) - 0.02 && counts.contains("$n&")) "$n&" else "$n"
     }
 
     /** The distinct beat instants (counts and swung "&"s) of the whole timeline, in order: the stops of the exploration view. */

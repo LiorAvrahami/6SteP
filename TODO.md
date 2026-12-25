@@ -75,11 +75,12 @@ down without doing it. When one is finished, move it to "Done" with the date and
 - **Added:** 2026-12-25, by the user: "You made way too many elements and they are very confusing. and their names are wrong."
 - **What:** they choose and name on a private page ("Pick the elements": clips of all three courses). Then: drop what they skip, merge clips with the same
   name into one element, rename the rest, rebuild the daily exercises, release.
+- **Where it stands:** the Charleston was cut and counted anew after their first notes (v88); four figures of it are kept and named so far. Waits for their "done" (handover, section 13).
 
 ### The drafts from the class videos
 - **Added:** 2026-12-24, by the maintainer (the user: "I upload the videos to you and you make the footwork based on
   those videos").
-- **What:** the user looks at the 53 drafts of ten dances and the two daily exercises (in the app, or in the editor, page "from videos") and takes over what they
+- **What:** the user looks at the 56 drafts of ten dances and the two daily exercises (in the app, or in the editor, page "from videos") and takes over what they
   want. The app shows them already, marked "draft" (v87).
 - **Then:** run `tools/make_assets.py` and release, so that the mark goes; correct `READER.md` where the user moved
   things again and again (the house style is theirs).

@@ -2,7 +2,8 @@ package org.lior.sixstep
 
 /** What the explore page lists of a course (the user's layout draft, 2026-10-28; of one course since 2026-12-25): three
  *  groups. Elements: the user's own list, in their order, whether each is an element or a building block underneath
- *  (2026-10-29; Course.picks), or, for a course without such a list, every element of its own; Compositions, with the
+ *  (2026-10-29; Course.picks), or, for a course without such a list, every element of its own that is more than a single
+ *  step (the Charleston's "touch back", one beat, is a building block: the user, 2026-12-25); Compositions, with the
  *  quick recap; Building Blocks: everything else. Each row has its versions (the starting conditions of an element; a
  *  building block or a composition has one). */
 class ExploreModel(data: DanceData, store: CompositionStore, course: Course) {
@@ -14,7 +15,7 @@ class ExploreModel(data: DanceData, store: CompositionStore, course: Course) {
      *  `facing`: where it starts and ends; `foot`, `footShort`: which feet begin it; a draft (read from a class video, and not
      *  taken over by the user yet) says so at the start of its line, where it is never cut away. */
     class Version(val piece: Piece, val facing: String, foot: String, footShort: String, val cells: List<StepCell>,
-                  val startState: String, val endState: String, val draft: Boolean) {
+                  val startState: String, val endState: String, val draft: Boolean, val beats: Double) {
         private val mark = if (draft) Texts.DRAFT + " · " else ""
         /** all of it in one line: under a name, and in the list of the versions */
         val line = "$mark$facing · $foot"
@@ -41,7 +42,7 @@ class ExploreModel(data: DanceData, store: CompositionStore, course: Course) {
             val t = Timeline(c, Piece.SWING)
             return Version(p, c.startState.replace('_', ' ') + " → " + c.endState.replace('_', ' '),
                 Texts.free(c.startFree), Texts.free(c.startFree, short = true),
-                cellsOf(t, stopsOf(t), Texts.START), c.startState, c.endState, draft)
+                cellsOf(t, stopsOf(t), Texts.START), c.startState, c.endState, draft, c.length)
         }
         val elementRows = LinkedHashMap<String, List<Version>>()
         val lent = HashSet<Version>()      // another course's elements, which this course's dances need
@@ -66,7 +67,7 @@ class ExploreModel(data: DanceData, store: CompositionStore, course: Course) {
                 val keep = if (only == null) vs else vs.filter { (it.startState to it.endState) in only }
                 if (keep.isEmpty()) null else Pair(name, keep)
             }
-        } ?: elementRows.mapNotNull { (name, vs) -> vs.filter { it !in lent }.takeIf { it.isNotEmpty() }?.let { Pair(name, it) } }
+        } ?: elementRows.mapNotNull { (name, vs) -> vs.filter { it !in lent && it.beats > 1 }.takeIf { it.isNotEmpty() }?.let { Pair(name, it) } }
         elements = picked.map { (name, vs) -> Row(name, vs, key(vs, name, "elements")) }
         // every version not in the Elements group is a building block, under the same name
         val shown = picked.flatMap { it.second }.toSet()

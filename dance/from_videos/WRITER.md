@@ -16,7 +16,11 @@ nor does a flourish. Then use its name and write nothing. The same figure with a
 
 The watcher's words are a careful guess. Look at the stills of every dance yourself (`look.py`, two or three stills per count, both phones), above all where he is unsure and between two figures.
 
-- Lindy Hop figures have 6 or 8 counts and mostly begin with the rock step (1 = the step back); triple steps on the spot are single building blocks of 2 counts. Charleston figures have 8 counts, sometimes 16.
+- Counts are **beats**: one step, touch or kick on each, as WATCHER.md explains under 4 (read 4 and 5 there; they are your rules too). `python3 KIT/dance/from_videos/beat.py EVENT` must be content before you begin.
+- An element **starts** with his step or touch back (left foot) and **ends** where its movement is complete, just before the next one starts. Lindy Hop figures have 6 or 8 beats and begin with the rock step; triple steps on the spot are
+  single building blocks of 2 beats. Charleston figures have 2 to 9 beats, never cut to a round number: turning out and turning back in belong together.
+- **As few elements as possible.** The user learns elements, not variants: "you made way too many elements and they are very confusing". Before you write a new one, ask what is really new in it. The same thing longer, shorter, with another
+  last beat, from the other side or going on without its beginning is a **version**: the same name, another start, end or free foot. Single steps that can be danced as often as one likes (touch back, step forward, touch forward, step back) are building blocks of 1 beat.
 - When a figure comes again, look at its last two counts again, whatever the watcher says: in one class three figures ended with a rock step where the watcher had written a touch.
 - No count may be left over: where one figure ends the next begins. A kick or a tap on the last count belongs to the figure that has it, also when the foot swings straight on into the next step.
 - **Which foot is free** for each of them after every figure? In the Charleston both often stand on the same foot (`"RR"`, `"LL"`). Follow it through the whole dance: this is where most mistakes come from.
@@ -32,18 +36,18 @@ Write `ORDER.json` into DRAFTS/../orders/<dance>.json, as `KIT/dance/from_videos
 "On the spot": neither turns (or they turn half round heel to heel, as in the Charleston table), nobody passes anybody; walking straight on and back also counts. Write them with the house style's numbers, one file each:
 
 ```json
-{"name": "twenties charleston", "start_state": "side", "end_state": "side", "beats": 8, "leader_free_start": "L", "source": "event02 d1, d9", "notes": "", "hands": [],
- "steps": [{"count": "1", "dancer": "L", "foot": "L", "x": 0, "y": 22, "heading": 0}, {"count": "3", "dancer": "L", "foot": "R", "x": 12, "y": 50, "heading": 0, "kind": "touch"}, ...], "winding": true}
+{"name": "Basic Charleston", "start_state": "side", "end_state": "side", "beats": 4, "leader_free_start": "L", "source": "event02 d1, d9", "notes": "", "hands": [],
+ "steps": [{"count": "1", "dancer": "L", "foot": "L", "x": 0, "y": -28, "heading": 0, "kind": "touch"}, {"count": "2", "dancer": "L", "foot": "L", "x": 0, "y": 22, "heading": 0}, ...], "winding": true}
 ```
 
-- For **every** count decide from the stills, not from the watcher's words: which foot, does it step, touch or kick, which way does a kick go (straight, or across the standing leg), does it arrive on the count or half a count later?
+- For **every** count decide from the stills, not from the watcher's words: which foot, does it step, touch or kick, which way does a kick go (straight, or across the standing leg), does it arrive on the beat or on the `&`?
   Step or touch shows a tenth of a second after the count: the heel of the back foot down and the sole of the front one lifting = a step; that heel up and the other foot flat = a touch. Of 28 figures written from words alone, 9 had such a slip.
 - Usually hers is his in the mirror (`side`: x → 54 − x, heading → −heading, the other foot; `facing`: y → 31 − y, heading → 180 − heading, the other foot) or his turned half round (`hand_to_hand`: x → 54 − x, y → −26 − y, heading + 180,
   the same foot; `facing_offset`: the same with 31 − y). Write what she really does where it differs.
-- The file is called as `model.element_file` says: name, start, free foot, end (`twenties_charleston__side__L__side.json`); the check tells you when it is not.
+- The file is called as `model.element_file` says: name, start, free foot, end (`Basic_Charleston__side__L__side.json`); the check tells you when it is not.
 - `review.py FILE --top PICTURE.png` checks the rules and draws it. No rule may be broken; never move a foot only to please the rule: look again what is danced.
 
-**Names**: the name the teacher uses if it is heard or well known; else a few plain English words in lower case that say what happens ("touch and pass", "sugar push, two steps back"). A name of the user's only for the user's figure.
+**Names**: the name the teacher uses if it is heard ("in, out, release") or that dancers use ("kick the dog"); else a few plain English words in lower case that say what happens. A name of the user's only for the user's figure.
 **Notes** (shown to the user, a dancer, not a programmer): one or two short sentences: what is really larger or different in the video, what you are not sure of. Empty when there is nothing to say. "He" and "she" are the roles.
 
 ## 5. The orders for the readers

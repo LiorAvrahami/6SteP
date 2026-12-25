@@ -2,6 +2,7 @@
 //   Workflow({scriptPath: '<project>/dance/from_videos/class_videos.js', args: {
 //     project: '/home/user/6SteP', work: '<a folder outside the project>',            work/drafts: a copy of dance/from_videos/drafts, the new dances come beside the old
 //     dances: [{event: '<work>/events/event01', folder: 'week6_lindy', title: 'Week 6 Lindy: ...', course: 'lindy2'}, ...], extra: ''}})
+// The answer's "choices" are for the user: ask them (numbered, short) in the message that hands over the drafts.
 export const meta = {
   name: 'class-videos',
   description: 'From class videos to footwork drafts: who dances what when, the figures, the feet, a check with fresh eyes, the corrections',
@@ -27,14 +28,16 @@ const WATCHED = obj({
   leader: s('looks, clothes, shoes'), follower: s(),
   sound: obj({ music: s(), danced_bpm: n, beats_file: s('does beats.json match the dancers: every beat, every second beat, twice as slow, off, useless; where') }),
   segments: list(obj({ from: n, to: n, kind: one('couple dancing', 'solo dancing', 'talking', 'other'), what: s() })),
+  beat: obj({ seconds: { type: 'number', description: 'how long one beat lasts: the usual time from one step, touch or kick to the next' }, beats_file: one('every beat of beats.json', 'every second beat of beats.json', 'does not fit', 'no beats.json'), why: s('how you found it; when beat.py asks: why this fast or slow a beat is right') }),
   dances: list(obj({
     id: s('d1, d2, ...'), name: s(), name_fits: one('sure', 'likely', 'own words'), from: { type: 'number', description: 'the second of count 1' }, to: { type: 'number', description: 'the second of the last count' }, beats: n,
-    count_times: { type: 'object', additionalProperties: n, description: '"start" (just before the first step) and every count with a step, touch or kick, in seconds of view A\'s clock' },
+    count_times: { type: 'object', additionalProperties: n, description: '"start" (just before the first step) and every beat with a step, touch or kick, "3&" for what comes half way between two, in seconds of view A\'s clock' },
     start_position: s(facing), end_position: s(facing), what_happens: s('both dancers, count by count: which foot, who goes where, who turns which way and how far'),
-    not_steps: list(obj({ count: s(), who: one('leader', 'follower', 'both'), foot: s(), kind: s(), where: s() }), 'touches, kicks, hops, jumps, holds'),
-    same_as: s('id of the first time this figure was danced, or empty'), best_view: s(), clarity: one('good', 'fair', 'poor'), hidden: s(),
+    not_steps: list(obj({ count: s(), who: one('leader', 'follower', 'both'), foot: s(), kind: s('touch, kick, swing back, hop, jump, hold'), where: s() }), 'touches, kicks, hops, jumps, holds, and the legs that only swing back (on their &)'),
+    same_as: s('id of the first time this element was danced, also when it is longer, shorter or ends otherwise this time (then say how), or empty'), best_view: s(), clarity: one('good', 'fair', 'poor'), hidden: s(),
   }), 'every figure, every time it is danced, in order'),
-  taught: s('what this class seems to be about, in two sentences'), doubts: list(s()), tool_problems: list(s()),
+  taught: s('what this class seems to be about, in two sentences'), said: list(s(), 'names and words of the teachers that belong to a figure, with their second'),
+  choices: list(s(), 'what you had to choose: which beat is 1, one element or two, how to count; one short question each, for the user'), doubts: list(s()), tool_problems: list(s()),
 })
 const WRITTEN = obj({
   order_file: s(), files: list(s(), 'the figures you wrote'),
@@ -52,7 +55,7 @@ const CORRECTED = obj({ fits_together: { type: 'boolean' }, corrected: list(obj(
 const chunks = (a, k) => a.reduce((o, x, i) => (i % k ? o[o.length - 1].push(x) : o.push([x]), o), [])
 
 return await pipeline(dances,
-  d => agent(`First read ${T}/WATCHER.md completely and follow it.\n${where(d)}Put every file you make into ${d.event}/watch/ (look.py's --out).\nGo through the whole event and return the result: every figure every time it is danced, with the second of every count. The seconds matter: others will look at the stills you name.\n${data}`,
+  d => agent(`First read ${T}/WATCHER.md completely and follow it.\n${where(d)}Put every file you make into ${d.event}/watch/ (look.py's --out).\nGo through the whole event and return the result: every element every time it is danced, with the second of every beat. The seconds matter: others will look at the stills you name. Before you hand in: beat.py must be content with your counts.\n${data}`,
     { label: `watch:${d.folder}`, phase: 'Watch', schema: WATCHED, effort: 'high' }),
   (w, d) => w && agent(`First read ${T}/WRITER.md completely and follow it.\n${where(d)}<dance> = ${d.folder}, its title: ${d.title}, its course: ${d.course} (both go into the order for routine.py)\n\nThe watcher's result; save it first, as it is, as ${d.event}/watched.json:\n${JSON.stringify(w)}\n\nPut stills into ${d.event}/write/. Write ${work}/orders/${d.folder}.json and the figures on the spot into ${DRAFTS}/${d.folder}/, and return the orders for the readers.\n${data}`,
     { label: `write:${d.folder}`, phase: 'Write', schema: WRITTEN, effort: 'high' }).then(o => o && ({ w, o })),
@@ -89,12 +92,12 @@ ${data}`, { label: `join:${d.folder}`, phase: 'Join', schema: JOINED, effort: 'm
   (x, d) => {
     if (!x) return null
     const open = x.checked.filter(f => f.verdict !== 'right' || f.differences.length), sum = { folder: d.folder, title: d.title, taught: x.w.taught, danced: x.w.dances.length, orders: x.o, readers: x.read, joined: x.j, checked: x.checked }
-    if (!open.length) return { ...sum, corrected: null }
+    if (!open.length) return { ...sum, corrected: null, choices: x.w.choices }
     return agent(`Fresh eyes have compared the drafts of one dance with the video; put right what they found. First read ${T}/READER.md completely (its ban on looking things up does not hold for the drafts of this dance).
 ${where(d)}
 What they found: ${JSON.stringify(open)}
 Look at the stills they name yourself before you change anything (look.py; put yours into ${d.event}/correct/). Change a step only where you see it too; keep the house style, the start and end positions and every rule. Where the drawing cannot show it (the two stand too close for it, a standing foot swivels), leave the step
 and say it in the figure's "notes", in a few plain words for a dancer. If a start or end position changes, the figures before and after it and ${work}/orders/${d.folder}.json change too; then run routine.py again.
 At the end: python3 ${T}/routine.py ${d.event} ${work}/orders/${d.folder}.json --out ${DRAFTS}/${d.folder}/routine.json, python3 ${T}/check_drafts.py ${DRAFTS} (no fault in ${d.folder}), python3 ${T}/paths.py ${DRAFTS}/${d.folder} --mend (a row that you moved first loses its "via") and python3 ${T}/figures.py ${DRAFTS}/${d.folder} --out ${d.event}/sheets; look at the pictures of what you changed.
-${data}`, { label: `correct:${d.folder}`, phase: 'Correct', schema: CORRECTED, effort: 'high' }).then(c => ({ ...sum, corrected: c }))
+${data}`, { label: `correct:${d.folder}`, phase: 'Correct', schema: CORRECTED, effort: 'high' }).then(c => ({ ...sum, corrected: c, choices: x.w.choices }))
   })

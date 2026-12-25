@@ -36,10 +36,10 @@ feet are then where the table puts them from there.
 - A **touch** (`"kind": "touch"`) puts the free foot on the floor without weight, a **kick** (`"kind": "kick"`) swings it through the air (its place is the point of the floor
   under it at the count). The same foot stays free and moves again next.
 - A step after which the weight is on **both** feet, the other foot having stayed where it is (the start of a mess around, a squat): one row, `"kind": "both"`. Either foot may go next.
-- A count on which a dancer moves nothing has no row for that dancer. A figure may end on such counts: `beats` counts them (a hold on 8: `beats` 8, no row on 8).
+- **Counts are beats**: on each the dancers do one thing, a step, a touch or a kick; what lies half way between two is an `&`. A beat on which a dancer moves nothing has no row for that dancer. A figure may end on such beats: `beats` counts them (a hold on 8: `beats` 8, no row on 8).
 - Usually she moves the mirrored foot: his left is free when her right is. When both begin with the **same** foot, say so: `"follower_free_start": "L"` beside `"leader_free_start": "L"`.
 - A jump that lands on **both** feet: two rows for that dancer on that count. After it either foot may go next.
-- `3&` lands two thirds of the way from 3 to 4. Triple step = three steps in two counts (3 3& 4). Rock step = the free foot steps back on 1, the other in its place on 2.
+- `3&` lands two thirds of the way from 3 to 4. Triple step = three steps in two beats (3 3& 4). Rock step = the free foot steps back on 1, the other in its place on 2; in the fast music of the Charleston on 1 and 1&.
 
 ## How to do it
 
@@ -116,7 +116,8 @@ the partner, how far round, who travels and who stays**. Then write it like this
 
 ### The Charleston
 
-Much of it is danced on one leg while the other swings. The same movement is always written with the same numbers, whoever reads it:
+Much of it is danced on one leg while the other swings. One touch, step or kick in front on every beat: touch back 1, step forward 2, kick 3, step back 4. The leg that **swings back** between them (up behind after a step, before and after a kick)
+is on the `&`, never on a beat of its own, also on the last one (`6&`: it swings back for the first kick of the next figure). The same movement is always written with the same numbers, whoever reads it:
 
 | the free foot | its place |
 |---|---|
@@ -130,13 +131,13 @@ Much of it is danced on one leg while the other swings. The same movement is alw
 
 "Ahead" is where the dancer faces, at that moment. A foot kicks and touches in the direction in which it points.
 
-- A row for every count on which the leg clearly **arrives** somewhere: up behind, in front, across, a tap. None for a foot that only lifts a little on its way to its next step, and none for a bounce
+- A row for every place at which the leg clearly **arrives**: in front, across, a tap (on the beat); up behind (on the `&`). None for a foot that only lifts a little on its way to its next step, and none for a bounce
   of the standing leg. Kick or touch: a touch is on the floor on the count, with the heel or the toe, for a tenth of a second at least; a foot that brushes past is a kick.
 - **Which way a kick goes** is the most important thing about it: straight on the foot's own line, right in front of the standing foot, or across it and out, towards the partner or away. A phone from the side
   hides it: use the phone that stands in front of or behind the dancer, or the next time they dance it. A shoe that hides the standing shoe is in line with it; one that shows on its far side is across.
   The toes point where the leg goes: across, not outwards.
-- After a kick in front the foot often hooks up behind before it steps, right on the count between (kick 1, **up behind 2**, step 3, **up behind 4**, kick 5 …). That is a row like any other kick behind; so is the
-  swing back on the empty count before a big kick (step 3, **up behind 4**, kick 5).
+- After a kick in front the foot often hooks up behind before it steps, right between the beats (kick 1, **up behind 1&**, step 2, **up behind 2&**, kick 3 …). That is a row like any other kick behind; so is the
+  swing back before a big kick (step 3, **up behind 3&**, kick 4).
 - **Step or touch** shows a tenth of a second after the count, at both feet: in a step back the heel comes down and the front foot gets light, its sole lifts for a moment; in a touch that heel stays up
   and the other foot stays flat. Look at it on the last two counts above all: rock step or touch behind, both leave the same foot free, so nothing else gives a mistake away.
 - **A standing foot has no row, so it cannot turn.** When the body goes on turning on it and it then stands through several counts, write the landing with the heading it has when it stands (not the
@@ -152,7 +153,7 @@ Much of it is danced on one leg while the other swings. The same movement is alw
   | both step on the left foot, half a turn anticlockwise | L 0, 0, 0 | as in the first row | L 54, -26, 180 | as in the first row |
 - The legs that swing side by side keep to their own lines: at least 14 cm between his line and hers.
 - Walks forward or back side by side: 22 cm each, the feet 20 cm apart sideways.
-- The last count is often a kick or a touch: write it, also when the foot swings straight on into the first step of the next figure (rock step, step, kick, step, **kick**). Left out, the foot stays
+- When the free foot swings on into the next figure after the last step, write that too (step 4, **up behind 4&**). Left out, the foot stays
   lying where it stood last, and the next figure begins turned. The end position goes by the foot that carries the weight.
 
 ## The draft

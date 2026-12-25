@@ -1,8 +1,9 @@
 {
- "name": "mess around, rock step end",
+ "name": "mess around, 4 beats",
  "start_state": "side",
  "end_state": "side",
- "beats": 8,
+ "beats": 4,
+ "and": 0.5,
  "leader_free_start": "L",
  "source": "new02 d7",
  "notes": "",
@@ -10,32 +11,6 @@
  "steps": [
   {
    "count": "1",
-   "dancer": "L",
-   "foot": "L",
-   "x": -4,
-   "y": 6,
-   "heading": 0,
-   "kind": "both"
-  },
-  {
-   "count": "1",
-   "dancer": "F",
-   "foot": "R",
-   "x": 58,
-   "y": 6,
-   "heading": 0,
-   "kind": "both"
-  },
-  {
-   "count": "7",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": -30,
-   "heading": 0
-  },
-  {
-   "count": "7",
    "dancer": "F",
    "foot": "R",
    "x": 54,
@@ -43,7 +18,23 @@
    "heading": 0
   },
   {
-   "count": "8",
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "1&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "1&",
    "dancer": "L",
    "foot": "R",
    "x": 20,
@@ -51,12 +42,22 @@
    "heading": 0
   },
   {
-   "count": "8",
+   "count": "2",
    "dancer": "F",
-   "foot": "L",
-   "x": 34,
+   "foot": "R",
+   "x": 54,
    "y": 0,
-   "heading": 0
+   "heading": 0,
+   "kind": "both"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 0,
+   "heading": 0,
+   "kind": "both"
   }
  ],
  "winding": true

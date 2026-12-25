@@ -2,21 +2,14 @@
  "name": "charleston bring back",
  "start_state": "facing",
  "end_state": "side",
- "beats": 6,
+ "beats": 3,
+ "and": 0.5,
  "leader_free_start": "R",
+ "follower_free_start": "R",
  "source": "new07 d13",
- "notes": "The same from face to face: he stays on his left foot until 5, touching with the right on 1 and 3.",
+ "notes": "The same from face to face: he stays on his left foot until 3, touching with the right on 1 and 2.",
  "hands": [],
  "steps": [
-  {
-   "count": "1",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": -28,
-   "heading": 0,
-   "kind": "touch"
-  },
   {
    "count": "1",
    "dancer": "F",
@@ -26,7 +19,24 @@
    "heading": 255
   },
   {
-   "count": "2",
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 20,
+   "y": 31,
+   "heading": 180
+  },
+  {
+   "count": "1&",
    "dancer": "L",
    "foot": "R",
    "x": 20,
@@ -36,23 +46,6 @@
   },
   {
    "count": "2",
-   "dancer": "F",
-   "foot": "L",
-   "x": 20,
-   "y": 31,
-   "heading": 180
-  },
-  {
-   "count": "3",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": -28,
-   "heading": 0,
-   "kind": "touch"
-  },
-  {
-   "count": "3",
    "dancer": "F",
    "foot": "R",
    "x": 54,
@@ -66,7 +59,16 @@
    ]
   },
   {
-   "count": "4",
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "2&",
    "dancer": "L",
    "foot": "R",
    "x": 20,
@@ -75,15 +77,7 @@
    "kind": "kick"
   },
   {
-   "count": "5",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": -26,
-   "heading": 0
-  },
-  {
-   "count": "5",
+   "count": "3",
    "dancer": "F",
    "foot": "L",
    "x": 34,
@@ -91,24 +85,31 @@
    "heading": 0
   },
   {
-   "count": "6",
+   "count": "3",
    "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": -58,
-   "heading": 0,
-   "kind": "kick"
+   "foot": "R",
+   "x": 20,
+   "y": -26,
+   "heading": 0
   },
   {
-   "count": "6",
+   "count": "3&",
    "dancer": "F",
    "foot": "R",
    "x": 54,
    "y": -58,
    "heading": 0,
    "kind": "kick"
+  },
+  {
+   "count": "3&",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -58,
+   "heading": 0,
+   "kind": "kick"
   }
  ],
- "winding": true,
- "follower_free_start": "R"
+ "winding": true
 }

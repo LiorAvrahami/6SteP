@@ -81,7 +81,7 @@ MIN_GAP = 4.0        # cm: the shoe outlines of the two dancers stay at least th
 BODY_DIAM = 20.0     # collision circle at each dancer's midpoint (user rule)
 SHOULDER_HALF = 18.0 # shoulder offset from the body centre, each side (agent guess)
 ARM_MAX = 65.0       # shoulder to hand, upper 32.5 + forearm 32.5 (agent guess)
-DEFAULT_SWING = 0.67 # where the "&" lands inside its beat (music/README.md)
+DEFAULT_SWING = 0.67 # where the "&" lands inside its beat (music/README.md), unless the element says otherwise: "and": 0.5
 
 # What a row of an element's "steps" does (user 2026-12-24: in the Charleston "sometimes on a beat you move the leg, but you
 # don't transfer your weight to it"). Without a "kind" it is a step: the foot lands and takes the weight. With one, the other
@@ -418,7 +418,8 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
     def add(elem, name, is_filler, group=None, end_options=None, pinned=None):
         nonlocal frame, free, state, t, hands
         begins, ends_ = free_start(elem), element_free_feet_end(elem); danced.append(elem)
-        elements.append({'name': name, 'start': t, 'beats': elem['beats'], 'start_state': state, 'end_state': elem['end_state'],
+        and_at = elem.get('and', swing)   # where its "&" falls: at the music's swing, or where the element says (half way, for the Charleston's legs that swing back)
+        elements.append({'name': name, 'start': t, 'beats': elem['beats'], 'and': and_at, 'start_state': state, 'end_state': elem['end_state'],
                          'free': begins['L'], 'free_f': begins['F'], 'end_free': ends_['L'], 'end_free_f': ends_['F'], 'filler': is_filler, 'group': group,
                          'end_options': end_options or [elem['end_state']], 'pinned': pinned})
         base = element_base_count(elem)
@@ -442,7 +443,7 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
             wh += wind[k_]
             via = [list(frame.apply((v[0], v[1], 0.0))[:2]) for v in (s.get('via') or [])]   # the path's anchors, in the world
             last_h[k_] = wh; cur[k_] = [wx, wy, wh]; acts[k_] = None if takes_weight(s) else s['kind']
-            steps.append({'t': t + count_time(c, swing) - base, 'count': c, 'dancer': s['dancer'], 'foot': s['foot'],
+            steps.append({'t': t + count_time(c, and_at) - base, 'count': c, 'dancer': s['dancer'], 'foot': s['foot'],
                           'x': wx, 'y': wy, 'heading': wh, 'element': len(elements) - 1,
                           'exempt': bool(s.get('exempt')), 'hands': list(hands), 'filler': is_filler, 'kind': s.get('kind') or None, 'via': via})
         ef = element_end_frame(elem, st)
@@ -611,21 +612,24 @@ def expand_annotations(entries, subs, _depth=0, _inside=()):
                 pending = None
     return out
 
-def blocks_for(comp, subs=None):
+def blocks_for(comp, subs=None, elements=None):
     """The sub-compositions in the order in which a composition finds them: where two courses have one of the same name (dance/courses.py), the last
-    one counts, and that is its own course's."""
-    return sorted(subs if subs is not None else load_subs(), key=lambda s: s.get('course') == comp.get('course'))
+    one counts, and that is its own course's. What its own course has as an element is that element, not another course's block: the Charleston's
+    "side to side" is no Lindy Hop side to side (2026-12-25). elements: the user's, when they are not the ones on disk."""
+    subs = subs if subs is not None else load_subs(); mine = lambda x: x.get('course') == comp.get('course'); lent = [s for s in subs if not mine(s)]
+    own = {e['name'] for e in (load()['elements'] if elements is None else elements) if mine(e)} if lent else set()
+    return [s for s in lent if s['name'] not in own] + [s for s in subs if mine(s)]
 
-def composition_sequence(comp, subs=None):
+def composition_sequence(comp, subs=None, elements=None):
     """The flat element list of a composition: its entries (sub-compositions and 'x N' expanded) repeated 'repeat' times."""
-    flat = expand_sequence(comp['elements'], blocks_for(comp, subs))
+    flat = expand_sequence(comp['elements'], blocks_for(comp, subs, elements))
     return [el for el, _g, _e in flat] * int(comp.get('repeat', 1))
 
 def composition_groups(comp, subs=None):
     flat = expand_sequence(comp['elements'], blocks_for(comp, subs))
     return [g for _el, g, _e in flat] * int(comp.get('repeat', 1))
 
-def composition_ends(comp, subs=None):
+def composition_ends(comp, subs=None, elements=None):
     """The pinned endings of the flat sequence (None where the composer chooses)."""
-    flat = expand_sequence(comp['elements'], blocks_for(comp, subs))
+    flat = expand_sequence(comp['elements'], blocks_for(comp, subs, elements))
     return [en for _el, _g, en in flat] * int(comp.get('repeat', 1))

@@ -8,11 +8,14 @@ ignore its descriptions of the figures until you have looked yourself). `SHEETS`
 clock at which the counts land, for every time the figure is danced) and `01.jpg` … (one sheet per figure: a tile per count, the floor seen from above; phone A stands below the picture, so up = away from it).
 Blue = the leader, pink = the follower. A filled shoe carries the weight; grey = the free foot that just rests there; an outline with a dot = a touch on the floor without weight; a white shoe with a shadow = in the air, a kick.
 
-For every figure look at stills of the video for every count (0.03 to 0.15 s after the second given, and where it is fast also between the counts), near enough to see the shoes, in every view that shows them; use a second time the
+**First count along**, before you look at any foot: the numbers must be the beats, one step, touch or kick on each, `&` for what comes half way between two. Does the figure start with the leader's step or touch back (his left foot), or is that
+the last beat of the figure before? Does it end where its movement is complete, or in the middle of a turn out and back? Is it really another figure than its neighbours, or the same one longer or with another last beat? Say so under the figure's first count.
+
+Then, for every figure, look at stills of the video for every count (0.03 to 0.15 s after the second given, and where it is fast also between the counts), near enough to see the shoes, in every view that shows them; use a second time the
 figure is danced for what the first hides. Then compare with the sheet and the words:
 
 1. Is it that foot (left/right)? Follow each foot from count to count, do not guess from one still; in the mirror left and right are swapped.
-2. Does it step (takes the weight), only touch the floor, or kick (in the air)? Step or touch shows a tenth of a second after the count: the heel of the back foot down and the sole of the front one lifting = a step; that heel up and the other foot flat = a touch. Is a clear movement missing (a foot that hooks up behind right on a count, between a kick and the step after it), or drawn but not danced? Does it arrive on that count, or half a count later?
+2. Does it step (takes the weight), only touch the floor, or kick (in the air)? Step or touch shows a tenth of a second after the count: the heel of the back foot down and the sole of the front one lifting = a step; that heel up and the other foot flat = a touch. Is a clear movement missing (a foot that hooks up behind on an `&`, between a kick and the step after it), or drawn but not danced? Does it arrive on that beat, or half a beat later?
    Which way does each kick and touch go, seen from the dancer: straight on the foot's own line, right in front of (behind) the standing foot, or across it and out, towards the partner or away? Look from the phone in front of or behind the dancer.
 3. Which way does each dancer turn (clockwise or anticlockwise seen from above), on which counts, and by how much in all (to a quarter turn)? Where does each face on every count?
 4. On which side of the partner is each dancer on every count, and who passes whom, on which side, in front or behind?

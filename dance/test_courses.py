@@ -51,6 +51,13 @@ def main():
         # a building block of the first course with a figure's name: the draft dances dance the figure
         d, m = fresh(); m['sub_compositions'].append({'name': drafts[0][1]['name'], 'start_state': 'side', 'repeat': 1, 'elements': ['rock step'], 'notes': ''})
         sk, co, left, wrong = courses.build(course, d, m); assert not left and len(co['compositions']) == len(dances), f'{course}: {left}'
+        # a figure of this course, taken over, with the name of one of the first course's building blocks: the user's dance has the figure (the Charleston's "side to side")
+        for x, e in drafts:
+            if e['start_state'] != 'side' or courses.key(e)[2] != 'L': continue
+            d, m = fresh(); take(d, x, e, course, name='rock triple triple'); m['compositions'].append({'name': 'mine', 'course': course, 'start_state': 'side', 'repeat': 1, 'elements': ['rock triple triple'], 'notes': ''})
+            sk, co, left, wrong = courses.build(course, d, m); mine = next(c for c in co['compositions'] if c['name'] == 'mine')
+            assert not wrong and not co['sub_compositions'] and courses.danced(mine, sk, co['sub_compositions'])[0] == [('rock triple triple', *courses.key(e)[1:])], f'{x}: {wrong}'
+            same_first(d, m, f'{course} with a rock triple triple that is an element'); break
         # a composition of the user's own with a building block of the first course
         d, m = fresh(); m['compositions'].append({'name': 'mine', 'course': course, 'start_state': 'side', 'repeat': 2, 'elements': ['rock triple triple x2'], 'notes': ''})
         sk, co, left, wrong = courses.build(course, d, m); assert not wrong and [c['name'] for c in co['sub_compositions']] == ['rock triple triple'] and courses.danced(co['compositions'][0], sk, co['sub_compositions'])[0], f'{course}: {wrong}'

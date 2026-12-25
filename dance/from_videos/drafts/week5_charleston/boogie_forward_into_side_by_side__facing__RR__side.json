@@ -3,6 +3,7 @@
  "start_state": "facing",
  "end_state": "side",
  "beats": 8,
+ "and": 0.5,
  "leader_free_start": "R",
  "follower_free_start": "R",
  "source": "new09 d20",

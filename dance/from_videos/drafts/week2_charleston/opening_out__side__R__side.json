@@ -1,0 +1,122 @@
+{
+ "name": "opening out",
+ "start_state": "side",
+ "end_state": "side",
+ "beats": 5,
+ "and": 0.5,
+ "leader_free_start": "R",
+ "source": "new04 d6+d7",
+ "notes": "The least sure of all: she is hidden behind him, her steps on 4 and 5 are guessed. Danced once, perhaps only to go on facing another way.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": 35,
+   "heading": -25,
+   "kind": "kick",
+   "via": [
+    [
+     22,
+     0
+    ]
+   ]
+  },
+  {
+   "count": "1&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": 42.5,
+   "y": -20,
+   "heading": -90
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 11.5,
+   "y": -20,
+   "heading": 90
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 53.5,
+   "y": 22,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": 24.5,
+   "y": -1,
+   "heading": 135,
+   "kind": "touch"
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "4&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -32,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -26,
+   "heading": 0
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -26,
+   "heading": 0
+  }
+ ],
+ "winding": true
+}

@@ -176,8 +176,9 @@
   const coursesWith = things => { const ids = new Set(things.map(courseOf)); return [...courses.courses.map(c => c.id).filter(id => ids.delete(id)), ...ids]; };
   const states = () => (mode === 'drafts' ? { ...drafts.states, ...data.states } : data.states);   // the positions: a draft may need one the user does not have yet
   /** the sub-compositions in the order in which a composition finds them: where two courses have one of the same name the last one counts, which is
-      its own course's (model.blocks_for) */
-  const blocksOf = c => { const own = s => (c && courseOf(s) === courseOf(c) ? 1 : 0); return [...subs].sort((a, b) => own(a) - own(b)); };
+      its own course's; and what its own course has as an element is that element, not another course's block (model.blocks_for) */
+  const blocksOf = c => { const mine = x => !!c && courseOf(x) === courseOf(c), own = new Set((c ? data.elements : []).filter(mine).map(e => e.name));
+    return [...subs.filter(s => !mine(s) && !own.has(s.name)), ...subs.filter(mine)]; };
   const blockOf = (c, name) => blocksOf(c).filter(s => s.name === name).pop() || null;
   let listKind = 'composition';   // which list the dropdown shows and the editor edits: 'composition' | 'sub'
   function compList() { return listKind === 'sub' ? subs : comps; }
@@ -1303,15 +1304,15 @@
     if (composed || e.composition) {
       const cv_ = composed || compView; const src = composed ? composed.steps : e.steps;
       start = {}; for (const k in cv_.start) start[k] = cv_.start[k].slice();
-      elements = (cv_.elements || []).map(x => ({ name: x.name, start: x.start, beats: x.beats, filler: !!x.filler, say: x.say || null, announce: x.announce || null }));
+      elements = (cv_.elements || []).map(x => ({ name: x.name, start: x.start, beats: x.beats, and: x.and ?? swing, filler: !!x.filler, say: x.say || null, announce: x.announce || null }));
       const bases = elements.map((x, k) => Math.min(...src.filter(s => s.element === k).map(s => countTime(s.count, 0))));
-      steps = src.map(s => ({ t: elements[s.element].start + countTime(s.count, swing) - bases[s.element], dancer: s.dancer, foot: s.foot, x: s.x, y: s.y, heading: s.heading, hands: s.hands || [], count: s.count, element: s.element, kind: s.kind || null, via: s.via || [] }));
+      steps = src.map(s => ({ t: elements[s.element].start + countTime(s.count, elements[s.element].and) - bases[s.element], dancer: s.dancer, foot: s.foot, x: s.x, y: s.y, heading: s.heading, hands: s.hands || [], count: s.count, element: s.element, kind: s.kind || null, via: s.via || [] }));
       startHands = cv_.start_hands || (states()[(composed ? composed.start_state : e.start_state) || 'side'] || {}).hands || [];
     } else {
       start = startFeet();
       const base = Math.min(...e.steps.map(s => countTime(s.count, 0)));
-      elements = [{ name: e.name, start: 0, beats: e.beats }];
-      steps = e.steps.map((s, i) => ({ t: countTime(s.count, swing) - base, dancer: s.dancer, foot: s.foot, x: s.x, y: s.y, heading: s.heading, hands: handsAt(i), count: s.count, element: 0, kind: s.kind || null, via: s.via || [] }));
+      elements = [{ name: e.name, start: 0, beats: e.beats, and: e.and ?? swing }];   // where its "&" falls: at the music's swing, or where the element says (model.compose)
+      steps = e.steps.map((s, i) => ({ t: countTime(s.count, elements[0].and) - base, dancer: s.dancer, foot: s.foot, x: s.x, y: s.y, heading: s.heading, hands: handsAt(i), count: s.count, element: 0, kind: s.kind || null, via: s.via || [] }));
       startHands = states()[e.start_state].hands || [];
     }
     steps.sort((a, b) => a.t - b.t || (a.dancer < b.dancer ? -1 : 1));
@@ -1383,7 +1384,7 @@
     const e = tl.elements.find(x => b >= x.start && b < x.start + x.beats); if (!e) return ['', ''];
     const k = tl.elements.indexOf(e); const counts = tl.steps.filter(s => s.element === k).map(s => String(s.count));
     const base = parseInt(counts[0], 10); const rel = b - e.start; const nn = base + Math.floor(rel); const frac = rel - Math.floor(rel);
-    return [e.name + (e.filler ? ' — triple step filler' : ''), (frac >= tl.swing - 0.02 && counts.includes(nn + '&')) ? nn + '&' : String(nn)];
+    return [e.name + (e.filler ? ' — triple step filler' : ''), (frac >= e.and - 0.02 && counts.includes(nn + '&')) ? nn + '&' : String(nn)];
   }
   function drawFrame(tl, b, clock) {
     drawGrid();

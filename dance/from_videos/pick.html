@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Pick the elements</title>
+<meta name="claude:search" content="A sorting page for swing dance figures. Three tabs, one per course; every class lists its figures as short looping video clips with the footwork drawn beside them and a row of numbered beats under them. For each one a person chooses keep or skip, types a name and an optional note. Yellow title band, peach and green course colours, black outlines.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1719);--ink:light-dark(#141112,#f7eef0);--dim:light-dark(#655a5d,#bcaeb2);--card:light-dark(#fdf3f4,#2a2124);--line:light-dark(#141112,#8d7d82);--field:light-dark(#fff,#1d1719);--c:#F9E297;--he:light-dark(#1f56c4,#8fb4ff);--she:light-dark(#b81e6d,#ff9ccb);--now:light-dark(#ffe28a,#5c4a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--c);color:#141112;padding:28px max(16px,4vw) 0}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800}
+header p{margin:0 0 20px;max-width:64ch}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+nav button{border:2.5px solid #141112;border-bottom:0;border-radius:8px 8px 0 0;background:#fff8;color:#141112;font:600 16px Inter,sans-serif;padding:0 16px;min-height:48px;cursor:pointer}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:800}
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2.5px solid var(--line);padding:10px max(16px,4vw);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+#count{font-weight:800}#saved{color:var(--dim);font-size:14px}
+#bar label{display:flex;align-items:center;gap:8px;min-height:44px;margin-left:auto}#bar input{width:20px;height:20px}
+main{padding:0 max(16px,4vw) 64px;max-width:1600px;margin:auto}
+h2{font-size:28px;line-height:1.1;margin:40px 0 12px;font-weight:800}
+.how{margin:0 0 14px;max-width:80ch}.how button{margin-top:6px}
+details{margin:0 0 16px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline}
+details .clip{max-width:1000px;margin-bottom:14px;border:2.5px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,580px),1fr));gap:20px;align-items:start}
+article{background:var(--card);border:2.5px solid var(--line);border-radius:8px;overflow:hidden}
+article.skip video{opacity:.35}article.keep{border-color:var(--c);box-shadow:0 0 0 2.5px var(--line)}article.keep .in{background:var(--c);color:#141112}article.keep .meta{color:#141112}
+video{display:block;width:100%;background:#f8f6f0}
+.vid{position:relative;cursor:pointer}.play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px;border-radius:50%;background:#141112cc;pointer-events:none}.play::after{content:"";position:absolute;left:25px;top:18px;border:14px solid transparent;border-left:22px solid #fff;border-right:0}.on .play{display:none}
+/* the beats: one column each, all equally wide; the yellow one is the beat that is being danced */
+.beats{display:grid;grid-template-columns:auto 1fr;gap:0 6px;padding:8px 10px 6px;background:var(--card);color:var(--ink);line-height:1.15;user-select:none;-webkit-user-select:none}
+.fig{grid-column:1/-1;font-weight:800;font-size:15px;padding:0 0 6px;min-height:24px}
+.who{display:grid;grid-template-rows:30px 1fr 1fr;font-weight:600;font-size:14px;align-items:center}
+.track{position:relative;display:grid;grid-template-columns:repeat(var(--n),1fr)}
+.b{all:unset;box-sizing:border-box;cursor:pointer;display:flex;border-left:1.5px solid light-dark(#cdbcc0,#5d4e53);container-type:inline-size;border-radius:0}
+.b:last-of-type{border-right:1.5px solid light-dark(#cdbcc0,#5d4e53)}
+.h{flex:1;display:grid;grid-template-rows:30px 1fr 1fr}.h.now{background:var(--now)}
+.no{font-weight:800;font-size:18px;display:grid;place-items:center}.no.half{font-size:14px}
+.a{display:grid;align-content:start;justify-items:center;text-align:center;min-height:50px;padding:3px 0 2px;font-weight:800;font-size:17px}.a i{font:400 12px/1.15 Inter,sans-serif;color:var(--ink)}
+.he{color:var(--he)}.she{color:var(--she)}
+.two .a i{font-size:11px}@container (max-width:64px){.two i{display:none!important}}@container (max-width:34px){.a i{font-size:10px}}
+.many .no{font-size:14px}.many .no.half{font-size:10px}.beats.bare{grid-template-columns:1fr}.bare .who,.bare .a{display:none}.bare .h{grid-template-rows:30px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;padding:4px 10px 10px;background:var(--card)}.slow{font-size:14px!important;padding:0 10px!important;min-height:44px!important}
+.close{display:none}
+.clip:fullscreen,.clip.fill{display:flex;flex-direction:column;background:var(--card);padding:max(6px,env(safe-area-inset-top)) 0 0;max-width:none;border:0;border-radius:0}.clip.fill{position:fixed;inset:0;z-index:50}
+:is(.clip:fullscreen,.clip.fill) .vid{flex:1 1 0;min-height:0}:is(.clip:fullscreen,.clip.fill) video{height:100%;aspect-ratio:auto!important;object-fit:contain;background:var(--card)}:is(.clip:fullscreen,.clip.fill) .full{display:none}:is(.clip:fullscreen,.clip.fill) .close{display:block}
+@media (max-height:520px){:is(.clip:fullscreen,.clip.fill) .btns{position:absolute;top:0;left:0;background:none;padding:8px}}
+.in{padding:12px 14px 14px;display:grid;gap:10px;border-top:1.5px solid light-dark(#cdbcc0,#5d4e53)}
+h3{margin:0;font-size:19px;font-weight:800}.meta{color:var(--dim);font-size:14px;margin:0}
+.was{margin:0;font-size:14px;border-left:3px solid currentColor;padding-left:10px}.was q{font-style:italic}
+.ways{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 10px;align-items:center;font-size:14px;font-weight:600}
+.two-b{display:flex;gap:8px}
+.two-b button,.slow{border:2px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink);font:600 16px Inter,sans-serif;min-height:46px;padding:0 14px;cursor:pointer}
+.two-b button{flex:1}.two-b button[aria-pressed=true],.slow[aria-pressed=true]{background:#141112;color:#fff}
+@media (prefers-color-scheme:dark){.two-b button[aria-pressed=true],.slow[aria-pressed=true]{outline:2px solid #fff}}
+.keep .in :is(button,input,textarea){border-color:#141112}
+.lab{display:grid;gap:4px;font-size:14px;font-weight:600}
+textarea{resize:none;overflow:hidden;display:block;line-height:1.4!important;padding:10px 12px!important}
+input[type=text],textarea{width:100%;font:16px Inter,sans-serif;min-height:46px;padding:0 12px;border:2px solid var(--line);border-radius:8px;background:var(--field);color:var(--ink)}
+.lesson-note{margin-top:16px;max-width:900px}
+:focus-visible{outline:3px solid #2e6ee6;outline-offset:2px}.b:focus-visible{outline:3px solid #2e6ee6;outline-offset:-3px}
+#warn{background:#a11;color:#fff;padding:10px max(16px,4vw);margin:0}
+</style></head><body>
+<header id="head"><h1>Pick the elements</h1>
+<p>Keep what is worth having in the app, skip the rest, and name what you keep. The numbers under a clip are the beats, and the yellow one is the beat they are on. Tap a beat to jump to it. Everything saves by itself.</p>
+<nav role="tablist" id="tabs"></nav></header>
+<div id="bar"><span id="count">Loading…</span><span id="saved" role="status"></span><label><input type="checkbox" id="open">Only undecided</label></div>
+<p id="warn" hidden></p>
+<main id="main"></main>
+<script src="figures.js"></script>
+<script src="posters.js"></script>
+<script>
+{
+const {courses:COURSES,lessons,cards,clips}=FIGURES,$=i=>document.getElementById(i),KEY='pick-elements-unsaved';
+const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+let db=null,loaded=false,tab=COURSES[0][0];
+const state={},dirty=new Set(),busy=new Set(),views={};
+const WHERE={side:'side by side',reversed_side:'side by side, she on his left',facing:'face to face',facing_offset:'face to face, right shoulder to right shoulder',hand_to_hand:'hand to hand',apart:'far apart'};
+const where=(a,b)=>!a?'':a===b?`starts and ends ${WHERE[a]}`:`starts ${WHERE[a]}, ends ${WHERE[b]}`;
+const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries([...dirty].map(i=>[i,state[i]]))))}catch(e){}};
+try{Object.entries(JSON.parse(localStorage.getItem(KEY)||'{}')).forEach(([i,v])=>{state[i]=v;dirty.add(i)})}catch(e){}
+const get=i=>state[i]||(state[i]={choice:'',name:'',note:''});
+const say=t=>$('saved').textContent=t;
+const timers={};
+function change(i,f,now){Object.assign(get(i),f);dirty.add(i);local();say('Saving…');clearTimeout(timers[i]);timers[i]=setTimeout(()=>push(i),now?0:700);count()}
+async function push(i){
+  if(!db||busy.has(i))return;
+  busy.add(i);const sent=JSON.stringify(get(i));
+  try{await db.doc('picks/'+i).set({...JSON.parse(sent),id:i});
+    if(JSON.stringify(get(i))===sent)dirty.delete(i);local();$('warn').hidden=true;
+    if(!dirty.size)say('All saved');busy.delete(i);if(dirty.has(i))push(i)}
+  catch(e){busy.delete(i);warn('This change could not be saved yet. It is kept in this browser and tried again.');setTimeout(()=>push(i),8000)}
+}
+const grow=e=>{if(!e.isConnected)return;e.style.height='auto';e.style.height=e.scrollHeight+4+'px'};
+addEventListener('resize',()=>document.querySelectorAll('textarea').forEach(grow));
+function warn(t){$('warn').textContent=t;$('warn').hidden=false}
+function paint(i){const v=views[i];if(!v)return;const s=get(i);v.paint(s)}
+function count(){
+  const c=cards.filter(x=>x.lesson.startsWith(tab+'-')),k=c.filter(x=>get(x.id).choice==='keep'),s=c.filter(x=>get(x.id).choice==='skip'),u=k.filter(x=>!get(x.id).name.trim()).length;
+  $('count').textContent=`${k.length} kept, ${s.length} skipped, ${c.length-k.length-s.length} to go`+(u?`, ${u} without a name`:'');
+}
+/* the count of a lesson can be flipped: twice or half as many numbers for the same time */
+const lessonOf=id=>lessons.find(l=>id.startsWith(l.id+'-'));
+const factor=l=>l?.count&&get('lesson-'+l.id).count==='other'?l.count.by:1;
+/* one figure's beats: the numbers, what he and she do, the beat that is being danced in yellow, a tap that jumps there */
+function row(s,by,jump){
+  const n=s.n*by,spb=s.spb/by,acts=s.acts.map(a=>[(a[0]-1)*by+1,...a.slice(1)]),cells=[],marks=[];
+  for(let k=1;k<=n;k++){
+    const half=acts.some(a=>a[0]===k+.5),b=el('button',{type:'button',className:'b'+(half?' two':'')});b.setAttribute('aria-label','Go to beat '+k);b.onclick=()=>jump(s.t0+(k-1)*spb);
+    for(const at of half?[k,k+.5]:[k]){
+      const h=el('span',{className:'h'},el('span',{className:'no'+(at>k?' half':''),textContent:at>k?k+'&':k}));
+      for(const w of [0,1]){const c=el('span',{className:'a '+(w?'she':'he')});for(const a of acts.filter(a=>a[0]===at&&a[1]===w))c.append(a[2],...[a[3],a[4]].filter(Boolean).map(t=>el('i',{textContent:t})));h.append(c)}
+      b.append(h);marks.push([k-1+(at>k?s.and:0),h])}
+    cells.push(b)}
+  const track=el('div',{className:'track'},...cells);track.style.setProperty('--n',n);
+  const bare=!s.acts.some(a=>a[1]<2),box=el('div',{className:'beats'+(bare?' bare':'')+(n>12?' many':'')},...(s.name?[el('div',{className:'fig',textContent:s.name})]:[]),el('div',{className:'who'},el('span'),el('span',{className:'he',textContent:'he'}),el('span',{className:'she',textContent:'she'})),track);
+  let was=null;
+  box.at=t=>{const p=(t-s.t0)/spb+.03;let now=null;for(const m of marks)if(p>=m[0])now=m[1];if(now!==was){was?.classList.remove('now');now?.classList.add('now');was=now}};
+  return box}
+/* a clip: the class and the floor, its beats, its buttons */
+function clip(id,label){
+  const c=clips[id],v=el('video',{loop:true,playsInline:true,preload:'none',poster:POSTERS[id],src:`v/${id}.mp4`,tabIndex:0});v.style.aspectRatio=c.w+'/'+c.h;v.setAttribute('aria-label','Play or pause '+label);
+  const vid=el('div',{className:'vid'},v,el('span',{className:'play'})),box=el('div',{className:'clip'}),flip=()=>v.paused?v.play().catch(()=>{}):v.pause();
+  v.onclick=flip;v.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();flip()}};
+  const jump=t=>{v.pause();const go=()=>{v.currentTime=Math.max(0,t+.04);tick()};if(v.readyState>0)go();else{v.addEventListener('loadedmetadata',go,{once:true});v.preload='auto';v.load()}};
+  let rows=[],cur=-1;const by=factor(lessonOf(id)),slot=el('div');rows=c.segs.map(s=>row(s,by,jump));
+  function tick(){const t=v.currentTime;let i=0;c.segs.forEach((s,k)=>{if(t>=s.t0-.02)i=k});if(i!==cur){cur=i;slot.replaceChildren(rows[i])}rows[i].at(t)}
+  let on=0;const loop=()=>{tick();on=v.paused?0:requestAnimationFrame(loop)};
+  v.onplay=()=>{vid.classList.add('on');document.querySelectorAll('video').forEach(o=>o!==v&&o.pause());cancelAnimationFrame(on);loop()};v.onpause=()=>vid.classList.remove('on');v.onseeked=tick;tick();
+  const b=(t,cls,f)=>{const x=el('button',{type:'button',className:'slow '+cls,textContent:t});x.onclick=()=>f(x);return x},press=(x,o)=>x.setAttribute('aria-pressed',o);
+  const slow=b('Half speed','',x=>{const o=v.playbackRate===1;v.playbackRate=v.defaultPlaybackRate=o?.5:1;press(x,o);v.play().catch(()=>{})}),snd=b('Sound','',x=>{v.muted=!v.muted;press(x,!v.muted);if(!v.muted)v.play().catch(()=>{})});press(slow,false);press(snd,true);
+  const fill=o=>{box.classList.toggle('fill',o);document.body.style.overflow=o?'hidden':''};
+  const full=b('Full screen','full',()=>{v.play().catch(()=>{});if(box.requestFullscreen)box.requestFullscreen().catch(()=>fill(true));else fill(true)}),shut=b('Close','close',()=>{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});fill(false)});
+  box.onkeydown=e=>{if(e.key==='Escape')fill(false)};
+  box.append(vid,slot,el('div',{className:'btns'},slow,snd,full,shut));return box}
+function card(x){
+  const first=clip(x.id,'figure '+x.n),l=lessonOf(x.id),beats=n=>n*factor(l)+' beats';let shown=first;
+  const keep=el('button',{type:'button',textContent:'Keep'}),skip=el('button',{type:'button',textContent:'Skip'});
+  const name=el('input',{type:'text',id:'name-'+x.id,maxLength:80,placeholder:'Your name for it'}),note=el('textarea',{rows:1,id:'note-'+x.id,maxLength:1000,placeholder:'Optional'});
+  name.setAttribute('list','names');
+  const what=[x.status==='blocks'?'8 pieces of one beat':beats(x.beats),where(x.start,x.end),x.times>1?`danced ${x.times} times`:''].filter(Boolean).join(', ');
+  const by=x.heard?`The teachers say “${x.heard}”.`:x.status==='draft'?(x.now?'':`I call it “${x.mine}”.`):x.status==='yours'?`In your app as “${x.mine}”.`:x.status==='video'?`${x.mine[0].toUpperCase()+x.mine.slice(1)}. Class video only, no footwork drawn yet.`:'';
+  const a=el('article');
+  if(x.versions.length){const set=[[x.id,x.first+', '+beats(x.beats),first],...x.versions.map(v=>[v.clip,v.label+', '+beats(v.beats),null])],bs=set.map((s,i)=>{const b=el('button',{type:'button',className:'slow',textContent:s[1]});b.setAttribute('aria-pressed',!i);
+      b.onclick=()=>{s[2]=s[2]||clip(s[0],s[1]);shown.querySelector('video').pause();shown.replaceWith(s[2]);shown=s[2];bs.forEach(o=>o.setAttribute('aria-pressed',o===b))};return b});
+    a.append(first,el('div',{className:'ways'},el('span',{textContent:'Danced as:'}),...bs))}
+  else a.append(first);
+  const old=x.now?el('p',{className:'was'},'You wrote: ',el('q',{textContent:x.was}),el('br'),x.now):'';
+  a.append(el('div',{className:'in'},el('h3',{textContent:'Figure '+x.n}),el('p',{className:'meta',textContent:what+'. '+by}),old,
+    el('div',{className:'two-b'},keep,skip),el('label',{className:'lab'},'Name',name),el('label',{className:'lab'},'Note',note)));
+  const pick=c=>{change(x.id,{choice:get(x.id).choice===c?'':c},true);paint(x.id)};
+  keep.onclick=()=>pick('keep');skip.onclick=()=>pick('skip');
+  name.oninput=()=>{const f={name:name.value};if(name.value.trim()&&!get(x.id).choice)f.choice='keep';change(x.id,f);paint(x.id)};name.onchange=names;
+  note.oninput=()=>{grow(note);change(x.id,{note:note.value})};
+  views[x.id]={paint(s){a.className=s.choice||'';keep.setAttribute('aria-pressed',s.choice==='keep');skip.setAttribute('aria-pressed',s.choice==='skip');
+    if(document.activeElement!==name)name.value=s.name;if(document.activeElement!==note)note.value=s.note;requestAnimationFrame(()=>grow(note))}};
+  paint(x.id);return a}
+function names(){$('names').replaceChildren(...[...new Set(cards.map(x=>get(x.id).name.trim()).filter(Boolean))].map(n=>el('option',{value:n})))}
+function show(t){
+  tab=t;const c=COURSES.find(x=>x[0]===t);document.documentElement.style.setProperty('--c',c[2]);
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  for(const k in views)delete views[k];
+  $('main').replaceChildren(el('datalist',{id:'names'}),...lessons.filter(l=>l.course===t).map(l=>{
+    const list=cards.filter(x=>x.lesson===l.id&&!($('open').checked&&get(x.id).choice)),nid='lesson-'+l.id;
+    const s=el('section',{id:l.id},el('h2',{textContent:l.title}));
+    if(l.count){const o=get(nid).count==='other',b=el('button',{type:'button',className:'slow',textContent:l.count.button});b.setAttribute('aria-pressed',o);b.onclick=()=>{change(nid,{count:o?'':'other'},true);const y=scrollY;show(t);scrollTo(0,y)};s.append(el('div',{className:'how'},l.count.text+' ',el('br'),b))}
+    if(l.whole.length){const d=el('details',{},el('summary',{textContent:'Watch the whole dance, with the figure numbers'}));d.addEventListener('toggle',()=>{if(d.open&&d.children.length===1)d.append(...l.whole.map(i=>clip(i,'the whole dance')))});s.append(d)}
+    s.append(list.length?el('div',{className:'grid'},...list.map(card)):el('p',{textContent:'Nothing left to decide here.'}));
+    const n=el('textarea',{rows:1,id:'note-'+l.id,maxLength:1000,placeholder:'For example: figures 2 and 3 are one element'});n.oninput=()=>{grow(n);change(nid,{note:n.value})};
+    s.append(el('label',{className:'lab lesson-note'},`Something missing or cut wrongly in ${l.title.toLowerCase()}?`,n));
+    let count0=get(nid).count||'';views[nid]={paint(v){if((v.count||'')!==count0){count0=v.count||'';show(tab);return}if(document.activeElement!==n)n.value=v.note;requestAnimationFrame(()=>grow(n))}};paint(nid);return s}));
+  names();count()}
+COURSES.forEach(([t,n])=>{const b=el('button',{type:'button',textContent:n});b.dataset.t=t;b.setAttribute('role','tab');b.onclick=()=>{location.hash=t;if(tab!==t)show(t)};$('tabs').append(b)});
+$('open').onchange=()=>show(tab);
+const from=()=>{const h=location.hash.slice(1);return COURSES.some(c=>c[0]===h)?h:null};
+addEventListener('hashchange',()=>{const h=from();if(h&&h!==tab)show(h)});
+show(from()||COURSES[0][0]);
+(async()=>{
+  db=await window.claude?.use?.('db')||null;
+  if(!db){warn('Your answers are kept in this browser only: the page cannot reach its storage. Open it on claude.ai while signed in.');say('');return}
+  db.collection('picks').onSnapshot(s=>{s.docs.forEach(d=>{const v=d.data();if(!dirty.has(d.id)){state[d.id]={choice:v.choice||'',name:v.name||'',note:v.note||'',...(v.count?{count:v.count}:{})};paint(d.id)}});
+    count();names();if(!loaded){loaded=true;say(dirty.size?'Saving…':'All saved');[...dirty].forEach(push)}},()=>warn('The saved answers could not be loaded. Reload the page before you go on.'));
+})();
+}
+</script></body></html>

@@ -2,21 +2,14 @@
  "name": "hand to hand, turning out",
  "start_state": "facing_offset",
  "end_state": "facing",
- "beats": 16,
+ "beats": 8,
+ "and": 0.5,
  "leader_free_start": "R",
  "follower_free_start": "R",
  "source": "new07 d3",
- "notes": "Out, in, out: both turn all the time, and kick low on 7 and 11 (hers on 11 right in front of the standing foot). On 8 his foot hooks across behind the standing leg; the touch on 15 is nearly a small rock forward. In the video they are much further apart.",
+ "notes": "Out, in, out: both turn all the time, and kick low on 4 and 6 (hers on 6 right in front of the standing foot). After the kick on 4 his foot hooks across behind the standing leg; the touch on 8 is nearly a small rock forward. In the video they are much further apart.",
  "hands": [],
  "steps": [
-  {
-   "count": "1",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": -30,
-   "heading": 0
-  },
   {
    "count": "1",
    "dancer": "F",
@@ -26,7 +19,23 @@
    "heading": 180
   },
   {
-   "count": "2",
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "1&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 54,
+   "y": 31,
+   "heading": 110
+  },
+  {
+   "count": "1&",
    "dancer": "L",
    "foot": "L",
    "x": 0,
@@ -36,13 +45,13 @@
   {
    "count": "2",
    "dancer": "F",
-   "foot": "L",
-   "x": 54,
-   "y": 31,
-   "heading": 110
+   "foot": "R",
+   "x": 57,
+   "y": -14,
+   "heading": 50
   },
   {
-   "count": "3",
+   "count": "2",
    "dancer": "L",
    "foot": "R",
    "x": -7.5,
@@ -62,13 +71,13 @@
   {
    "count": "3",
    "dancer": "F",
-   "foot": "R",
-   "x": 57,
-   "y": -14,
-   "heading": 50
+   "foot": "L",
+   "x": 43.5,
+   "y": 4.5,
+   "heading": -165
   },
   {
-   "count": "5",
+   "count": "3",
    "dancer": "L",
    "foot": "L",
    "x": 10.5,
@@ -76,24 +85,7 @@
    "heading": -315
   },
   {
-   "count": "5",
-   "dancer": "F",
-   "foot": "L",
-   "x": 43.5,
-   "y": 4.5,
-   "heading": -165
-  },
-  {
-   "count": "6",
-   "dancer": "L",
-   "foot": "R",
-   "x": 2.5,
-   "y": -10.5,
-   "heading": -315,
-   "kind": "kick"
-  },
-  {
-   "count": "6",
+   "count": "3&",
    "dancer": "F",
    "foot": "R",
    "x": 32.5,
@@ -108,16 +100,16 @@
    ]
   },
   {
-   "count": "7",
+   "count": "3&",
    "dancer": "L",
    "foot": "R",
-   "x": 53,
-   "y": 40.5,
+   "x": 2.5,
+   "y": -10.5,
    "heading": -315,
    "kind": "kick"
   },
   {
-   "count": "7",
+   "count": "4",
    "dancer": "F",
    "foot": "R",
    "x": 14,
@@ -126,16 +118,16 @@
    "kind": "kick"
   },
   {
-   "count": "8",
+   "count": "4",
    "dancer": "L",
    "foot": "R",
-   "x": -12,
-   "y": 4,
+   "x": 53,
+   "y": 40.5,
    "heading": -315,
    "kind": "kick"
   },
   {
-   "count": "8",
+   "count": "4&",
    "dancer": "F",
    "foot": "R",
    "x": 32.5,
@@ -144,15 +136,16 @@
    "kind": "kick"
   },
   {
-   "count": "9",
+   "count": "4&",
    "dancer": "L",
    "foot": "R",
-   "x": 8.5,
-   "y": 6.5,
-   "heading": -225
+   "x": -12,
+   "y": 4,
+   "heading": -315,
+   "kind": "kick"
   },
   {
-   "count": "9",
+   "count": "5",
    "dancer": "F",
    "foot": "R",
    "x": 48.5,
@@ -160,16 +153,15 @@
    "heading": -10
   },
   {
-   "count": "10",
+   "count": "5",
    "dancer": "L",
-   "foot": "L",
-   "x": 0.5,
-   "y": 43.5,
-   "heading": -225,
-   "kind": "kick"
+   "foot": "R",
+   "x": 8.5,
+   "y": 6.5,
+   "heading": -225
   },
   {
-   "count": "10",
+   "count": "5&",
    "dancer": "F",
    "foot": "L",
    "x": 34.5,
@@ -178,16 +170,16 @@
    "kind": "kick"
   },
   {
-   "count": "11",
+   "count": "5&",
    "dancer": "L",
    "foot": "L",
-   "x": 51,
-   "y": -7.5,
+   "x": 0.5,
+   "y": 43.5,
    "heading": -225,
    "kind": "kick"
   },
   {
-   "count": "11",
+   "count": "6",
    "dancer": "F",
    "foot": "L",
    "x": 39,
@@ -196,16 +188,16 @@
    "kind": "kick"
   },
   {
-   "count": "12",
+   "count": "6",
    "dancer": "L",
    "foot": "L",
-   "x": 0.5,
-   "y": 43.5,
+   "x": 51,
+   "y": -7.5,
    "heading": -225,
    "kind": "kick"
   },
   {
-   "count": "12",
+   "count": "6&",
    "dancer": "F",
    "foot": "L",
    "x": 34.5,
@@ -214,15 +206,16 @@
    "kind": "kick"
   },
   {
-   "count": "13",
+   "count": "6&",
    "dancer": "L",
    "foot": "L",
-   "x": 10.5,
-   "y": 26.5,
-   "heading": -270
+   "x": 0.5,
+   "y": 43.5,
+   "heading": -225,
+   "kind": "kick"
   },
   {
-   "count": "13",
+   "count": "7",
    "dancer": "F",
    "foot": "L",
    "x": 41.5,
@@ -230,16 +223,15 @@
    "heading": -90
   },
   {
-   "count": "14",
+   "count": "7",
    "dancer": "L",
-   "foot": "R",
-   "x": -21.5,
-   "y": 6.5,
-   "heading": -270,
-   "kind": "kick"
+   "foot": "L",
+   "x": 10.5,
+   "y": 26.5,
+   "heading": -270
   },
   {
-   "count": "14",
+   "count": "7&",
    "dancer": "F",
    "foot": "R",
    "x": 73.5,
@@ -248,16 +240,16 @@
    "kind": "kick"
   },
   {
-   "count": "15",
+   "count": "7&",
    "dancer": "L",
    "foot": "R",
-   "x": 40.5,
-   "y": 20.5,
+   "x": -21.5,
+   "y": 6.5,
    "heading": -270,
-   "kind": "touch"
+   "kind": "kick"
   },
   {
-   "count": "15",
+   "count": "8",
    "dancer": "F",
    "foot": "R",
    "x": 11.5,
@@ -266,21 +258,30 @@
    "kind": "touch"
   },
   {
-   "count": "16",
+   "count": "8",
    "dancer": "L",
    "foot": "R",
-   "x": -21.5,
-   "y": 6.5,
+   "x": 40.5,
+   "y": 20.5,
    "heading": -270,
-   "kind": "kick"
+   "kind": "touch"
   },
   {
-   "count": "16",
+   "count": "8&",
    "dancer": "F",
    "foot": "R",
    "x": 73.5,
    "y": 26.5,
    "heading": -90,
+   "kind": "kick"
+  },
+  {
+   "count": "8&",
+   "dancer": "L",
+   "foot": "R",
+   "x": -21.5,
+   "y": 6.5,
+   "heading": -270,
    "kind": "kick"
   }
  ],

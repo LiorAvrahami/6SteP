@@ -152,8 +152,10 @@ def check_element(elem, states, out):
         elif not last.acts[key]:   # a foot that is out in a touch or a kick is meant to be elsewhere
             if off > FREE_FOOT_WARN or dh > 45:
                 warns.append(f"end: free foot {key} rests at ({ax:.0f},{ay:.0f},{ah:.0f}), {off:.0f} cm from its {elem['end_state']} spot ({wx:.0f},{wy:.0f},{wh:.0f}); the next element moves it from there")
-    # 5. beats vs counts: the counts fit into the beats; beats left at the end are a hold (the Charleston's empty 8)
-    span = max(model.count_time(s['count'], 1.0) for s in elem['steps']) - model.element_base_count(elem) + 1
+    if not 0.3 <= elem.get('and', 0.5) <= 0.8: errs.append(f"and: {elem['and']}: an \"&\" falls between 0.3 and 0.8 of its beat")
+    # 5. beats vs counts: the counts fit into the beats; beats left at the end are a hold (the Charleston's empty 8). An "&" lies inside its
+    # beat, the last one too: a leg that swings back on 6& for the next figure's kick (2026-12-25)
+    span = max(model.count_time(s['count'], 0.0) for s in elem['steps']) - model.element_base_count(elem) + 1
     if span > elem['beats']:
         errs.append(f"counts span {span:g} beats but the element says {elem['beats']}")
     elif span < elem['beats']:

@@ -23,8 +23,9 @@ elements in the same format as the user's own, which they look at in the editor 
    `course`: which course of the app it is (`dance/courses.json`).
    Without that tool: one agent after the other with the same instructions, `WATCHER.md`, `WRITER.md`, `READER.md`, `CHECKER.md`.
 4. **Back into the project:** copy the new dances from `WORK/drafts` to `dance/from_videos/drafts` and run `python dance/from_videos/check_drafts.py`: no fault, and look at every `LOOK` line; `paths.py` on them says no foot runs over the other one.
-5. **The review video**, the class video beside the moving footwork: `python dance/from_videos/beside.py WORK/events/event01 dance/from_videos/drafts/week6_lindy/routine.json --out WORK/week6_lindy.mp4`.
-   Look at it yourself, then send it to the user privately; never commit it.
+5. **The picking page**, every figure as a clip, the class beside the moving footwork and its beats in a row under it: `python dance/from_videos/pick.py PLAN.json --events WORK/events --out WORK/site`. Look at it yourself, beat by
+   beat, then make it a private artifact of the user's: they keep, skip and name the figures there, and write what is wrong. Never commit it. (One whole dance as a video file: `beside.py`.)
+   **Ask them, in the same message, the watchers' `choices`** (which beat is 1, one element or two, how to count): numbered, a word is enough for an answer. They were in the class.
 6. **Into the app, as drafts** (since 2026-12-25): `python tools/make_assets.py`, then a release. The app's course shows them, marked "draft", until the user takes them over.
    A new figure can also go into the course's daily exercise, `drafts/week_all_<course>/routine.json` (put together by the rules in the notes of the user's 3 minutes exercise; no seconds, because it is in no video).
 7. The user opens `python RunWeb.py`, page **from videos**: every dance with its figures, playing like their own; "take over" copies one figure, or the whole dance, into their elements.
@@ -33,7 +34,7 @@ elements in the same format as the user's own, which they look at in the editor 
 
 | Step | Who | What comes out |
 | --- | --- | --- |
-| Watch | one agent per dance, `WATCHER.md` | who leads, every figure every time it is danced, the second of every count |
+| Watch | one agent per dance, `WATCHER.md` | who leads, how long a beat is, every figure every time it is danced, the second of every beat, and what only the user can decide |
 | Write | one agent, `WRITER.md` | which figures are known, the running order, the figures danced on the spot |
 | Read | one agent for up to three figures, `READER.md` | the figures that turn or travel: shoes marked in the stills, the floor measured from its boards and the mirror, then the house style |
 | Join | one agent | everything together, one picture per figure |
@@ -56,7 +57,7 @@ and compared with it afterwards. A step counts as right within 15 cm, or 30 degr
 The rhythm, who goes where and who turns which way are reliable. **Distances are not**: teachers travel a metre where the user's footwork stays close, so the readers write the user's sizes, and the user moves what they
 want elsewhere. The weakest figure was the yoyo (small, close, much hidden). There is no Charleston element of the user's yet to compare with.
 
-**Checks with fresh eyes** of the 53 drafts, each time by agents who had not seen the drafts being made: the plain figures 19 right, 9 with a small slip; the turning ones 12 right, 14 small, 1 wrong; those again after the
+**Checks with fresh eyes** of the first 53 drafts (they looked at feet, kicks and turns, not at the counting: nobody had asked them to), each time by agents who had not seen the drafts being made: the plain figures 19 right, 9 with a small slip; the turning ones 12 right, 14 small, 1 wrong; those again after the
 corrections 9 right, 13 small, none wrong. A fourth round looked only at the kicks and touches: 307 of 332 right, 22 going another way than drawn, 3 a touch and not a kick, and 13 missing (a foot
 up behind between a kick and the next step). All of it was corrected, but for five places the drawing cannot show or the stills do not settle.
 Those 15 figures once more: 138 of 158 right, 11 corrected again (a kick with its toes the wrong way, a swing back before a kick), 9 left: standing feet that swivel, and guesses. Small slips can still be there.
@@ -75,6 +76,19 @@ Those 15 figures once more: 138 of 158 right, 11 corrected again (a kick with it
 Both lessons are in the instructions now: how the heel tells a step from a touch, and which way a kick goes.
 
 ## What was learned
+
+**From the user's first look at the drafts (2026-12-25).** They stopped at the second figure of week 2: "the numbers you write in the videos are misleading because they are not the beats". What had gone wrong, and what stops it now:
+
+| What was wrong | Why | Now |
+| --- | --- | --- |
+| Four Charleston dances counted in half beats: a touch on 1, a step on 3, a kick on 5 | The beats that the program finds in fast music (184 a minute) were taken for the dancers' beats. The watchers even wrote "the feet act on every second beat only"; nobody drew the conclusion | WATCHER.md, 4: a beat is what the dancers do one thing on. `beat.py` finds half beats by itself: of 17 dances it stops exactly these four, and asks for a reason in a fifth |
+| Every figure of week 1 began one step late: the touch back was its last beat, not its first | Where a figure starts was called "a choice", put on the music's accent, and noted under "doubts" | The user's rule is in the instructions: it starts with his step or touch back. `check_drafts.py` says `LOOK` when one ends with it; a choice is a question to the user now |
+| The side to side was cut in the middle, after the turn out | "Charleston figures have 8 counts" stood in WRITER.md, so everything was cut by eights | A figure ends where its movement is complete, never after a number |
+| 45 figures where there are about 30 | Every other length, ending and beginning got a name of its own | Same thing longer, shorter or going on = a version of one element; single steps are building blocks |
+| Nobody saw it, the maintainer neither | The review video had a column for every movement: the mark jumped by half beats and by whole ones, but looked busy and right | A row of beats, all equally wide, in the review video and on the picking page |
+
+**The test of the new instructions:** two fresh agents watched two classes again, knowing nothing of all this (and without the hints that came from those very classes). Week 2 Charleston: the beat 0.65 s, the basic with 4 beats from the touch
+back, the side to side with 6 beats, ending on the very step the user had named, and six good questions. Week 4 Lindy, as a control: every figure and beat as before.
 
 - **Which foot is free** decides everything in the Charleston: both often stand on the same foot, and a kick or a touch does not change it. Follow it through the whole dance.
 - Words alone are not enough: of 28 figures written from a description, 9 had a slip that the stills showed at once.
@@ -95,5 +109,7 @@ Both lessons are in the instructions now: how the heel tells a step from a touch
 | `WATCHER.md`, `WRITER.md`, `READER.md`, `CHECKER.md`, `examples/` | the agents' instructions; the examples are two of the user's own figures as they were measured |
 | `events.py`, `look.py`, `sheets.py`, `measure.py`, `view3d.py` | videos into events; stills on sheets; marks on shoes into places on the floor; the drawn dancers laid over a still |
 | `routine.py`, `review.py`, `figures.py`, `check_drafts.py`, `beside.py` | the running order; the rules for one draft; a sheet per figure; the rules for all; the review video |
+| `beat.py` | how long a beat is, and whether the counts fit it: on what was watched, before anything is drawn, and on the drafts |
+| `pick.py`, `pick.html` | the picking page |
 | `paths.py` | lets a free foot go round the standing one, where it was drawn through it |
 | `score.py`, `fake_class.py` | for tests: a draft against the user's element; a pretend class video of a known dance |

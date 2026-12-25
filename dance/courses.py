@@ -97,7 +97,7 @@ def danced_key(c):
 
 def danced(comp, data, subs):
     """the elements that a composition dances with this data, as keys, or None and why it cannot be danced"""
-    r = model.compose(data, model.composition_sequence(comp, subs), comp.get('start_state', 'side'), SWING, ends=model.composition_ends(comp, subs))
+    r = model.compose(data, model.composition_sequence(comp, subs, data['elements']), comp.get('start_state', 'side'), SWING, ends=model.composition_ends(comp, subs, data['elements']))
     return (None, r['errors']) if r['errors'] else ([danced_key(e) for e in r['elements']], [])
 
 def blocks_in(entries, subs, inside=()):
@@ -152,7 +152,7 @@ def build(course, data=None, doc=None):
     for c in subs + comps:
         want[id(c)], _why = danced(c, data, all_subs)
         for k in want[id(c)] or []: lend(k)
-        block = {s['name']: s for s in model.blocks_for(c, all_subs)}      # as this one finds them: its own course's first
+        block = {s['name']: s for s in model.blocks_for(c, all_subs, user)}      # as this one finds them: its own course's first
         for n in sorted(blocks_in(c['elements'], block)):
             if of(block[n], main) != course and not any(q['name'] == n for q in lent_subs): lent_subs.append(block[n])
     drafts, left = [], []      # the draft dances, as they were written, with the figures that the user has now

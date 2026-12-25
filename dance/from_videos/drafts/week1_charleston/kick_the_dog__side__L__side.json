@@ -1,0 +1,152 @@
+{
+ "name": "kick the dog",
+ "start_state": "side",
+ "end_state": "side",
+ "beats": 6,
+ "and": 0.5,
+ "leader_free_start": "L",
+ "source": "new02 d5, d12",
+ "notes": "He kicks high and across, in front of her; she kicks low and straight.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 22,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 22,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 44,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 44,
+   "heading": 0
+  },
+  {
+   "count": "3&",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 12,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "3&",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 12,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 74,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "L",
+   "x": 43,
+   "y": 94,
+   "heading": 25,
+   "kind": "kick",
+   "via": [
+    [
+     6,
+     44
+    ],
+    [
+     12,
+     64
+    ]
+   ]
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 22,
+   "heading": 0
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 22,
+   "heading": 0,
+   "via": [
+    [
+     12,
+     64
+    ],
+    [
+     6,
+     44
+    ]
+   ]
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 0
+  }
+ ],
+ "winding": true
+}

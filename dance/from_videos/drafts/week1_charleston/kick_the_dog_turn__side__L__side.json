@@ -1,23 +1,34 @@
 {
- "name": "walk walk kick",
+ "name": "kick the dog turn",
  "start_state": "side",
  "end_state": "side",
- "beats": 12,
+ "beats": 6,
+ "and": 0.5,
  "leader_free_start": "L",
- "source": "new02 d5, d12",
- "notes": "He kicks high and across, in front of her; she kicks low and straight. On 4 both swing the foot back for it.",
+ "source": "new02 d6, d13",
+ "notes": "His kick on 4 goes high across, in front of her. Then both turn outward, away from each other: half on 5, the rest on 6.",
  "hands": [],
  "steps": [
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
   {
    "count": "1",
    "dancer": "L",
    "foot": "L",
    "x": 0,
-   "y": 22,
-   "heading": 0
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
   },
   {
-   "count": "1",
+   "count": "2",
    "dancer": "F",
    "foot": "R",
    "x": 54,
@@ -25,11 +36,11 @@
    "heading": 0
   },
   {
-   "count": "3",
+   "count": "2",
    "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": 44,
+   "foot": "L",
+   "x": 0,
+   "y": 22,
    "heading": 0
   },
   {
@@ -41,7 +52,24 @@
    "heading": 0
   },
   {
-   "count": "4",
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 44,
+   "heading": 0
+  },
+  {
+   "count": "3&",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 12,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "3&",
    "dancer": "L",
    "foot": "L",
    "x": 0,
@@ -54,12 +82,12 @@
    "dancer": "F",
    "foot": "R",
    "x": 54,
-   "y": 12,
+   "y": 74,
    "heading": 0,
    "kind": "kick"
   },
   {
-   "count": "5",
+   "count": "4",
    "dancer": "L",
    "foot": "L",
    "x": 43,
@@ -82,69 +110,62 @@
    "dancer": "F",
    "foot": "R",
    "x": 54,
-   "y": 74,
-   "heading": 0,
-   "kind": "kick"
+   "y": 20,
+   "heading": 180
   },
   {
-   "count": "7",
+   "count": "5",
    "dancer": "L",
    "foot": "L",
    "x": 0,
-   "y": 22,
-   "heading": 0,
+   "y": 20,
+   "heading": -180,
    "via": [
     [
      12,
      64
     ],
     [
-     6,
+     0,
      44
     ]
    ]
   },
   {
-   "count": "7",
-   "dancer": "F",
-   "foot": "R",
-   "x": 54,
-   "y": 22,
-   "heading": 0
-  },
-  {
-   "count": "9",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": 0,
-   "heading": 0
-  },
-  {
-   "count": "9",
+   "count": "6",
    "dancer": "F",
    "foot": "L",
    "x": 34,
    "y": 0,
-   "heading": 0
+   "heading": 360,
+   "via": [
+    [
+     72,
+     32
+    ],
+    [
+     70,
+     4
+    ]
+   ]
   },
   {
-   "count": "11",
+   "count": "6",
    "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": -28,
-   "heading": 0,
-   "kind": "touch"
-  },
-  {
-   "count": "11",
-   "dancer": "F",
    "foot": "R",
-   "x": 54,
-   "y": -28,
-   "heading": 0,
-   "kind": "touch"
+   "x": 20,
+   "y": 0,
+   "heading": -360,
+   "via": [
+    [
+     -18,
+     32
+    ],
+    [
+     -16,
+     4
+    ]
+   ]
   }
  ],
  "winding": true

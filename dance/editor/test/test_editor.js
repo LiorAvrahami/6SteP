@@ -176,6 +176,8 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     worst = Math.max(worst, Math.abs(q[0] - r[0]), Math.abs(q[1] - r[1]), Math.abs(((q[2] - r[2]) % 360 + 540) % 360 - 180), Math.abs(w[f] - r[3])); } }
   assert(worst < 1e-3, `timeline port matches render.py at ${ref.length} sample beats (worst difference ${worst.toExponential(2)})`);
   assert(tl.length === 6 && tl.steps.length === 16 && tl.steps[0].t === 0 && Math.abs(tl.steps[6].t - 2.68) < 1e-9, 'element timeline: 6 beats, 16 steps, the & at 2.68');
+  E.elem().and = 0.5; const even = E.buildTimeline(0.68); delete E.elem().and;   // an element may say where its "&" falls (the Charleston: half way)
+  assert(Math.abs(even.steps[6].t - 2.5) < 1e-9 && even.steps[8].t === 3, 'an element with "and": 0.5 has its & half way, whatever the music');
   // ---- the help and the checker open in the overlay
   $('help').dispatch('click', {});
   assert(E.overlayKind === 'help' && $('overlay').style.display === 'flex' && $('ovBody').textContent.includes('about its heel'), 'the ? button opens the help in the overlay');

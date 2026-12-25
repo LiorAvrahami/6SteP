@@ -1,10 +1,10 @@
 {
- "name": "twenties charleston, rock step end",
+ "name": "Basic Charleston",
  "start_state": "side",
  "end_state": "side",
- "beats": 8,
+ "beats": 4,
  "leader_free_start": "L",
- "source": "new02 d3",
+ "source": "new02 d1, d3, d9; new04 d1, d8",
  "notes": "",
  "hands": [],
  "steps": [
@@ -13,11 +13,29 @@
    "dancer": "L",
    "foot": "L",
    "x": 0,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
    "y": 22,
    "heading": 0
   },
   {
-   "count": "1",
+   "count": "2",
    "dancer": "F",
    "foot": "R",
    "x": 54,
@@ -43,7 +61,7 @@
    "kind": "touch"
   },
   {
-   "count": "5",
+   "count": "4",
    "dancer": "L",
    "foot": "R",
    "x": 20,
@@ -51,39 +69,7 @@
    "heading": 0
   },
   {
-   "count": "5",
-   "dancer": "F",
-   "foot": "L",
-   "x": 34,
-   "y": 0,
-   "heading": 0
-  },
-  {
-   "count": "7",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": -30,
-   "heading": 0
-  },
-  {
-   "count": "7",
-   "dancer": "F",
-   "foot": "R",
-   "x": 54,
-   "y": -30,
-   "heading": 0
-  },
-  {
-   "count": "8",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": 0,
-   "heading": 0
-  },
-  {
-   "count": "8",
+   "count": "4",
    "dancer": "F",
    "foot": "L",
    "x": 34,

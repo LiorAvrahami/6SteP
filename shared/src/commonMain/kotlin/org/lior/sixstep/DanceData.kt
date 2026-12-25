@@ -52,7 +52,8 @@ data class Element(
     val steps: List<Step>, val hands: List<Pair<String, List<String>>>,
     val followerFreeStart: Char = otherFoot(leaderFreeStart),  // the mirror of his, unless the element says otherwise
     val draft: Boolean = false,      // read from a class video, and not taken over by the user yet
-    val borrowed: Boolean = false    // another course's, here because this course's dances need it (dance/courses.py)
+    val borrowed: Boolean = false,   // another course's, here because this course's dances need it (dance/courses.py)
+    val and: Double? = null          // where its "&" falls in the beat, when not at the music's swing: half way, for the Charleston's legs that swing back
 ) {
     /** the foot a dancer stands on at the end and its place (model.stands_at_end): the last one that landed when both carry; its place
      *  in the start position when that foot never moved (the other one taps, or stood out and came back) */
@@ -164,7 +165,7 @@ class DanceData(val states: Map<String, DanceState>, val elements: List<Element>
                 val his = e.optStr("leader_free_start", "L").firstOrNull() ?: 'L'
                 elements.add(Element(e.str("name"), e.str("start_state"), e.str("end_state"), e.int("beats"),
                     his, e.optStr("source", ""), e.optStr("notes", ""), steps, hands, e.optStr("follower_free_start", "").firstOrNull() ?: otherFoot(his),
-                    e.optBool("draft", false), e.optBool("borrowed", false)))
+                    e.optBool("draft", false), e.optBool("borrowed", false), e.optNum("and", 0.0).takeIf { it > 0 }))
             }
             return DanceData(states, elements)
         }
@@ -333,7 +334,8 @@ data class CStep(
 data class CElement(
     val name: String, val start: Double, val beats: Int, val startState: String, val endState: String,
     val free: Free, val endFree: Free, val filler: Boolean, val group: String?, val annotation: String?,
-    val entryIndex: Int, val entryStart: Boolean, val entryLabel: String
+    val entryIndex: Int, val entryStart: Boolean, val entryLabel: String,
+    val and: Double? = null       // see Element.and
 )
 
 /** `closes`: it can be danced again straight after itself (it ends in the position it started from, the same feet free) */
@@ -420,7 +422,7 @@ object Composer {
             val idx = elements.size
             if (first == null) first = elem
             elements.add(CElement(elem.name, t, elem.beats, state, elem.endState, elem.free, elem.endFree, filler,
-                item?.group, item?.annotation, item?.entryIndex ?: -1, item?.entryStart ?: false, item?.entryLabel ?: elem.name))
+                item?.group, item?.annotation, item?.entryIndex ?: -1, item?.entryStart ?: false, item?.entryLabel ?: elem.name, elem.and))
             val base = elem.baseCount()
             val changes = elem.hands.associate { it.first to it.second }
             val seen = HashSet<String>()
@@ -444,7 +446,7 @@ object Composer {
                 lastH[key] = wh
                 cur[key] = Placement(w.x, w.y, wh); acts[key] = s.kind
                 val via = s.via.map { v -> val q = frame.apply(v.first, v.second, 0.0); Pair(q.x, q.y) }
-                steps.add(CStep(t + countTime(s.count, swing) - base, s.count, s.dancer, s.foot, w.x, w.y, wh, idx, hands, filler, via, s.kind, s.both))
+                steps.add(CStep(t + countTime(s.count, elem.and ?: swing) - base, s.count, s.dancer, s.foot, w.x, w.y, wh, idx, hands, filler, via, s.kind, s.both))
             }
             // the end frame: where the leader's left foot stands in natural stance, from the foot he stands on then
             val (foot, last) = elem.standsAtEnd('L', stFeet)

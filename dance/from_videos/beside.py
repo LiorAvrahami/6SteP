@@ -17,14 +17,13 @@ again at the start of a figure when what is drawn has drifted more than 40 degre
 The whole dance runs once at full speed and then once slowly (--slow 0: only once).
 The videos show people: neither they nor what this makes of them go into the repository.
 """
-import argparse, glob, json, math, os, subprocess, sys
+import argparse, glob, json, math, os, statistics, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE)); sys.path.insert(0, HERE)
-import model, draw, render, positions
+import model, draw, render, positions, beat
 from PIL import Image, ImageDraw
 
 SWING = 0.67
 INK, DIM, LINE, PAPER, DARK = (40, 38, 34), (120, 115, 105), (232, 229, 220), (248, 246, 240), (24, 24, 26)
-KIND = {'touch': 'touch', 'kick': 'kick', 'both': 'both feet'}
 
 def load_data(folder):
     """the user's elements, and before them the drafts of all the dances (a folder with a routine.json is one); the positions with the
@@ -48,7 +47,7 @@ class Passage:
         knots = []
         for f, e in zip(self.figures, self.comp['elements']):
             counts = sorted((c for c in f['times'] if c != 'start'), key=lambda c: model.count_time(c, SWING)); base = model.count_time(counts[0], 0.0)
-            knots += [(f['times'][c], e['start'] + model.count_time(c, SWING) - base) for c in counts]
+            knots += [(f['times'][c], e['start'] + model.count_time(c, e['and']) - base) for c in counts]
         self.knots = [knots[0]]
         for t, b in knots[1:]:
             if t > self.knots[-1][0] + 0.02 and b > self.knots[-1][1]: self.knots.append((t, b))
@@ -57,6 +56,46 @@ class Passage:
         self.new = [any(e.get('draft') and e['name'] == f['name'] and e['start_state'] == c['start_state'] and e['end_state'] == c['end_state'] for e in data['elements'])
                     for f, c in zip(self.figures, self.comp['elements'])]
         self.turns = self.views()
+        self.clock = self.beats() if self.figures and all(any(not beat.half(c) for c in f['times'] if c != 'start') for f in self.figures) else None
+    def beats(self):
+        """per figure (the second of its beat 1, seconds a beat, where in its beat an "&" falls when somebody steps on it). Beats are even, whatever the feet
+        do: a line through the seconds of the whole counts, over eight beats before and after where the dance keeps the same pace"""
+        pts = [[(e['start'] + beat.whole(c) - 1, t) for c, t in f['times'].items() if c != 'start' and not beat.half(c)] for f, e in zip(self.figures, self.comp['elements'])]; own = []
+        for i, q in enumerate(pts):
+            nx = pts[i + 1][:1] if i + 1 < len(pts) else []; g = [(b[1] - a[1]) / (b[0] - a[0]) for a, b in zip(q, q[1:] + nx) if b[0] > a[0]]; own.append(statistics.median(g) if g else self.beat)
+        out = []
+        for i, (e, q) in enumerate(zip(self.comp['elements'], pts)):
+            near = []
+            for side in (range(i, -1, -1), range(i + 1, len(pts))):
+                for k in side:
+                    if abs(own[k] / own[i] - 1) > 0.25: break
+                    near += [z for z in pts[k] if e['start'] - 8 <= z[0] <= e['start'] + e['beats'] + 8]
+            mx, my = statistics.mean(z[0] for z in near), statistics.mean(z[1] for z in near); sxx = sum((z[0] - mx) ** 2 for z in near)
+            b = sum((z[0] - mx) * (z[1] - my) for z in near) / sxx if sxx else own[i]; out.append((statistics.median(z[1] - b * z[0] for z in q) + b * e['start'], b))
+        steps = {(s['element'], s['count']) for s in self.comp['steps'] if model.takes_weight(s)}
+        late = [(t - out[i][0]) / out[i][1] - beat.whole(c) + 1 for i, f in enumerate(self.figures) for c, t in f['times'].items() if beat.half(c) and (i, c) in steps]
+        half = round(statistics.median(late), 2) if late else 0.5; return [(a, b, half) for a, b in out]
+    def does(self, i):
+        """what the feet of figure i do, in the words of the class: [(beat, or beat + 0.5 for its &; 0 he, 1 she; which foot; step, touch, kick, jump or both feet; back,
+        fwd, turn, side, across or nothing)]. A leg that only swings back between two beats is left out: it is no thing of its own"""
+        out, lay, feet = [], {}, {k: tuple(v) for k, v in self.comp['start'].items()}; rows = self.comp['steps']
+        for s, back in zip(rows, beat.swings(self)):
+            k = f"{s['dancer']}.{s['foot']}"; x, y, h = feet[f"{s['dancer']}.{model.OTHER[s['foot']]}"][:3]; was = lay.get(k, feet[k]); feet[k] = (s['x'], s['y'], s['heading'])
+            if not back: lay[k] = feet[k]
+            if s['element'] != i or (back and beat.half(s['count'])): continue
+            a = math.radians(h); dx, dy = s['x'] - x, s['y'] - y; ahead = dx * math.sin(a) + dy * math.cos(a); side = (dx * math.cos(a) - dy * math.sin(a)) * (1 if s['foot'] == 'R' else -1)
+            both = len({q['foot'] for q in rows if q['element'] == i and q['count'] == s['count'] and q['dancer'] == s['dancer'] and model.takes_weight(q)}) == 2; foot, way = s['foot'], ''
+            if s['kind'] == 'kick': word = 'kick'; way = 'back' if back else ''
+            elif s['kind'] == 'touch': word = 'touch'; way = 'back' if ahead < -12 else 'fwd' if ahead > 12 else ''
+            elif s['kind'] == 'both': word = 'both feet'
+            elif both:
+                if foot == 'R': continue
+                word, foot = 'jump', 'L R'
+            else:
+                word = 'step'; stays = math.hypot(s['x'] - was[0], s['y'] - was[1]) < 10
+                way = 'turn' if abs(s['heading'] - h) > 60 else '' if stays else 'back' if ahead < -12 else 'fwd' if ahead > 12 else 'side' if side > 38 else 'across' if side < 2 else ''
+            out.append((beat.whole(s['count']) + (0.5 if beat.half(s['count']) else 0), 0 if s['dancer'] == 'L' else 1, foot, word, way))
+        return out
     def at(self, t):
         """the beat danced at second t"""
         k = self.knots
@@ -88,24 +127,22 @@ class Passage:
             if b >= e['start'] - 0.5: i = k
         return i
 
-def table(d, x, y, w, p, i, b, font, small):
-    """what each foot does on each count of figure i, the count of beat b marked; returns the height used"""
-    e = p.comp['elements'][i]; rows = [s for s in p.comp['steps'] if s['element'] == i]
-    counts = sorted({s['count'] for s in rows}, key=lambda c: model.count_time(c, SWING)); base = model.count_time(counts[0], 0.0)
-    at = {c: e['start'] + model.count_time(c, SWING) - base for c in counts}
-    now = max((c for c in counts if at[c] <= b + 0.1), key=lambda c: at[c], default=None)
-    left = 42; cw = min(58.0, (w - left) / len(counts)); hh, rh = 24, 34
-    for k, c in enumerate(counts):
-        cx = x + left + k * cw
-        if c == now: d.rounded_rectangle([cx + 1, y - 2, cx + cw - 1, y + hh + 2 * rh], 5, fill=(255, 226, 138))
-        d.text((cx + cw / 2, y + hh / 2), str(c), font=font, fill=INK, anchor='mm')
-        for r, (who, rgb) in enumerate((('L', draw.LEADER_RGB), ('F', draw.FOLLOWER_RGB))):
-            mine = [s for s in rows if s['count'] == c and s['dancer'] == who]; yy = y + hh + r * rh
-            if not mine: continue
-            jump = len({s['foot'] for s in mine if model.takes_weight(s)}) == 2
-            if jump: d.text((cx + cw / 2, yy + 11), 'L R', font=font, fill=rgb, anchor='mm'); d.text((cx + cw / 2, yy + 26), 'jump', font=small, fill=DIM, anchor='mm'); continue
-            s = mine[-1]; d.text((cx + cw / 2, yy + 11), s['foot'], font=font, fill=rgb, anchor='mm')
-            if s['kind']: d.text((cx + cw / 2, yy + 26), {'both': 'both'}.get(s['kind'], s['kind']), font=small, fill=DIM, anchor='mm')
+def table(d, x, y, w, p, i, t, font, small):
+    """the beats of figure i, all equally wide, and what each foot does on them; the beat of second t marked. Returns the height used.
+    (Until 2026-12-25 it had a column for every movement, so the mark jumped by half beats and by whole ones, and nobody saw that the counts were no beats.)"""
+    e = p.comp['elements'][i]; t0, spb, half = p.clock[i]; does = p.does(i); left = 42; cw = min(74.0, (w - left) / e['beats']); hh, rh = 24, 34; pos = (t - t0) / spb + 0.03
+    for k in range(1, int(e['beats']) + 1):
+        two = any(q[0] == k + 0.5 for q in does); parts = [(k, 0.0, 0.5 if two else 1.0), (k + 0.5, 0.5, 0.5)][:2 if two else 1]
+        for at, off, wide in parts:
+            cx = x + left + (k - 1 + off) * cw; ww = cw * wide; first = k - 1 + (half if off else 0); last = k - 1 + half if two and not off else k
+            if first <= pos < last: d.rounded_rectangle([cx + 1, y - 2, cx + ww - 1, y + hh + 2 * rh], 5, fill=(255, 226, 138))
+            d.text((cx + ww / 2, y + hh / 2), f'{k}&' if off else str(k), font=small if off else font, fill=INK, anchor='mm')
+            for r, rgb in enumerate((draw.LEADER_RGB, draw.FOLLOWER_RGB)):
+                for _at, who, foot, word, way in does:
+                    if _at != at or who != r: continue
+                    yy = y + hh + r * rh; d.text((cx + ww / 2, yy + 11), foot, font=font, fill=rgb, anchor='mm')
+                    if word != 'step' or way: d.text((cx + ww / 2, yy + 26), word if word != 'step' else way, font=small, fill=DIM, anchor='mm')
+        d.line([(x + left + (k - 1) * cw, y), (x + left + (k - 1) * cw, y + hh + 2 * rh)], fill=(214, 206, 196))
     for r, (who, rgb) in enumerate((('he', draw.LEADER_RGB), ('she', draw.FOLLOWER_RGB))):
         d.text((x, y + hh + r * rh + 11), who, font=font, fill=rgb, anchor='lm')
     return hh + 2 * rh + 6
@@ -129,7 +166,7 @@ class Painter:
         x, y, w = self.words
         d.text((x, y), f"{i + 1}. {p.figures[i]['name']}", font=self.big, fill=INK)
         d.text((x, y + 38), ('new, a draft' if p.new[i] else 'already yours') + f"  ·  {e['start_state'].replace('_', ' ')} → {e['end_state'].replace('_', ' ')}  ·  {e['beats']} beats", font=self.mid, fill=DIM)
-        table(d, x, y + 68, w, p, i, b, self.mid, self.small)
+        table(d, x, y + 68, w, p, i, t, self.mid, self.small)
         if note: d.text((x + w, y + 8), note, font=self.mid, fill=DIM, anchor='ra')
         # the floor, turned as the phone sees it
         x, y, w, h = self.floor; turn = p.turns[i]; c = self.centre(p, b); floor = Image.new('RGBA', (w, h), render.BG); fd = ImageDraw.Draw(floor)

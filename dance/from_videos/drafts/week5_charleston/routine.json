@@ -2,6 +2,7 @@
  "title": "Week 5 Charleston: breakaway and boogie",
  "course": "charleston",
  "view": "A",
+ "beat": "As the user counts the same figures in Lindy Hop (send out, bring back and cutoff 6 beats, boogie back and forward 8): the rock step is 1 2. The music is as fast as in weeks 1 to 4, so a beat is half as long as there.",
  "passages": [
   {
    "start_state": "side",
@@ -227,18 +228,18 @@
     {
      "name": "side by side charleston",
      "end": "side",
-     "beats": 8,
+     "beats": 4,
      "faces": 180,
      "from": "d15",
      "times": {
       "1": 34.81,
-      "2": 35.139,
-      "3": 35.472,
-      "4": 35.801,
-      "5": 36.137,
-      "6": 36.468,
-      "7": 36.802,
-      "8": 37.133
+      "1&": 35.139,
+      "2": 35.472,
+      "2&": 35.801,
+      "3": 36.137,
+      "3&": 36.468,
+      "4": 36.802,
+      "4&": 37.133
      }
     },
     {

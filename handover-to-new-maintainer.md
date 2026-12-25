@@ -1050,7 +1050,7 @@ any of this.
   shared engine each have these rules; `dance/editor/test/make_acts_ref.py` writes the reference that the tests of the other two
   compare themselves with. Change all three together. v85: a figure's end is measured from the foot that carries the weight, and a
   foot left behind by half a turn on the spot no longer turns the next figure.
-- **State:** 53 drafts for the ten dances wait for the user's eye, with three positions they do not have yet (hand to hand,
+- **State:** 56 drafts for the ten dances wait for the user's eye (section 13), with three positions they do not have yet (hand to hand,
   facing offset, apart: `dance/from_videos/positions.json`). When something was taken over, `tools/make_assets.py` and a
   release take the word "draft" away in the app.
 - **The maintainer's guesses, for the user to correct:** how large a kick and a touch are drawn (40 cm in front, 32 behind;
@@ -1081,3 +1081,18 @@ Hop course 2. Like it's best to have separation between the courses."
   fetches the pictures (by hand: `gh api -X POST repos/LiorAvrahami/6SteP/actions/workflows/look.yml/dispatches -f ref=main`; on a working branch, a change to one of the two files starts it).
 - **The maintainer's guesses, for the user to correct:** the drafts shown in the app; the daily exercises of the two new courses (`dance/from_videos/drafts/week_all_*`,
   put together by the rules in the notes of the 3 minutes exercise); the colours.
+
+## 13. The user picks the elements (since 2026-12-25)
+
+"You made way too many elements and they are very confusing. and their names are wrong. lets make it so that you make an artifact with the videos ... and you give me a selector where I can select what elements to include
+and what elements don't really interest us, and I can give them names."
+
+- **The page:** `dance/from_videos/pick.py`, a private artifact of the user's ("Pick the elements"; the clips show people, so its folder is never committed). Their answers are in the artifact's database, collection `picks`, one document per card:
+  `choice` (keep, skip or nothing), `name`, `note`; a lesson's own document (`lesson-...`) has a note and, in weeks 4 and 5 of the Charleston, `count`: "other" when they turned the counting round.
+- **Their first round** found the counting, the starts and the ends wrong; what that taught is the table in `dance/from_videos/README.md`, "What was learned". The Charleston drafts were cut and counted anew (v88).
+- **When they say "done":** take what they kept, under their names; drop what they skipped; what they gave one name is one element with versions. Then the daily exercise of the course anew, `tools/make_assets.py`, a release.
+  Write no element into `dance/skeletons/` yourself: rename and remove drafts, the user takes them over in the editor.
+- **"side to side" is two things:** in the first course a building block of the user's (rock step, triple step ...), in the Charleston an element of 6 beats. A composition finds its own course's first (`model.blocks_for`, the editor's `blocksOf`).
+- **The maintainer's guesses, for the user to correct:** week 4 of the Charleston is counted like weeks 1 to 3 (one kick or step on a beat, the rock step 1 1&), week 5 like the same figures in Lindy Hop (rock step 1 2, a send out 6);
+  the eight single steps of the basic as building blocks of one beat (touch or step, back or forward, left or right).
+- **A thing to know about the speed:** the classes danced weeks 1 to 4 at 92 to 97 beats a minute; the app's songs have 123 to 144.

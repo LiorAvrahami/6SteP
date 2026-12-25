@@ -91,6 +91,11 @@ previous one, so the composer picks the variant itself and refuses a sequence th
   Hers is the mirror of his unless the element says otherwise (`follower_free_start`, since 2026-12-24).
 - **Counts**: musical labels (`1`..`8`, `3&`). A two-beat triple keeps its own numbering (5, 5&, 6). The `&` lands at the
   track's measured swing fraction of the beat (0.68 on Hot Swing, 0.69 and 0.71 on the two Laughing Manny tracks).
+  The numbers are **beats**, and on a beat the dancers do one thing: a step, a touch or a kick (the user, 2026-12-25). In the Charleston
+  the leg that swings back between two of them is a kick on the `&`, also after the last one (`6&`, for the first kick of the next
+  figure), and a quick rock step is `1 1&`. How the beat is found in a class video, and the check: `from_videos/beat.py`.
+  An element may say where its `&` falls, `"and": 0.5`: a leg swings back exactly half way between two beats, while the middle of a triple step waits for the
+  music's swing. Without it the kicks of the Charleston would be thrown in a third of a beat, two to three times as fast as anything else.
 - **A step** is count, dancer, foot, x, y, heading (since 2026-10-25; the lurklurk codes, source tags and notes are gone), and
   optionally `via`: the anchors of the foot's curved path from its previous place, `[[x, y], ...]` in the element's frame. The
   foot travels along a Catmull-Rom spline through its previous place, the anchors and the landing (the ends duplicated),
@@ -125,7 +130,7 @@ previous one, so the composer picks the variant itself and refuses a sequence th
 5. Exemption (user Q6): steps marked `exempt` where the notes explicitly describe a close hold (the circle's counts 5 and 6).
    The report lists every exempted overlap; only the circle's count 6 (bodies 19 cm) uses it.
 6. Hands in reach (a warning since 2026-10-19: hands are set aside), end state reached (the follower's weighted foot matches the end state's geometry to 3 cm / 10 degrees),
-   counts span the declared number of beats.
+   counts span the declared number of beats (an `&` lies inside its beat, the last one too).
 
 A touch or a kick is made by the free foot and leaves it free; a foot in the air must keep clear of the partner's shoes too.
 

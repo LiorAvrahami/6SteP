@@ -2,7 +2,8 @@
  "name": "side by side charleston, half turn",
  "start_state": "side",
  "end_state": "reversed_side",
- "beats": 10,
+ "beats": 5,
+ "and": 0.5,
  "leader_free_start": "L",
  "source": "new07 d1",
  "notes": "",
@@ -10,22 +11,30 @@
  "steps": [
   {
    "count": "1",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
    "y": -30,
    "heading": 0
   },
   {
    "count": "1",
-   "dancer": "F",
-   "foot": "R",
-   "x": 54,
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
    "y": -30,
    "heading": 0
   },
   {
-   "count": "2",
+   "count": "1&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "1&",
    "dancer": "L",
    "foot": "R",
    "x": 20,
@@ -34,22 +43,6 @@
   },
   {
    "count": "2",
-   "dancer": "F",
-   "foot": "L",
-   "x": 34,
-   "y": 0,
-   "heading": 0
-  },
-  {
-   "count": "3",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": 22,
-   "heading": 0
-  },
-  {
-   "count": "3",
    "dancer": "F",
    "foot": "R",
    "x": 54,
@@ -57,69 +50,69 @@
    "heading": 0
   },
   {
-   "count": "4",
+   "count": "2",
    "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": -10,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "4",
-   "dancer": "F",
    "foot": "L",
-   "x": 34,
-   "y": -10,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "5",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": 62,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "5",
-   "dancer": "F",
-   "foot": "L",
-   "x": 34,
-   "y": 62,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "6",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": -10,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "6",
-   "dancer": "F",
-   "foot": "L",
-   "x": 34,
-   "y": -10,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "7",
-   "dancer": "L",
-   "foot": "R",
    "x": 0,
-   "y": -4,
-   "heading": 180
+   "y": 22,
+   "heading": 0
   },
   {
-   "count": "7",
+   "count": "2&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -10,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "2&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -10,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 62,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 62,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "3&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -10,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "3&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -10,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
    "dancer": "F",
    "foot": "L",
    "x": 54,
@@ -127,16 +120,15 @@
    "heading": -180
   },
   {
-   "count": "8",
+   "count": "4",
    "dancer": "L",
-   "foot": "L",
-   "x": 20,
-   "y": 28,
-   "heading": 180,
-   "kind": "kick"
+   "foot": "R",
+   "x": 0,
+   "y": -4,
+   "heading": 180
   },
   {
-   "count": "8",
+   "count": "4&",
    "dancer": "F",
    "foot": "R",
    "x": 34,
@@ -145,7 +137,25 @@
    "kind": "kick"
   },
   {
-   "count": "9",
+   "count": "4&",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": 28,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": -44,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
    "dancer": "L",
    "foot": "L",
    "x": 20,
@@ -154,30 +164,21 @@
    "kind": "kick"
   },
   {
-   "count": "9",
+   "count": "5&",
    "dancer": "F",
    "foot": "R",
    "x": 34,
-   "y": -44,
+   "y": 28,
    "heading": -180,
    "kind": "kick"
   },
   {
-   "count": "10",
+   "count": "5&",
    "dancer": "L",
    "foot": "L",
    "x": 20,
    "y": 28,
    "heading": 180,
-   "kind": "kick"
-  },
-  {
-   "count": "10",
-   "dancer": "F",
-   "foot": "R",
-   "x": 34,
-   "y": 28,
-   "heading": -180,
    "kind": "kick"
   }
  ],

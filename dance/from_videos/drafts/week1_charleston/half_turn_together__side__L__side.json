@@ -2,7 +2,8 @@
  "name": "half turn together",
  "start_state": "side",
  "end_state": "side",
- "beats": 6,
+ "beats": 3,
+ "and": 0.5,
  "leader_free_start": "L",
  "source": "new02 d8",
  "notes": "The couple turns half round as one block. In the video it travels about a metre; here half of that.",
@@ -10,6 +11,46 @@
  "steps": [
   {
    "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -30,
+   "heading": 0
+  },
+  {
+   "count": "1&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "1&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 48,
+   "y": 3,
+   "heading": 75
+  },
+  {
+   "count": "2",
    "dancer": "L",
    "foot": "L",
    "x": 52,
@@ -19,28 +60,6 @@
     [
      12,
      26
-    ]
-   ]
-  },
-  {
-   "count": "1",
-   "dancer": "F",
-   "foot": "R",
-   "x": 48,
-   "y": 3,
-   "heading": 75
-  },
-  {
-   "count": "3",
-   "dancer": "L",
-   "foot": "R",
-   "x": 34,
-   "y": 50,
-   "heading": 180,
-   "via": [
-    [
-     33,
-     22
     ]
    ]
   },
@@ -63,22 +82,36 @@
    ]
   },
   {
-   "count": "5",
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 34,
+   "y": 50,
+   "heading": 180,
+   "via": [
+    [
+     33,
+     22
+    ]
+   ]
+  },
+  {
+   "count": "3&",
    "dancer": "L",
    "foot": "L",
    "x": 54,
-   "y": 78,
+   "y": 82,
    "heading": 180,
-   "kind": "touch"
+   "kind": "kick"
   },
   {
-   "count": "5",
+   "count": "3&",
    "dancer": "F",
    "foot": "R",
    "x": 0,
-   "y": 78,
+   "y": 82,
    "heading": 180,
-   "kind": "touch",
+   "kind": "kick",
    "via": [
     [
      12,

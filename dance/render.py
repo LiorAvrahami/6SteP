@@ -189,7 +189,7 @@ def count_label(comp, t, swing):
     b = t - e['start']
     k = int(math.floor(b)); frac = b - k
     n = base + k
-    if frac >= swing - 0.02 and f"{n}&" in counts:
+    if frac >= e.get('and', swing) - 0.02 and f"{n}&" in counts:
         return f"{n}&"
     return str(n)
 

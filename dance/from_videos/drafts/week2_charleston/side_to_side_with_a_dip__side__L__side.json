@@ -1,0 +1,188 @@
+{
+ "name": "side to side with a dip",
+ "start_state": "side",
+ "end_state": "side",
+ "beats": 6,
+ "and": 0.5,
+ "leader_free_start": "L",
+ "source": "new04 d5+d6",
+ "notes": "The dip on 1: they turn a quarter towards each other and sink, he on his right leg with the left foot up behind him, she on her left with the right toes on the floor. On 6 they turn only a quarter back.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 50,
+   "y": 24,
+   "heading": -60,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": -14,
+   "y": -4,
+   "heading": 90,
+   "kind": "kick"
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 22,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 22,
+   "heading": 0
+  },
+  {
+   "count": "2&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -10,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "2&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -10,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 54,
+   "y": 57,
+   "heading": 25,
+   "kind": "kick"
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": 57,
+   "heading": -25,
+   "kind": "kick"
+  },
+  {
+   "count": "3&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": -10,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "3&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -10,
+   "heading": 0,
+   "kind": "kick"
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "L",
+   "x": 54,
+   "y": -4,
+   "heading": -180
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -4,
+   "heading": 180
+  },
+  {
+   "count": "4&",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": 28,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "4&",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": 28,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": -26,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": -26,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "5&",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": 28,
+   "heading": 180,
+   "kind": "kick"
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": 53,
+   "y": -31,
+   "heading": 90
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "L",
+   "x": 53,
+   "y": 23,
+   "heading": 90
+  },
+  {
+   "count": "6&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 21,
+   "y": 3,
+   "heading": 90,
+   "kind": "kick"
+  }
+ ],
+ "winding": true
+}

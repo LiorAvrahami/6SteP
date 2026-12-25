@@ -1,33 +1,17 @@
 {
- "name": "touch and pass",
+ "name": "in, out, release",
  "start_state": "facing_offset",
  "end_state": "hand_to_hand",
- "beats": 8,
+ "beats": 4,
+ "and": 0.5,
  "leader_free_start": "R",
+ "follower_free_start": "R",
  "source": "new06 d10, d13, d15",
- "notes": "From 5 on each walks straight ahead on their own line and turns to the left: they pass each other back to back. In the video they begin almost a metre apart, and on 8 the turn is only three quarters round; the rest comes in the first kicks after it.",
+ "notes": "The teachers call it that. Touch in front, touch behind; then each walks straight ahead on their own line and turns to the left, so they pass each other back to back.",
  "hands": [],
  "steps": [
   {
    "count": "1",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": -32,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "1",
-   "dancer": "F",
-   "foot": "R",
-   "x": 34,
-   "y": 63,
-   "heading": 180,
-   "kind": "kick"
-  },
-  {
-   "count": "2",
    "dancer": "L",
    "foot": "R",
    "x": 17,
@@ -36,7 +20,7 @@
    "kind": "touch"
   },
   {
-   "count": "2",
+   "count": "1",
    "dancer": "F",
    "foot": "R",
    "x": 37,
@@ -45,7 +29,7 @@
    "kind": "touch"
   },
   {
-   "count": "4",
+   "count": "2",
    "dancer": "L",
    "foot": "R",
    "x": 20,
@@ -54,7 +38,7 @@
    "kind": "touch"
   },
   {
-   "count": "4",
+   "count": "2",
    "dancer": "F",
    "foot": "R",
    "x": 34,
@@ -63,7 +47,7 @@
    "kind": "touch"
   },
   {
-   "count": "5",
+   "count": "2&",
    "dancer": "L",
    "foot": "R",
    "x": 20,
@@ -72,7 +56,7 @@
    "kind": "kick"
   },
   {
-   "count": "5",
+   "count": "2&",
    "dancer": "F",
    "foot": "R",
    "x": 34,
@@ -81,7 +65,7 @@
    "kind": "kick"
   },
   {
-   "count": "6",
+   "count": "3",
    "dancer": "L",
    "foot": "R",
    "x": 20,
@@ -89,7 +73,7 @@
    "heading": -180
   },
   {
-   "count": "6",
+   "count": "3",
    "dancer": "F",
    "foot": "R",
    "x": 34,
@@ -97,7 +81,7 @@
    "heading": 0
   },
   {
-   "count": "8",
+   "count": "4",
    "dancer": "L",
    "foot": "L",
    "x": 0,
@@ -105,14 +89,31 @@
    "heading": -360
   },
   {
-   "count": "8",
+   "count": "4",
    "dancer": "F",
    "foot": "L",
    "x": 54,
    "y": 2.5,
    "heading": -180
+  },
+  {
+   "count": "4&",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": -3.5,
+   "heading": -360,
+   "kind": "kick"
+  },
+  {
+   "count": "4&",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": 34.5,
+   "heading": -180,
+   "kind": "kick"
   }
  ],
- "winding": true,
- "follower_free_start": "R"
+ "winding": true
 }

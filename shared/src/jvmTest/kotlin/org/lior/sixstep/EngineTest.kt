@@ -45,6 +45,21 @@ class EngineTest {
         }
     }
 
+    /** 2026-12-25: in the Charleston the leg swings back half way between two beats, whatever the music's swing; a triple step keeps the swing */
+    @Test fun anElementMaySayWhereItsAndFalls() {
+        fun el(name: String, more: String) = """{"name": "$name", "start_state": "side", "end_state": "side", "beats": 2, $more "winding": true, "steps": [
+            {"count": "1", "dancer": "L", "foot": "L", "x": 0, "y": 0, "heading": 0}, {"count": "1", "dancer": "F", "foot": "R", "x": 54, "y": 0, "heading": 0},
+            {"count": "1&", "dancer": "L", "foot": "R", "x": 20, "y": -32, "heading": 0, "kind": "kick"}, {"count": "1&", "dancer": "F", "foot": "L", "x": 34, "y": -32, "heading": 0, "kind": "kick"},
+            {"count": "2", "dancer": "L", "foot": "R", "x": 20, "y": 0, "heading": 0}, {"count": "2", "dancer": "F", "foot": "L", "x": 34, "y": 0, "heading": 0}]}"""
+        val side = """{"side": {"feet": {"L.L": [0, 0, 0], "L.R": [20, 0, 0], "F.L": [34, 0, 0], "F.R": [54, 0, 0]}, "leader_free": "L", "hands": []}}"""
+        val d = DanceData.parse("{\"states\": $side, \"elements\": [${el("swung", "")}, ${el("even", "\"and\": 0.5,")}]}")
+        val c = Composer.compose(d, listOf("swung", "even").map { SeqItem(it, null, null, 0, true, it, null, null) }, "side", swing)
+        assertEquals(emptyList(), c.errors)
+        assertEquals(listOf(swing, 2.5), c.steps.filter { it.count == "1&" && it.dancer == 'L' }.map { it.t })
+        val t = Timeline(c, swing)
+        assertEquals(listOf("1", "1&", "1&", "2"), listOf(2.4, 2.5, 2.9, 3.0).map { t.countLabel(it) }); assertEquals(listOf("1", "1&"), listOf(0.5, 0.7).map { t.countLabel(it) })
+    }
+
     /** the user, 2026-12-25: "it's best to have separation between the courses" */
     @Test fun theCoursesAreApart() {
         assertEquals(listOf("Charleston", "Lindy Hop", "Lindy Hop course 2"), courses.all.map { it.name }, "the menu, in the user's order")
@@ -63,10 +78,11 @@ class EngineTest {
         assertEquals("explore_version_element_Circle", first.elements[6].key, "the versions chosen before there were courses are still remembered")
         for (course in courses.all) if (!course.main) {
             val data = dataOf(course); val ex = ExploreModel(data, storeOf(course), course)
-            // every element of the course has its row among the elements, and what it borrows from another course has not
-            assertEquals(data.elements.filter { !it.borrowed }.map { it.name }.distinct(), ex.elements.map { it.name }, course.name)
-            assertEquals(data.elements.count { !it.borrowed }, ex.elements.sumOf { it.versions.size }, "${course.name}: every version")
-            assertEquals(data.elements.count { it.borrowed }, ex.blocks.sumOf { r -> r.versions.count { it.piece.kind == Piece.ELEMENT } }, "${course.name}: borrowed ones are building blocks")
+            // every element of the course has its row among the elements; what it borrows from another course has not, nor has a single step of one beat
+            val own = data.elements.filter { !it.borrowed && it.beats > 1 }
+            assertEquals(own.map { it.name }.distinct(), ex.elements.map { it.name }, course.name)
+            assertEquals(own.size, ex.elements.sumOf { it.versions.size }, "${course.name}: every version")
+            assertEquals(data.elements.size - own.size, ex.blocks.sumOf { r -> r.versions.count { it.piece.kind == Piece.ELEMENT } }, "${course.name}: borrowed ones and single steps are building blocks")
             for (r in ex.elements + ex.compositions + ex.blocks) for (v in r.versions) assertEquals(v.draft, v.line.startsWith("draft · ") && v.foot.startsWith("draft · ") && v.footShort.startsWith("draft · "), "${r.name}: ${v.line}")
             for (r in ex.elements + ex.compositions + ex.blocks) assertTrue(r.key.startsWith("explore_version_${course.id}_"), "a choice of its own: ${r.key}")
         }

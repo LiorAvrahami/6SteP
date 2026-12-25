@@ -2,30 +2,39 @@
  "name": "squat and jump",
  "start_state": "side",
  "end_state": "facing",
- "beats": 14,
+ "beats": 7,
+ "and": 0.5,
  "leader_free_start": "L",
  "source": "new07 d6, d11",
- "notes": "9 he sinks into a wide squat, 10 both are in the air, 11 they land face to face on both feet and stay there until 14.",
+ "notes": "On 5 he sinks into a wide squat, then both jump; on 6 they land face to face on both feet and stand there on 7.",
  "hands": [],
  "steps": [
   {
    "count": "1",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
    "y": -30,
    "heading": 0
   },
   {
    "count": "1",
-   "dancer": "F",
-   "foot": "R",
-   "x": 54,
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
    "y": -30,
    "heading": 0
   },
   {
-   "count": "2",
+   "count": "1&",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "1&",
    "dancer": "L",
    "foot": "R",
    "x": 20,
@@ -35,13 +44,13 @@
   {
    "count": "2",
    "dancer": "F",
-   "foot": "L",
-   "x": 34,
-   "y": 0,
+   "foot": "R",
+   "x": 54,
+   "y": 22,
    "heading": 0
   },
   {
-   "count": "3",
+   "count": "2",
    "dancer": "L",
    "foot": "L",
    "x": 0,
@@ -49,24 +58,7 @@
    "heading": 0
   },
   {
-   "count": "3",
-   "dancer": "F",
-   "foot": "R",
-   "x": 54,
-   "y": 22,
-   "heading": 0
-  },
-  {
-   "count": "4",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": -10,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "4",
+   "count": "2&",
    "dancer": "F",
    "foot": "L",
    "x": 34,
@@ -75,16 +67,16 @@
    "kind": "kick"
   },
   {
-   "count": "5",
+   "count": "2&",
    "dancer": "L",
    "foot": "R",
-   "x": 12,
-   "y": 50,
+   "x": 20,
+   "y": -10,
    "heading": 0,
-   "kind": "touch"
+   "kind": "kick"
   },
   {
-   "count": "5",
+   "count": "3",
    "dancer": "F",
    "foot": "L",
    "x": 42,
@@ -93,16 +85,16 @@
    "kind": "touch"
   },
   {
-   "count": "6",
+   "count": "3",
    "dancer": "L",
    "foot": "R",
-   "x": 20,
-   "y": -10,
+   "x": 12,
+   "y": 50,
    "heading": 0,
-   "kind": "kick"
+   "kind": "touch"
   },
   {
-   "count": "6",
+   "count": "3&",
    "dancer": "F",
    "foot": "L",
    "x": 34,
@@ -111,15 +103,16 @@
    "kind": "kick"
   },
   {
-   "count": "7",
+   "count": "3&",
    "dancer": "L",
    "foot": "R",
    "x": 20,
-   "y": 0,
-   "heading": 0
+   "y": -10,
+   "heading": 0,
+   "kind": "kick"
   },
   {
-   "count": "7",
+   "count": "4",
    "dancer": "F",
    "foot": "L",
    "x": 34,
@@ -127,7 +120,15 @@
    "heading": 0
   },
   {
-   "count": "8",
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "4&",
    "dancer": "F",
    "foot": "R",
    "x": 54,
@@ -136,16 +137,7 @@
    "kind": "kick"
   },
   {
-   "count": "9",
-   "dancer": "L",
-   "foot": "L",
-   "x": -26,
-   "y": 6,
-   "heading": 0,
-   "kind": "both"
-  },
-  {
-   "count": "9",
+   "count": "5",
    "dancer": "F",
    "foot": "R",
    "x": 54,
@@ -154,23 +146,16 @@
    "kind": "touch"
   },
   {
-   "count": "11",
+   "count": "5",
    "dancer": "L",
    "foot": "L",
-   "x": 0,
-   "y": 0,
-   "heading": 0
+   "x": -26,
+   "y": 6,
+   "heading": 0,
+   "kind": "both"
   },
   {
-   "count": "11",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": 0,
-   "heading": 0
-  },
-  {
-   "count": "11",
+   "count": "6",
    "dancer": "F",
    "foot": "L",
    "x": 20,
@@ -178,12 +163,28 @@
    "heading": -180
   },
   {
-   "count": "11",
+   "count": "6",
    "dancer": "F",
    "foot": "R",
    "x": 0,
    "y": 31,
    "heading": -180
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 0
   }
  ],
  "winding": true
