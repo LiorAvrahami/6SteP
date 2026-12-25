@@ -125,7 +125,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .pill.on { background: #000; color: #fff; }
 .pill.on img { display: block; }
 .row .chip { position: relative; flex: 0 1 auto; min-width: 0; margin-left: 12px; }
-.chipbox { display: flex; align-items: center; max-width: calc(100% - 13px); height: 52px; margin: 10px 13px 3px 0; padding: 0 12px 0 14px; font-weight: 800; font-size: calc(12px * var(--sp)); line-height: 1.15; text-align: left; white-space: nowrap; }
+.chipbox { display: flex; align-items: center; max-width: calc(100% - 13px); min-height: 52px; margin: 10px 13px 3px 0; padding: 2px 12px 2px 14px; font-weight: 800; font-size: calc(12px * var(--sp)); line-height: 1.15; text-align: left; white-space: nowrap; }
 .chipbox > span { flex: 0 1 auto; min-width: 0; padding-top: var(--pad); }
 .chipbox > span > div { overflow: hidden; text-overflow: ellipsis; }
 .chipbox img { flex: 0 0 auto; width: 18px; height: 18px; margin-left: 10px; }
