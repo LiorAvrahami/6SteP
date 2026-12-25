@@ -1,0 +1,73 @@
+{
+ "default": "lindy",
+ "courses": [
+  {
+   "id": "charleston",
+   "name": "Charleston",
+   "color": "#F6C48F",
+   "elements": [
+    "Basic Charleston",
+    "kick the dog",
+    "kick the dog turn",
+    "kick throughs",
+    {
+     "name": "side to side",
+     "only": [
+      [
+       "hand_to_hand",
+       "hand_to_hand"
+      ],
+      [
+       "hand_to_hand",
+       "side"
+      ]
+     ]
+    },
+    "Jockey",
+    "cutoff",
+    "send out",
+    "bring back",
+    "break away",
+    "boogie back forward"
+   ],
+   "skeletons": "dance/charleston/skeletons.json",
+   "compositions": "dance/charleston/compositions.json"
+  },
+  {
+   "id": "lindy",
+   "name": "Lindy Hop",
+   "color": "#F9E297",
+   "elements": [
+    "rock triple triple",
+    "side to side",
+    "follower underarm and back",
+    {
+     "name": "follower underarm pass",
+     "only": [
+      [
+       "facing",
+       "facing"
+      ]
+     ]
+    },
+    "rock back cutoff",
+    "lead underarm pass",
+    "circle",
+    "follower underarm to arrow",
+    "underarm circle",
+    "send out and bring back",
+    "yoyo",
+    "tak turn"
+   ],
+   "skeletons": "dance/skeletons.json",
+   "compositions": "dance/compositions.json"
+  },
+  {
+   "id": "lindy2",
+   "name": "Lindy Hop course 2",
+   "color": "#CFE3A8",
+   "skeletons": "dance/lindy2/skeletons.json",
+   "compositions": "dance/lindy2/compositions.json"
+  }
+ ]
+}

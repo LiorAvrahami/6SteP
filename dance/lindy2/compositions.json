@@ -1,0 +1,43 @@
+{
+ "_about": "Compositions: named sequences of entries. An entry is an element name, a sub-composition name, or either followed by ' x N'; 'say: text' is an annotation shown and read aloud before the next entry; an entry in parentheses, like '(follower underarm pass)', is quiet: danced but not announced, and not a stop for the swipes. Sub-compositions (made of elements) are used inside compositions by name; the composer picks each element's starting condition from the previous element's end.",
+ "compositions": [
+  {
+   "name": "Lindy Hop course 2 exercise",
+   "course": "lindy2",
+   "start_state": "side",
+   "repeat": 1,
+   "elements": [
+    "(rock step → side)",
+    "(triple step → side)",
+    "(triple step → side)",
+    "(rock step → side)",
+    "(triple step → side)",
+    "kick steps → side",
+    "(rock step → side)",
+    "(triple step → side)",
+    "kick steps → side",
+    "(rock step → side)",
+    "(triple step → side)",
+    "kick steps → side",
+    "swing out x3 → facing",
+    "Circle → side",
+    "(swing out → facing)",
+    "Circle → side",
+    "(swing out → facing)",
+    "Circle → side",
+    "(send out → facing)",
+    "sugar push, small x2 → facing",
+    "sugar push, two steps back x2 → facing",
+    "sugar push x2 → facing",
+    "underarm pass and turn on together → side",
+    "(send out → facing)",
+    "underarm pass and turn on together → side",
+    "(send out → facing)",
+    "underarm pass and turn on together → side"
+   ],
+   "notes": "A proposal (2026-12-25), put together from the class dances by the rules of the 3 minutes exercise: it starts with one rock triple triple, not announced; three of most things (two of each of the three sugar pushes); quiet bridges only where two figures do not fit.",
+   "draft": true
+  }
+ ],
+ "sub_compositions": []
+}
