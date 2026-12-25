@@ -44,9 +44,12 @@ with `courses.build`), so its own elements, compositions, daily exercise and qui
 - **Which course something belongs to:** `"course": "charleston"` or `"lindy2"` in the element or the composition, written by the editor ("edit…", the
   composition's own line, and "take over", which takes the course of the class). Without it, it is the first course's, "Lindy Hop".
 - **Drafts:** a course also holds the drafts from its class videos that the user has not taken over (`from_videos/drafts/*/routine.json` says
-  `"course"`), marked `"draft": true`; the app writes "draft" after their names. `"taken_from"` in an element or a composition is the draft it was: the
-  draft then stays away, also when the user has renamed it.
-- **Borrowed:** what a course's dances need of another course's elements comes along (`"borrowed": true`), among the building blocks.
+  `"course"`), marked `"draft": true`; the app writes "draft" before where they start and end. `"taken_from"` in an element or a composition is the
+  draft it was: the draft then stays away, also when the user has renamed it, and the draft dances go on with the user's figure.
+- **Borrowed:** what a course's dances need of another course comes along (`"borrowed": true`), among the building blocks: exactly the versions they dance.
+- **The app dances what the editor dances:** `courses.build` composes every composition and building block of the user's both ways, and
+  `tools/make_assets.py` refuses to write anything when they differ. Two courses may have elements, building blocks or compositions of the same name; a
+  composition finds its own course's building block first (`model.blocks_for`).
 - **Explore's Elements list:** for "Lindy Hop" the user's own list, in the order they learned them (in `courses.json`; user 2026-11-15: the rock step and the triple
   step are building blocks, and so are the follower underarm pass from side by side; the one from face to face to face to face stays an element). A course
   without such a list shows every element of its own, in the order of its classes.

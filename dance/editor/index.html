@@ -657,10 +657,10 @@
   /** the compositions that dance an element of this name, those that can be danced now */
   async function dancedWith(name) { const cs = [...comps, ...subs].filter(c => namesIn(c).includes(name)), ok = await Promise.all(cs.map(c => trouble(c).then(t => !t, () => false))); return cs.filter((c, i) => ok[i]); }
   /** after an element was changed or deleted: says which dances it breaks. was: dancedWith, asked before the change; the change is saved only when that is answered */
-  async function sayBroken(was, what) {
+  async function sayBroken(was, what, advice = 'Give them the new element, or take the change back with ctrl-z') {
     clearTimeout(autosaveTimer); const before = await was; if (dirty) await save();
-    const still = await Promise.all(before.map(c => trouble(c).then(t => !t, () => true))), broken = before.filter((c, i) => !still[i]);
-    if (broken.length) setStatus(`${what}; now these can no longer be danced: ${broken.map(c => c.name).join(', ')}. Give them the new element, or take the change back with ctrl-z`);
+    const still = await Promise.all(before.map(c => trouble(c).then(t => !t, () => true))), broken = before.filter((c, i) => !still[i] && [...comps, ...subs].includes(c));
+    if (broken.length) setStatus(`${what}; now these can no longer be danced: ${broken.map(c => c.name).join(', ')}. ${advice}`);
   }
   function deleteElement() {
     const e = data.elements[ei]; if (!e || data.elements.length < 2) return;
@@ -999,8 +999,12 @@
   /** what the user does not have yet of a dance */
   const missing = dance => ({ figures: dance.figures.filter(f => !mine(f)), compositions: (dance.compositions || []).filter(c => !comps.some(x => x.name === c.name || x.taken_from === c.name)) });
   /** figures that are not the user's yet become their elements, with the positions they need: never one in place of theirs */
+  let taking = false;   // a second click while the first is still at work does nothing
   async function takeOver(figures, compositions, course) {
-    if (!figures.length && !compositions.length) return;
+    if (taking || (!figures.length && !compositions.length)) return;
+    taking = true; try { await takeIn(figures, compositions, course); } finally { taking = false; }
+  }
+  async function takeIn(figures, compositions, course) {
     if (!knowsCourses) return setStatus('nothing was taken over: the editor that runs is older than this page and does not know the courses yet. Close it, start python RunWeb.py again, and reload this page');
     pushSnapshot(); const mark = undo[undo.length - 1]; mark.took = compositions.map(c => c.name);
     for (const { e, file } of figures) {
@@ -1212,9 +1216,16 @@
     else if (ev.key === ' ') { togglePlay(); ev.preventDefault(); }
   });
   function doUndo() { const u = undo.pop(); if (!u) return;
-    if (u.snap) { data.elements = JSON.parse(u.snap); data.states = JSON.parse(u.states); ei = Math.min(u.ei, data.elements.length - 1); if (mode === 'elements') sel = u.sel;
+    if (u.snap) {
+      // what this takes away can be what a dance names by now (a renamed figure that a dance was given): asked before the change, said after it
+      const then = JSON.parse(u.snap), keep = new Set(then.map(keyOf)), gone = [...new Set(data.elements.filter(e => !keep.has(keyOf(e))).map(e => e.name))];
+      const was = gone.length ? Promise.all(gone.map(dancedWith)).then(x => [...new Set(x.flat())]) : null;
+      data.elements = then; data.states = JSON.parse(u.states); ei = Math.min(u.ei, data.elements.length - 1); if (mode === 'elements') sel = u.sel;
       const took = u.took || []; if (took.length) { comps = comps.filter(c => !took.includes(c.taken_from)); ci = 0; }
-      fillSelect(); renderVariant(); refresh(); setStatus('undone'); if (u.took) saveTaken(took.length > 0); else markDirty(); return; }
+      fillSelect(); renderVariant(); refresh(); setStatus('undone');
+      if (u.took) { const saved = was ? was.then(() => saveTaken(took.length > 0)) : saveTaken(took.length > 0); if (was) saved.then(() => sayBroken(was, 'undone', 'They name an element that is not there any more: give them one that is')); }
+      else { markDirty(); if (was) sayBroken(was, 'undone', 'They name an element that is not there any more: give them one that is'); }
+      return; }
     const s = data.elements[u.ei].steps[u.i]; s.x = u.x; s.y = u.y; s.heading = u.heading; if (mode === 'elements') { ei = u.ei; fillSelect(); renderVariant(); } markDirty(); refresh(); }
   // ---------- one file, several writers (2026-10-25: an open tab saved over an element the agent had just added): the page
   // remembers the version of the file it read and the elements as they were then; when the file changed on disk meanwhile, the

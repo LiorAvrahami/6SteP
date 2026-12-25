@@ -53,6 +53,7 @@ back; tap id:logo; tap "text:Lindy Hop course 2"; shot 07_course_2 2
 tap id:explore; shot 08_course_2_explore 3
 adb shell am force-stop $APP; start; shot 09_after_a_restart 4
 tap id:course; tap "text:Lindy Hop"; tap id:explore; shot 10_lindy_explore 3
+scroll_to "text:Building Blocks"; tap "text:Building Blocks"; sleep 1; scroll_to "text:Triple Step"; shot 10_lindy_explore_blocks
 # the two hard cases of the explore page: a very large system text, and a narrow phone (640 dp) with the longest version button
 adb shell settings put system font_scale 2.0
 adb shell am force-stop $APP; start; sleep 3; tap id:course; tap text:Charleston; shot 11_large_text 2

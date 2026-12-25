@@ -25,7 +25,7 @@ elements in the same format as the user's own, which they look at in the editor 
 4. **Back into the project:** copy the new dances from `WORK/drafts` to `dance/from_videos/drafts` and run `python dance/from_videos/check_drafts.py`: no fault, and look at every `LOOK` line; `paths.py` on them says no foot runs over the other one.
 5. **The review video**, the class video beside the moving footwork: `python dance/from_videos/beside.py WORK/events/event01 dance/from_videos/drafts/week6_lindy/routine.json --out WORK/week6_lindy.mp4`.
    Look at it yourself, then send it to the user privately; never commit it.
-6. **Into the app, as drafts** (since 2026-12-25): `python tools/make_assets.py`, then a release. The app's course shows them, with "draft" after their names, until the user takes them over.
+6. **Into the app, as drafts** (since 2026-12-25): `python tools/make_assets.py`, then a release. The app's course shows them, marked "draft", until the user takes them over.
    A new figure can also go into the course's daily exercise, `drafts/week_all_<course>/routine.json` (put together by the rules in the notes of the user's 3 minutes exercise; no seconds, because it is in no video).
 7. The user opens `python RunWeb.py`, page **from videos**: every dance with its figures, playing like their own; "take over" copies one figure, or the whole dance, into their elements.
 

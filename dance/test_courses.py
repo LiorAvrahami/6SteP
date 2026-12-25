@@ -19,7 +19,7 @@ def main():
     def same_first(d, m, what):
         sk, co, left, wrong = courses.build(FIRST, d, m)
         assert sk['states'] == first['states'], f'{what}: it has only the positions it dances: {list(sk["states"])}'
-        assert not wrong and keys(sk, '!borrowed') == sorted(courses.key(e) for e in d['elements'] if courses.of(e) == FIRST) and co['compositions'] == comps['compositions'], f'{what}: {wrong}'
+        assert not wrong and keys(sk, '!borrowed') == sorted(courses.key(e) for e in d['elements'] if courses.of(e) == FIRST) and co['compositions'] == comps['compositions'] and co['sub_compositions'] == comps['sub_compositions'], f'{what}: {wrong}'
     def take(d, x, e, course, **changes):
         d['elements'].append({**{k: v for k, v in copy.deepcopy(e).items() if k not in ('source', 'notes')}, 'course': course, 'taken_from': x, **changes}); return d['elements'][-1]
     fresh = lambda: (copy.deepcopy(base), copy.deepcopy(comps))
@@ -55,6 +55,8 @@ def main():
         d, m = fresh(); m['compositions'].append({'name': 'mine', 'course': course, 'start_state': 'side', 'repeat': 2, 'elements': ['rock triple triple x2'], 'notes': ''})
         sk, co, left, wrong = courses.build(course, d, m); assert not wrong and [c['name'] for c in co['sub_compositions']] == ['rock triple triple'] and courses.danced(co['compositions'][0], sk, co['sub_compositions'])[0], f'{course}: {wrong}'
         same_first(d, m, f'{course} with a composition of the user\'s')
+        # a building block of this course with the name of one of the first course's: each keeps its own
+        d, m = fresh(); m['sub_compositions'].append({'name': 'rock triple triple', 'course': course, 'start_state': 'side', 'repeat': 1, 'elements': ['rock step'], 'notes': ''}); same_first(d, m, f'{course} with a rock triple triple of its own')
         # an element of the first course moved to this one: the first course's dances still have it
         for i, e in enumerate(base['elements']):
             d, m = fresh(); d['elements'][i]['course'] = course; same_first(d, m, f"{courses.key(e)} moved to {course}")

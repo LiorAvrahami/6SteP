@@ -636,7 +636,7 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     assert($('takeDraft').disabled && listed()[1].startsWith('Class 1: ✓ ') && /now in your elements/.test($('status').textContent), 'now it is marked: ' + $('status').textContent);
     $('takeDraft').dispatch('click', {}); await tick(100); assert(saves.length === 1 && E.data.elements.filter(e => e.name === 'walk past').length === 1, 'a second click does nothing');
     undoBtn(); await tick(100); assert(names() === before && !E.data.states.hand_to_hand && !saved.elements.some(e => e.name === 'walk past') && !saved.states.hand_to_hand && !$('takeDraft').disabled, 'undo takes it back, the position too');
-    saves.length = 0; $('takeDance').dispatch('click', {}); await tick(100);
+    saves.length = 0; $('takeDance').dispatch('click', {}); $('takeDance').dispatch('click', {}); await tick(100);   // twice: the second click does nothing
     assert(saves.join() === 'elements,compositions' && E.data.elements.some(e => e.name === 'walk past') && E.comps.length === nComps + 1 && savedComps.compositions.some(c => c.name === 'Class 1' && c.course === 'second' && c.taken_from === 'Class 1'), '"take over the whole dance" saves the missing figures, then the dance as a composition: ' + saves.join());
     assert($('takeDance').disabled && /in your compositions as "Class 1"/.test($('status').textContent), 'and says so: ' + $('status').textContent);
     E.comps.find(c => c.name === 'Class 1').name = 'my own name for it';
@@ -665,7 +665,11 @@ function assert(c, msg) { if (!c) { console.error('FAIL:', msg); process.exitCod
     const at = nm => els['element'].dispatch('change', { target: { value: nm } }), form = (nm, e) => { $('editElem').dispatch('click', {}); $('feName').value = nm; $('feStart').value = e.start_state; $('feFree').value = e.leader_free_start; $('feEnd').value = e.end_state; $('feCourse').value = 'first'; $('feOk').dispatch('click', {}); };
     const all = E.data.elements.filter(e => e.name === name).length; at(name); for (let i = 0; i < all; i++) { at(name); form('changed places', E.elem()); await tick(700); }
     assert(/no longer be danced: .*\ba dance\b/.test($('status').textContent), 'renaming the last of its versions names the dance: ' + $('status').textContent); for (let i = 0; i < all; i++) { document.dispatchKey({ key: 'z', ctrlKey: true }); await tick(500); }
-    assert(E.data.elements.filter(e => e.name === name).length === all, 'and back'); E.comps.splice(n, 1); strictCompose = false; }
+    assert(E.data.elements.filter(e => e.name === name).length === all, 'and back');
+    // the dance is given the new name, and then the renaming is undone: that breaks it too
+    at(name); for (let i = 0; i < all; i++) { at(name); form('changed places', E.elem()); await tick(700); } E.comps[n].elements = ['changed places x2']; document.dispatchKey({ key: 'z', ctrlKey: true }); await tick(700);
+    if (all > 1) for (let i = 1; i < all; i++) { document.dispatchKey({ key: 'z', ctrlKey: true }); await tick(700); }
+    assert(/^undone; now these can no longer be danced: a dance\b/.test($('status').textContent), 'an undo that breaks a dance says so too: ' + $('status').textContent); E.comps.splice(n, 1); strictCompose = false; }
   // ---- the course of an element and of a composition (the app keeps the courses apart)
   { els['modeElements'].dispatch('click', {}); els['element'].dispatch('change', { target: { value: 'rock step' } }); const cur = E.elem(), was = JSON.stringify(cur);
     assert(!('course' in cur), 'an element of the first course does not say so');

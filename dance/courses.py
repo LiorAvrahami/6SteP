@@ -128,7 +128,7 @@ def build(course, data=None, doc=None):
     data, doc: the user's skeletons and compositions, when they are not the ones on disk."""
     main = load()['default']; data = data or model.load(); doc = doc or _read(model.COMPOSITIONS)
     user = data['elements']; place = {id(e): i for i, e in enumerate(user)}; mine = [e for e in user if of(e, main) == course]; files = draft_files()
-    all_subs = doc.get('sub_compositions', []); block = {c['name']: c for c in all_subs}
+    all_subs = doc.get('sub_compositions', [])
     subs = [c for c in all_subs if of(c, main) == course]; comps = [c for c in doc.get('compositions', []) if of(c, main) == course]
 
     # the user's version of a draft: what it became when it was taken over, whatever they call it now, or one of the same name, start, feet and
@@ -152,6 +152,7 @@ def build(course, data=None, doc=None):
     for c in subs + comps:
         want[id(c)], _why = danced(c, data, all_subs)
         for k in want[id(c)] or []: lend(k)
+        block = {s['name']: s for s in model.blocks_for(c, all_subs)}      # as this one finds them: its own course's first
         for n in sorted(blocks_in(c['elements'], block)):
             if of(block[n], main) != course and not any(q['name'] == n for q in lent_subs): lent_subs.append(block[n])
     drafts, left = [], []      # the draft dances, as they were written, with the figures that the user has now
