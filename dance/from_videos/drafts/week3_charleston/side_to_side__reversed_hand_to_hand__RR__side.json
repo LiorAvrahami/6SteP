@@ -1,0 +1,71 @@
+{
+ "name": "side to side",
+ "start_state": "reversed_hand_to_hand",
+ "end_state": "side",
+ "beats": 2,
+ "leader_free_start": "R",
+ "follower_free_start": "R",
+ "source": "not danced in the classes: the same rule from the other side",
+ "notes": "Kick, and on 2 the follower steps with half a turn towards the leader; the leader stays and only touches in place: that changes between side by side and hand to hand.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 40,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     17,
+     -8
+    ]
+   ]
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 34,
+   "y": -66,
+   "heading": 180,
+   "kind": "kick",
+   "via": [
+    [
+     37,
+     -18
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 0,
+   "heading": 360,
+   "via": [
+    [
+     36,
+     -24
+    ],
+    [
+     44,
+     -4
+    ]
+   ]
+  }
+ ],
+ "winding": true
+}

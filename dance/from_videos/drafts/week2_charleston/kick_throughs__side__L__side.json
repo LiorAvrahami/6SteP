@@ -1,0 +1,247 @@
+{
+ "name": "kick throughs",
+ "start_state": "side",
+ "end_state": "side",
+ "beats": 8,
+ "leader_free_start": "L",
+ "source": "new04 5-12, 32-39",
+ "notes": "It begins like the Basic Charleston: touch behind, step forward. Then the right leg kicks through and steps with half a turn, the left one kicks through and steps back round, and a kick forward and a step back close it, so that the left foot is free again. In the class they go on turning on 7 and 8 and close it later.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch"
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch",
+   "via": [
+    [
+     55,
+     13
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 22,
+   "heading": 0
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 22,
+   "heading": 0
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": -25,
+   "y": 52,
+   "heading": -45,
+   "kind": "kick",
+   "via": [
+    [
+     15,
+     4
+    ],
+    [
+     10,
+     37
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "L",
+   "x": 79,
+   "y": 52,
+   "heading": 45,
+   "kind": "kick",
+   "via": [
+    [
+     39,
+     4
+    ],
+    [
+     44,
+     37
+    ]
+   ]
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -4,
+   "heading": 180,
+   "via": [
+    [
+     13,
+     41
+    ],
+    [
+     11,
+     0
+    ]
+   ]
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "L",
+   "x": 54,
+   "y": -4,
+   "heading": -180,
+   "via": [
+    [
+     41,
+     41
+    ],
+    [
+     43,
+     0
+    ]
+   ]
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "L",
+   "x": -25,
+   "y": -34,
+   "heading": 225,
+   "kind": "kick",
+   "via": [
+    [
+     11,
+     19
+    ],
+    [
+     11,
+     -17
+    ]
+   ]
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "R",
+   "x": 79,
+   "y": -34,
+   "heading": -225,
+   "kind": "kick",
+   "via": [
+    [
+     43,
+     19
+    ],
+    [
+     43,
+     -17
+    ]
+   ]
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 22,
+   "heading": 0,
+   "via": [
+    [
+     13,
+     -23
+    ],
+    [
+     11,
+     18
+    ]
+   ]
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 22,
+   "heading": 0,
+   "via": [
+    [
+     41,
+     -23
+    ],
+    [
+     43,
+     18
+    ]
+   ]
+  },
+  {
+   "count": "7",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 62,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     12,
+     2
+    ]
+   ]
+  },
+  {
+   "count": "7",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 62,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     42,
+     2
+    ]
+   ]
+  },
+  {
+   "count": "8",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": 0
+  },
+  {
+   "count": "8",
+   "dancer": "F",
+   "foot": "L",
+   "x": 34,
+   "y": 0,
+   "heading": 0
+  }
+ ],
+ "winding": true
+}

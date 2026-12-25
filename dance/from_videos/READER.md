@@ -23,8 +23,9 @@ A figure starts and ends in one of these positions (middle of each shoe, heading
 | `side` | 0, 0, 0 | 20, 0, 0 | 34, 0, 0 | 54, 0, 0 | side by side, both facing the same way, she on his right |
 | `facing` | 0, 0, 0 | 20, 0, 0 | 20, 31, 180 | 0, 31, 180 | face to face, toes almost touching |
 | `reversed_side` | 0, 0, 0 | 20, 0, 0 | -34, 0, 0 | -14, 0, 0 | side by side, she on his left |
-| `hand_to_hand` | 0, 0, **30** | 20, 0, 0 | 54, -26, **210** | 34, -26, 180 | side by side but facing opposite ways, right side to right side, each half a step past the other (Charleston); the left leg, with the weight, turned 30 degrees towards the partner |
-| `reversed_hand_to_hand` | 0, 0, 0 | 20, 0, **-30** | -14, -26, 180 | -34, -26, **150** | the same, left side to left side; the right leg, with the weight, turned |
+| `hand_to_hand` | 0, 0, 0 | 20, 0, **-30** | -14, -26, 180 | -34, -26, **150** | side by side but facing opposite ways, left side to left side, each half a step past the other (Charleston); the left feet are free; the right leg, with the weight, turned 30 degrees towards the partner |
+| `reversed_hand_to_hand` | 0, 0, **30** | 20, 0, 0 | 54, -26, **210** | 34, -26, 180 | the same, right side to right side; the right feet are free; the left leg, with the weight, turned |
+| `face_to_face` | 0, 0, 0 | 20, 0, 0 | 20, 52, 180 | 0, 52, 180 | face to face in the Charleston: a foot's length between the toes, so that a foot finds room across between them (the Lindy Hop has `facing`) |
 | `follower_behind_leader` | 0, 0, 0 | 20, 0, 0 | 0, -42, 0 | 20, -42, 0 | front to back, both facing the same way |
 | `apart` | 0, 0, 0 | 20, 0, 0 | 20, 91, 180 | 0, 91, 180 | face to face, a jump apart, no hands |
 
@@ -117,8 +118,8 @@ the partner, how far round, who travels and who stays**. Then write it like this
 
 ### The Charleston
 
-Much of it is danced on one leg while the other swings. One touch, step or kick in front on every beat: touch back 1, step forward 2, kick 3, step back 4. The leg that **swings back** between them (up behind after a step, before and after a kick)
-is on the `&`, never on a beat of its own, also on the last one (`6&`: it swings back for the first kick of the next figure). The same movement is always written with the same numbers, whoever reads it:
+Much of it is danced on one leg while the other swings. One touch, step or kick in front on every beat: touch back 1, step forward 2, kick 3, step back 4. **There is hardly ever an `&`** (the user: "it's just a kick on the beat"): a leg that
+swings back, hooks up behind or turns on its way to the next kick or step gets no row; the drawing turns the foot on its way by itself. Only a figure in which they really kick between two steps has one (the boogie: kick 3&, step 4). The same movement is always written with the same numbers, whoever reads it:
 
 | the free foot | its place |
 |---|---|
@@ -132,20 +133,21 @@ is on the `&`, never on a beat of its own, also on the last one (`6&`: it swings
 
 "Ahead" is where the dancer faces, at that moment. A foot kicks and touches in the direction in which it points.
 
-- A row for every place at which the leg clearly **arrives**: in front, across, a tap (on the beat); up behind (on the `&`). None for a foot that only lifts a little on its way to its next step, and none for a bounce
+- A row for every place at which the leg **arrives on a beat**: in front, across, a tap. None for a leg that swings back or up behind on its way, and none for a bounce
   of the standing leg. Kick or touch: a touch is on the floor on the count, with the heel or the toe, for a tenth of a second at least; a foot that brushes past is a kick.
 - **Which way a kick goes** is the most important thing about it: straight on the foot's own line, right in front of the standing foot, or across it and out, towards the partner or away. A phone from the side
   hides it: use the phone that stands in front of or behind the dancer, or the next time they dance it. A shoe that hides the standing shoe is in line with it; one that shows on its far side is across.
   The toes point where the leg goes: across, not outwards.
-- After a kick in front the foot often hooks up behind before it steps, right between the beats (kick 1, **up behind 1&**, step 2, **up behind 2&**, kick 3 …). That is a row like any other kick behind; so is the
-  swing back before a big kick (step 3, **up behind 3&**, kick 4).
+- Out of half a turn into a kick, and out of a kick into half a turn, the foot goes **round** the standing one: give the row `via` points (his right foot from behind the standing left one at 0, 0 to a kick at 20, 40: `[[12, -20]]`; hand to hand
+  `[[17, -8]]`; from the kick back behind it, turned: `[[18, -2], [10, -22]]`; through and across to -25, 30: `[[15, -18], [10, 15]]`; back from there: `[[13, 19], [11, -22]]`).
 - **Step or touch** shows in what moves next: the other foot, then it was a step; the same foot again, then a touch. Look at 12 stills a second (`look.py --strip`) whether the other foot ever leaves the floor; a heel that comes down, a knee that bends
   prove nothing. Look at it on the last two counts above all: rock step or touch behind, both leave the same foot free, so nothing else gives a mistake away.
-- **Whoever turns steps, whoever stays touches.** In the side to side (kick, step) both kick; on 2 the one who turns half round towards the partner steps, heel to heel, and the one who does not turn only touches behind and keeps the foot. So the change between
+- **Whoever turns steps, whoever stays touches.** In the side to side (kick, step) both kick; on 2 the one who turns half round towards the partner steps, heel to heel, and the one who does not turn only touches in place and keeps the foot. So the change between
   side by side and hand to hand needs no trick: one of the two does not turn.
 - **Which way somebody turns:** write down what the chest shows, still by still: camera, right, away, left. That row is a turn to the **left** (the headings get smaller: 0, -90, -180, -270); camera, left, away, right is a turn to the right
   (0, 90, 180, 270). The place where a foot lands looks the same either way, so nothing else shows this mistake; two figures were written again from their landings alone, and both turned the wrong way.
-- **Say where a foot lands from the partner's feet** before you write numbers: "her right foot in front of his left one, facing him". And turn a foot the short way: a row that turns it by more than 225 degrees is nearly always wrong.
+- **A figure starts with the left foot wherever it can** (his; hers mirrored, or the same foot hand to hand): "it will be easier" (the user). Kick throughs: touch back, step forward, and the first kick through is on 3.
+- **Say where a foot lands from the partner's feet** before you write numbers: "her right foot in front of his left one, facing him"; and on which side of her own other foot it passes, in front or behind. And turn a foot the short way: a row that turns it by more than 225 degrees is nearly always wrong.
 - **A standing foot has no row, so it cannot turn.** When the body goes on turning on it and it then stands through several counts, write the landing with the heading it has when it stands (not the
   one at which it touched down): stepping onto the right foot with half a turn, facing 0 before and 180 after, is a landing at heading 180.
 - **Half a turn on the spot**: the new foot lands behind the standing one, heel to heel, pointing the other way: he stands on L (0, 0, 0) and turns onto R (0, -26, 180); she the same on her side. So the
@@ -153,15 +155,15 @@ is on the `&`, never on a beat of its own, also on the last one (`6&`: it swings
 - Kicks hand to hand, both on the same foot, from `hand_to_hand` (a teacher's drawing keeps these places every time). **The leg with the weight is turned 30 degrees towards the partner, the kicks go straight on** (the user: "the kick itself
   is still in the same direction, just the leg with weight is rotated"): every step that lands hand to hand has it, left foot +30, right foot -30. One who does not turn has no step there, so that foot stays as it was (the user's decision: "Leader foot stays").
 
-  | | he stands on | his free foot behind / in front | she stands on | her free foot behind / in front |
+  | | he stands on | his kick | she stands on | her kick |
   |---|---|---|---|---|
-  | right sides together, right foot free | L 0, 0, 30 | R 20, -32, 0 / 20, 40, 0 | L 54, -26, 210 | R 34, 6, 180 / 34, -66, 180 |
-  | both step on the right foot, half a turn clockwise | R 0, -26, 150 | L 20, 6, 180 / 20, -66, 180 | R 54, 0, 330 | L 34, -32, 360 / 34, 40, 360 |
-  | both step on the left foot, half a turn anticlockwise | L 0, 0, 30 | as in the first row | L 54, -26, 210 | as in the first row |
+  | left sides together, left foot free | R 20, 0, -30 | L 0, 40, 0 | R -34, -26, 150 | L -14, -66, 180 |
+  | both step on the left foot, half a turn anticlockwise | L 20, -26, -150 | R 0, -66, -180 | L -34, 0, 30 | R -14, 40, 0 |
+  | both step on the right foot, half a turn clockwise | R 20, 0, -30 | as in the first row | R -34, -26, 150 | as in the first row |
 - The legs that swing side by side keep to their own lines: at least 14 cm between his line and hers.
 - Walks forward or back side by side: 22 cm each, the feet 20 cm apart sideways.
-- When the free foot swings on into the next figure after the last step, write that too (step 4, **up behind 4&**). Left out, the foot stays
-  lying where it stood last, and the next figure begins turned. The end position goes by the foot that carries the weight.
+- The end position goes by the foot that carries the weight. A free foot that half a turn left behind goes on with the next move by itself; one that lies across, or ahead while the partner's does not, gets `"note": "loose"` on its last step, or the
+  next figure begins turned.
 
 ## The draft
 
@@ -172,4 +174,4 @@ is on the `&`, never on a beat of its own, also on the last one (`6&`: it swings
 ```
 
 `dancer` L = leader, F = follower; rows in the order of the counts, the leader's before the follower's; `leader_free_start` = the foot he moves first; `beats` = the figure's length in counts. A step that takes the weight has no `kind`. `hands` stays empty.
-Both on the same foot: `"follower_free_start"` beside it. A foot that swings goes `{"count": "4", "dancer": "L", "foot": "R", "x": 20, "y": -32, "heading": 0, "kind": "kick"}`.
+Both on the same foot: `"follower_free_start"` beside it. A foot that swings goes `{"count": "3", "dancer": "L", "foot": "R", "x": 20, "y": 40, "heading": 0, "kind": "kick"}`.

@@ -71,16 +71,30 @@ down without doing it. When one is finished, move it to "Done" with the date and
 - **What:** `via` points on the drafts' steps wherever a foot's way crosses the dancer's other leg (`from_videos/paths.py` only keeps a foot from passing
   through the other foot).
 
+### Fix the hallelujahs (Charleston, week 4)
+- **Added:** 2026-12-25, by the user: "remove jump and hallelujahs I think you misunderstood this element completely, make it a todo to fix hallelujahs but for now just remove it completely."
+- **What the user said about it before:** "step back in the start is touch, it starts usual touch step and then there is a turn and then the hallelujahs are just moving weight from one leg to the other without moving the legs. there is no kicks and
+  no "&" beat here. the hallelujah can continue for as long as the dancers want. but there is no reason for you to continue it for more than two repetitions. note that this is a new orientation, front to back, which can be leader behind follower or
+  follower behind leader. here it ends in follower behind leader (with left leg extended but that isn't important because the orientation is the same)."
+- **Context:** in the week 4 class at 46.6 to 49.8 s and the way out until 51.6 s. The last draft is in the history (commit 2fd5d01, `dance/from_videos/drafts/week4_charleston/hallelujahs__...` and `out_of_the_hallelujahs__...`): do not start from it, it was
+  misunderstood. The position `follower_behind_leader` is still in `positions.json`.
+- **Questions first:** ask the user to describe it count by count, as they did for the side to side; that one was right at once.
+
+### Fix the spins and the jump (Charleston, weeks 3 and 4)
+- **Added:** 2026-12-25, by the user: "for now remove both spins and jump, they are broken I will fix them later."
+- **Where they are:** set aside in `dance/from_videos/drafts/aside_charleston/`; the editor shows them on the page "from videos" under "Charleston: set aside until they are fixed". When one is right: into its week's folder and into that week's `routine.json`,
+  then the daily exercise and the quick recap (`drafts/week_all_charleston/routine.json`). "spin into side by side" is a building block for the user, no element.
+
 ### Fewer elements, with the user's names
 - **Added:** 2026-12-25, by the user: "You made way too many elements and they are very confusing. and their names are wrong."
 - **What:** they choose and name on a private page ("Pick the elements": clips of all three courses). Then: drop what they skip, merge clips with the same
   name into one element, rename the rest, rebuild the daily exercises, release.
-- **Where it stands:** the Charleston is done after their third round (v90): 16 figures under their names, what they skipped is gone, the side to side is a building block of 2 beats, hand to hand with the standing leg turned, the daily exercise 3 minutes. The two Lindy tabs wait for them (handover, section 13).
+- **Where it stands:** the Charleston went through four rounds (v91): 12 figures under their names (see also the two entries above), what they skipped is gone, the side to side is a building block of 2 beats, hand to hand with the standing leg turned, the daily exercise 3 minutes. The two Lindy tabs wait for them (handover, section 13).
 
 ### The drafts from the class videos
 - **Added:** 2026-12-24, by the maintainer (the user: "I upload the videos to you and you make the footwork based on
   those videos").
-- **What:** the user looks at the 35 drafts of ten dances and the two daily exercises (in the app, or in the editor, page "from videos") and takes over what they
+- **What:** the user looks at the 30 drafts of ten dances and the two daily exercises (in the app, or in the editor, page "from videos") and takes over what they
   want. The app shows them already, marked "draft" (v87).
 - **Then:** run `tools/make_assets.py` and release, so that the mark goes; correct `READER.md` where the user moved
   things again and again (the house style is theirs).

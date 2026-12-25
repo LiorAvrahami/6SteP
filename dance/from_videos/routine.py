@@ -16,12 +16,12 @@ free: which feet are free at the start: "L" (his left, her right), "R", or both 
 faces: where he looks in the picture when it starts: 0 away from the camera, 90 to the right, 180 to the camera, 270 to the left.
 beats: only when the figure lasts longer than the counts that were seen (a hold at its end).
 
-It says what does not fit together (a figure that does not exist, a wrong foot, another length), and writes the whole dance as a
-composition too, the endings pinned only where the composer would choose another one."""
+It says what does not fit together (a figure that does not exist, a wrong foot, another length). The dance itself becomes no composition: a course has
+two, the daily exercise and the quick recap (the user, 2026-12-25: "remove all the lesson by lesson compositions"). They stand in the course's own folder,
+drafts/week_all_<course>/, as "compositions"."""
 import argparse, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.dirname(HERE))
 import model, beside
-NOTE = 'The dance the teachers show at the end of the class, as it was read from the video.'
 
 
 beat = lambda count: int(count.rstrip('&'))   # '11&' -> 11
@@ -45,20 +45,6 @@ def compose(data, p, ends=None):
     return model.compose(data, [f['name'] for f in fs], p['start_state'], beside.SWING, leader_free=p['free'][0], follower_free=p['free'][1:] or None, ends=ends)
 
 
-def composition(data, p, name):
-    """the passage as an entry list for compositions.json; an ending is pinned only where the composer would choose another one"""
-    look = lambda c: [(e['start_state'], e['end_state'], e['beats'], e['free']) for e in c['elements']]
-    want = look(compose(data, p)); pins = [f['end'] for f in p['figures']]
-    for k in range(len(pins)):
-        t = list(pins); t[k] = None; c = compose(data, p, t)
-        if not c['errors'] and look(c) == want: pins = t
-    rows = []
-    for f, e in zip(p['figures'], pins):
-        if rows and rows[-1][0] == (f['name'], e): rows[-1][1] += 1
-        else: rows.append([(f['name'], e), 1])
-    return {'name': name, 'start_state': p['start_state'], 'repeat': 1, 'elements': [model.make_entry(n, t, e) for (n, e), t in rows], 'notes': NOTE}
-
-
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('event'); ap.add_argument('order'); ap.add_argument('--out', required=True); o = ap.parse_args()
     watched = json.load(open(os.path.join(o.event, 'watched.json'), encoding='utf-8')); order = json.load(open(o.order, encoding='utf-8')); passages = []
@@ -73,16 +59,14 @@ def main():
         passages.append({'start_state': p['start_state'], 'free': p['free'], 'figures': figures})
     os.makedirs(os.path.dirname(os.path.abspath(o.out)), exist_ok=True)
     if not os.path.exists(o.out): json.dump({'course': order.get('course')}, open(o.out, 'w'))       # the drafts beside it count as this dance's, and it finds its own course's figures
-    data = beside.load_data(os.path.dirname(os.path.abspath(o.out))); comps, bad = [], 0
+    data = beside.load_data(os.path.dirname(os.path.abspath(o.out))); bad = 0
     for n, p in enumerate(passages, 1):
         c = compose(data, p)
         for x in c['errors']: print(f'passage {n}: {x}'); bad += 1
         if c['errors']: continue
         for f, e in zip(p['figures'], c['elements']):
             if f['beats'] != e['beats']: print(f"passage {n}: {f['name']} ({f['from']}) is danced in {f['beats']} beats and drawn in {e['beats']}"); bad += 1
-        q = composition(data, p, order['title'] + (f' ({len(comps) + 1})' if comps else ''))
-        if len(p['figures']) > 1 and not any(x['elements'] == q['elements'] and x['start_state'] == q['start_state'] for x in comps): comps.append(q)
-    json.dump({'title': order['title'], **({'course': order['course']} if order.get('course') else {}), 'view': order.get('view', 'A'), 'passages': passages, 'compositions': comps}, open(o.out, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
+    json.dump({'title': order['title'], **({'course': order['course']} if order.get('course') else {}), 'view': order.get('view', 'A'), 'passages': passages}, open(o.out, 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print(o.out, f"{sum(len(p['figures']) for p in passages)} figures in {len(passages)} passage(s),", 'everything fits together' if not bad else f'{bad} faults'); sys.exit(1 if bad else 0)
 
 

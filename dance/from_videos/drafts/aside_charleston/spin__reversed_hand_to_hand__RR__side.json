@@ -1,6 +1,6 @@
 {
  "name": "spin",
- "start_state": "hand_to_hand",
+ "start_state": "reversed_hand_to_hand",
  "end_state": "side",
  "beats": 3,
  "leader_free_start": "R",

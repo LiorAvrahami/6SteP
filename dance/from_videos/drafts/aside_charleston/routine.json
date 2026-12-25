@@ -1,0 +1,43 @@
+{
+ "title": "Charleston: set aside until they are fixed",
+ "course": "charleston",
+ "aside": true,
+ "passages": [
+  {
+   "start_state": "reversed_hand_to_hand",
+   "free": "RR",
+   "figures": [
+    {
+     "name": "spin",
+     "end": "reversed_hand_to_hand",
+     "beats": 4,
+     "times": {}
+    }
+   ]
+  },
+  {
+   "start_state": "reversed_hand_to_hand",
+   "free": "RR",
+   "figures": [
+    {
+     "name": "spin",
+     "end": "side",
+     "beats": 3,
+     "times": {}
+    }
+   ]
+  },
+  {
+   "start_state": "side",
+   "free": "L",
+   "figures": [
+    {
+     "name": "jump",
+     "end": "reversed_hand_to_hand",
+     "beats": 8,
+     "times": {}
+    }
+   ]
+  }
+ ]
+}

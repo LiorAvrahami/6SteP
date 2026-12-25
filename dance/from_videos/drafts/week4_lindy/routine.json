@@ -111,20 +111,5 @@
     }
    ]
   }
- ],
- "compositions": [
-  {
-   "name": "Week 4 Lindy: six counts",
-   "start_state": "side",
-   "repeat": 1,
-   "elements": [
-    "send out",
-    "sugar push, two steps back x2",
-    "follower underarm pass",
-    "lead underarm pass",
-    "sugar push, two steps back"
-   ],
-   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
-  }
  ]
 }

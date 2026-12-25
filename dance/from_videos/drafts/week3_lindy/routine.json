@@ -85,17 +85,5 @@
     }
    ]
   }
- ],
- "compositions": [
-  {
-   "name": "Week 3 Lindy: swing out",
-   "start_state": "side",
-   "repeat": 1,
-   "elements": [
-    "swing out x3",
-    "Circle"
-   ],
-   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
-  }
  ]
 }

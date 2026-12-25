@@ -75,7 +75,7 @@ const {courses:COURSES,lessons,cards,clips}=FIGURES,$=i=>document.getElementById
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
 let db=null,loaded=false,tab=COURSES[0][0];
 const state={},dirty=new Set(),busy=new Set(),views={};
-const WHERE={side:'side by side',reversed_side:'side by side, the other way round',facing:'face to face',hand_to_hand:'hand to hand',reversed_hand_to_hand:'hand to hand, the other way round',follower_behind_leader:'front to back, the follower behind',apart:'a jump apart'};
+const WHERE={side:'side by side',reversed_side:'side by side, the other way round',facing:'face to face',face_to_face:'face to face',hand_to_hand:'hand to hand',reversed_hand_to_hand:'hand to hand, the other way round',follower_behind_leader:'front to back, the follower behind',apart:'a jump apart'};
 const where=(a,b)=>!a?'':a===b?`starts and ends ${WHERE[a]}`:`starts ${WHERE[a]}, ends ${WHERE[b]}`;
 const local=()=>{try{localStorage.setItem(KEY,JSON.stringify(Object.fromEntries([...dirty].map(i=>[i,state[i]]))))}catch(e){}};
 try{Object.entries(JSON.parse(localStorage.getItem(KEY)||'{}')).forEach(([i,v])=>{state[i]=v;dirty.add(i)})}catch(e){}
@@ -167,13 +167,14 @@ function show(t){
   document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   for(const k in views)delete views[k];
   $('main').replaceChildren(el('datalist',{id:'names'}),...lessons.filter(l=>l.course===t).map(l=>{
-    const mine=cards.filter(x=>x.lesson===l.id&&!($('open').checked&&get(x.id).choice)),list=mine.filter(x=>!x.skipped),gone=mine.filter(x=>x.skipped),nid='lesson-'+l.id;
+    const mine=cards.filter(x=>x.lesson===l.id&&!($('open').checked&&get(x.id).choice)),list=mine.filter(x=>!x.skipped&&!x.aside),nid='lesson-'+l.id;
     const s=el('section',{id:l.id},el('h2',{textContent:l.title}));
     if(l.intro)s.append(el('p',{className:'how',textContent:l.intro}));
     if(l.count){const o=get(nid).count==='other',b=el('button',{type:'button',className:'slow',textContent:l.count.button});b.setAttribute('aria-pressed',o);b.onclick=()=>{change(nid,{count:o?'':'other'},true);const y=scrollY;show(t);scrollTo(0,y)};s.append(el('div',{className:'how'},l.count.text+' ',el('br'),b))}
     if(l.whole.length){const d=el('details',{},el('summary',{textContent:'Watch them danced in a row'}));d.addEventListener('toggle',()=>{if(d.open&&d.children.length===1)d.append(...l.whole.map(i=>clip(i,'the whole dance')))});s.append(d)}
     s.append(list.length?el('div',{className:'grid'},...list.map(card)):el('p',{textContent:'Nothing left to decide here.'}));
-    if(gone.length){const d=el('details',{className:'gone'},el('summary',{textContent:`What you skipped: ${gone.length}. The footwork there is not corrected.`}));d.addEventListener('toggle',()=>{if(d.open&&d.children.length===1)d.append(el('div',{className:'grid'},...gone.map(card)))});s.append(d)}
+    for(const [gone,text] of [[mine.filter(x=>x.aside),q=>`Set aside until it is fixed: ${[...new Set(q.map(x=>get(x.id).name.trim()||x.mine))].join(', ')}. Not in the app.`],[mine.filter(x=>x.skipped),q=>`What you skipped: ${q.length}. The footwork there is not corrected.`]])
+    if(gone.length){const d=el('details',{className:'gone'},el('summary',{textContent:text(gone)}));d.addEventListener('toggle',()=>{if(d.open&&d.children.length===1)d.append(el('div',{className:'grid'},...gone.map(card)))});s.append(d)}
     const n=el('textarea',{rows:1,id:'note-'+l.id,maxLength:1000,placeholder:'For example: figures 2 and 3 are one element'});n.oninput=()=>{grow(n);change(nid,{note:n.value})};
     s.append(el('label',{className:'lab lesson-note'},`Something missing or cut wrongly in ${l.title.toLowerCase()}?`,n));
     let count0=get(nid).count||'';views[nid]={paint(v){if((v.count||'')!==count0){count0=v.count||'';show(tab);return}if(document.activeElement!==n)n.value=v.note;requestAnimationFrame(()=>grow(n))}};paint(nid);return s}));

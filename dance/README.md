@@ -53,7 +53,9 @@ with `courses.build`), so its own elements, compositions, daily exercise and qui
 - **Explore's Elements list:** for "Lindy Hop" the user's own list, in the order they learned them (in `courses.json`; user 2026-11-15: the rock step and the triple
   step are building blocks, and so are the follower underarm pass from side by side; the one from face to face to face to face stays an element). A course
   without such a list shows every element of its own, in the order of its classes. The Charleston says instead which of its
-  elements are building blocks (`"blocks"` in `courses.json`: all of 2 beats or less, and the way out of the hallelujahs); `courses.picks` makes the list from that, so a figure that the user renames stays an element.
+  elements are building blocks (`"blocks"` in `courses.json`: all of 2 beats or less; `"names"` there would add longer ones); `courses.picks` makes the list from that, so a figure that the user renames stays an element.
+- **Two compositions a course** (the user, 2026-12-25: "remove all the lesson by lesson compositions. we have two compositions: daily exercise and quick recap"). The class dances stay as running orders in the drafts, for the editor and the clips.
+- **Set aside:** figures that are broken lie in a drafts folder whose `routine.json` says `"aside": true` (`from_videos/drafts/aside_charleston/`: the two spins and the jump, "I will fix them later"): the editor lists them, the app does not have them.
 - **The daily exercise** of a course is its composition with "exercise" in the name; the quick recap is made from it when the course has none (the Charleston has its own since its exercise repeats every element). The Charleston's
   is 360 beats, "3 minutes on 120 BPM", and starts with the Basic Charleston five times (the user, 2026-12-25; a test in `EngineTest` holds both).
 - **A new course** is a new line in `courses.json`. After any change: `python dance/test_courses.py`, `python tools/make_assets.py`, `python tools/check_engine.py`.
@@ -87,9 +89,10 @@ previous one, so the composer picks the variant itself and refuses a sequence th
   forward, +x = his right. Heading in degrees, clockwise seen from above (lurklurk's `R` is positive).
 - **Facing states** (`states` in the JSON) fix all four feet relative to the leader's left foot:
   `side` (follower on his right, both facing the same way, his right shoe and her left shoe 4 cm apart = 34 cm between body centres, user 2026-10-19; it was 45, an agent guess),
-  `hand_to_hand` (the Charleston: side by side, but facing opposite ways, right sides together), it and `side` also reversed (left sides together), `follower_behind_leader` (front to back) and
+  `hand_to_hand` (the Charleston: side by side, but facing opposite ways, left sides together, the left feet free: where the user's side to sides start), `reversed_hand_to_hand` (right sides together, the right feet free),
+  `face_to_face` (the Charleston's own: the toes a foot's length apart, the user 2026-12-25; the first course's `facing` stays as it is), `follower_behind_leader` (front to back; no figure uses it at the moment) and
   `apart` come from `from_videos/positions.json` until the user takes a figure over that needs them;
-  hand to hand **the leg with the weight is turned 30 degrees towards the partner** (the left one +30, reversed the right one -30) while the kicks go straight on (the user, 2026-12-25: "hand to hand is with the legs rotated like this").
+  hand to hand **the leg with the weight is turned 30 degrees towards the partner** (the right one -30, reversed the left one +30) while the kicks go straight on (the user, 2026-12-25: "hand to hand is with the legs rotated like this").
   So a foot may point elsewhere than its dancer faces: who needs that direction asks `model.faces` (the leg that is out in a kick or a touch shows it), never the heading of the standing foot;
   `facing` (open hold, the facing shoes 5 cm apart toe to toe = 31 cm between centres, user 2026-10-19; it was 70, user Q5), `reversed_side` (follower on his left; defined, no element leads there now).
   Each state also lists its default hand connections and that the leader starts with his left foot free (6-beat_rhythm.html).
@@ -98,15 +101,16 @@ previous one, so the composer picks the variant itself and refuses a sequence th
   Hers is the mirror of his unless the element says otherwise (`follower_free_start`, since 2026-12-24).
 - **Counts**: musical labels (`1`..`8`, `3&`). A two-beat triple keeps its own numbering (5, 5&, 6). The `&` lands at the
   track's measured swing fraction of the beat (0.68 on Hot Swing, 0.69 and 0.71 on the two Laughing Manny tracks).
-  The numbers are **beats**, and on a beat the dancers do one thing: a step, a touch or a kick (the user, 2026-12-25). In the Charleston
-  the leg that swings back between two of them is a kick on the `&`, also after the last one (`6&`, for the first kick of the next
-  figure); nobody steps on an `&` there. How the feet and the beat are read from a class video: `from_videos/feet.py`, `from_videos/beat.py`.
-  An element may say where its `&` falls, `"and": 0.5`: a leg swings back exactly half way between two beats, while the middle of a triple step waits for the
-  music's swing. Without it the kicks of the Charleston would be thrown in a third of a beat, two to three times as fast as anything else.
+  The numbers are **beats**, and on a beat the dancers do one thing: a step, a touch or a kick (the user, 2026-12-25). **In the Charleston there is
+  hardly ever an `&`** (the user, the same day: "it's just a kick on the beat ... yes, the leg does rotate as the kick happens. no need to separate the
+  rotation from the movement"): a leg that swings back or turns on its way is no row. Only the boogie has it, where they kick between two steps.
+  How the feet and the beat are read from a class video: `from_videos/feet.py`, `from_videos/beat.py`.
+  An element may say where its `&` falls, `"and": 0.5`: the boogie's kicks come exactly half way between two beats, while the middle of a triple step waits
+  for the music's swing.
 - **A step** is count, dancer, foot, x, y, heading (since 2026-10-25; the lurklurk codes, source tags and notes are gone), and
   optionally `via`: the anchors of the foot's curved path from its previous place, `[[x, y], ...]` in the element's frame. The
   foot travels along a Catmull-Rom spline through its previous place, the anchors and the landing (the ends duplicated),
-  walked by length; `"note": "weight"` on a step says that the foot stands there already and only takes the weight (the hallelujahs); the same algorithm in `model.curve_at` (videos, `render.py`), the editor's `curveAt` and the app's
+  walked by length; `"note": "weight"` on a step says that the foot stands there already and only takes the weight; the same algorithm in `model.curve_at` (videos, `render.py`), the editor's `curveAt` and the app's
   `Curve.at`. Without anchors the path is the straight line, as before. The composer moves the anchors with the element. `check.py` verifies that the feet alternate.
 - **Touches, kicks, both feet** (since 2026-12-24, for the Charleston; the user: "you move the leg, but you don't transfer your weight
   to it"). A row may have a `kind`. None: a step, it takes the weight. `touch`: the free foot taps the floor. `kick`: it swings through the
@@ -114,6 +118,8 @@ previous one, so the composer picks the variant itself and refuses a sequence th
   weight and the other keeps half, so either may move next (a mess around, a squat). Two steps of one dancer on one count are a landing
   on both feet (a jump), after which either may move too. `beats` may be more than the counts need: a hold at the end. In the hand to
   hand Charleston both begin with the same foot (`follower_free_start`). The end position goes by the foot that carries the weight.
+  **On its way into a kick or a touch the foot turns early**, near the standing one, and out of a kick late (`render.turned`, `Timeline.turned`, the editor's `turned`; other steps turn evenly along the way): so a kick needs no `&` for the turn,
+  and two legs that kick between the partners do not sweep across each other. `via` leads the foot round the standing one.
   Drawn, in the videos, the editor and the app alike: a touch is the shoe's outline with a dot, and a ring spreads from it on the
   count; a kick is a white shoe a little larger, with a shadow. One set of rules in `model.py`, the editor's page and the shared engine
   (`DanceData.kt`, `Timeline.kt`), held together by `editor/test/acts_ref.json`.
@@ -209,7 +215,8 @@ any save it refuses). The page warns when the server runs older code than the fi
   join; this only decides where the next steps land. So an element that ends somewhere a little different from what its
   ending says shares the difference between both dancers, instead of one of them jumping. The editor, the videos and the
   app all join this way (until then each element was placed from the leader's weighted foot). A free foot that is out in a touch or a kick,
-  or was left behind by half a turn on the spot (more than 135 degrees), counts as if it stood where the position has it, seen from the other one (`model.stood`).
+  or was left behind by half a turn on the spot (more than 135 degrees), counts as if it stood where the position has it, seen from the other one (`model.stood`). So does a foot whose step has `"note": "loose"`: the follower's right foot lies across
+  at the end of the Charleston's bring back and "aligns" with the next move (the user), and that must not turn the couple.
 - **Versions that start alike** (since 2026-10-25): an element may have several versions with the same start (state and free
   foot) and different endings; a version is name + start + free foot + end. In a composition, each element entry has an
   "ends:" dropdown: "auto" (the default: the composer picks the first version that lets the rest of the sequence continue,

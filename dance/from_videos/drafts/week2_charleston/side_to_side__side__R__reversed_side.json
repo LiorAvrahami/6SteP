@@ -3,9 +3,8 @@
  "start_state": "side",
  "end_state": "reversed_side",
  "beats": 2,
- "and": 0.5,
  "leader_free_start": "R",
- "source": "new04 d2-d4, new06, new07 3-4",
+ "source": "new04 7-8, 11-12; new07 3-4",
  "notes": "Kick, and on 2 both step with half a turn towards each other.",
  "hands": [],
  "steps": [
@@ -19,12 +18,12 @@
    "kind": "kick",
    "via": [
     [
-     14,
-     0
+     15,
+     -18
     ],
     [
-     8,
-     20
+     10,
+     15
     ]
    ]
   },
@@ -38,50 +37,12 @@
    "kind": "kick",
    "via": [
     [
-     40,
-     0
+     39,
+     -18
     ],
     [
-     46,
-     20
-    ]
-   ]
-  },
-  {
-   "count": "1&",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": -32,
-   "heading": 0,
-   "kind": "kick",
-   "via": [
-    [
-     8,
-     20
-    ],
-    [
-     14,
-     0
-    ]
-   ]
-  },
-  {
-   "count": "1&",
-   "dancer": "F",
-   "foot": "L",
-   "x": 34,
-   "y": -32,
-   "heading": 0,
-   "kind": "kick",
-   "via": [
-    [
-     46,
-     20
-    ],
-    [
-     40,
-     0
+     44,
+     15
     ]
    ]
   },
@@ -91,7 +52,17 @@
    "foot": "R",
    "x": 0,
    "y": -26,
-   "heading": 180
+   "heading": 180,
+   "via": [
+    [
+     13,
+     19
+    ],
+    [
+     11,
+     -22
+    ]
+   ]
   },
   {
    "count": "2",
@@ -99,25 +70,17 @@
    "foot": "L",
    "x": 54,
    "y": -26,
-   "heading": -180
-  },
-  {
-   "count": "2&",
-   "dancer": "L",
-   "foot": "L",
-   "x": 20,
-   "y": 6,
-   "heading": 180,
-   "kind": "kick"
-  },
-  {
-   "count": "2&",
-   "dancer": "F",
-   "foot": "R",
-   "x": 34,
-   "y": 6,
    "heading": -180,
-   "kind": "kick"
+   "via": [
+    [
+     41,
+     19
+    ],
+    [
+     43,
+     -22
+    ]
+   ]
   }
  ],
  "winding": true

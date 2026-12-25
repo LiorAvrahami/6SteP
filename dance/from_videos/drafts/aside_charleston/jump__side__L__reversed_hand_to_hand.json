@@ -1,7 +1,7 @@
 {
  "name": "jump",
  "start_state": "side",
- "end_state": "hand_to_hand",
+ "end_state": "reversed_hand_to_hand",
  "beats": 8,
  "leader_free_start": "L",
  "source": "new07 33-40, 67-74",

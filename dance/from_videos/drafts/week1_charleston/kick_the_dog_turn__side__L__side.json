@@ -3,7 +3,6 @@
  "start_state": "side",
  "end_state": "side",
  "beats": 6,
- "and": 0.5,
  "leader_free_start": "L",
  "source": "new02 d6, d13",
  "notes": "His kick on 4 goes high across, in front of her. Then both turn outward, away from each other: half on 5, the rest on 6.",
@@ -16,7 +15,13 @@
    "x": 54,
    "y": -28,
    "heading": 0,
-   "kind": "touch"
+   "kind": "touch",
+   "via": [
+    [
+     55,
+     13
+    ]
+   ]
   },
   {
    "count": "1",
@@ -58,24 +63,6 @@
    "x": 20,
    "y": 44,
    "heading": 0
-  },
-  {
-   "count": "3&",
-   "dancer": "F",
-   "foot": "R",
-   "x": 54,
-   "y": 12,
-   "heading": 0,
-   "kind": "kick"
-  },
-  {
-   "count": "3&",
-   "dancer": "L",
-   "foot": "L",
-   "x": 0,
-   "y": 12,
-   "heading": 0,
-   "kind": "kick"
   },
   {
    "count": "4",

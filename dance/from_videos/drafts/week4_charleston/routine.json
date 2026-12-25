@@ -26,157 +26,78 @@
      "from": "",
      "times": {
       "1": 14.67,
-      "1&": 14.98,
-      "2": 15.3,
-      "2&": 15.61
+      "2": 15.3
      }
     },
     {
      "name": "side to side",
-     "end": "reversed_hand_to_hand",
+     "end": "hand_to_hand",
      "beats": 2,
      "faces": 90,
      "from": "",
      "times": {
       "1": 15.92,
-      "1&": 16.23,
-      "2": 16.54,
-      "2&": 16.85
+      "2": 16.54
      }
     },
     {
      "name": "side to side",
      "end": "hand_to_hand",
-     "beats": 2,
+     "beats": 4,
      "faces": 90,
      "from": "",
      "times": {
       "1": 17.17,
-      "1&": 17.48,
       "2": 17.8,
-      "2&": 18.11
+      "3": 18.43,
+      "4": 19.07
      }
     },
     {
      "name": "side to side",
      "end": "reversed_hand_to_hand",
-     "beats": 2,
-     "faces": 270,
-     "from": "",
-     "times": {
-      "1": 18.43,
-      "1&": 18.75,
-      "2": 19.07,
-      "2&": 19.39
-     }
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
      "beats": 2,
      "faces": 90,
      "from": "",
      "times": {
       "1": 19.7,
-      "1&": 20.01,
-      "2": 20.33,
-      "2&": 20.64
+      "2": 20.33
      }
     }
    ]
   },
   {
-   "start_state": "hand_to_hand",
+   "start_state": "reversed_hand_to_hand",
    "free": "RR",
    "figures": [
     {
-     "name": "spin",
-     "end": "side",
-     "beats": 3,
-     "faces": 180,
-     "from": "",
-     "times": {
-      "1": 31.59,
-      "2": 32.23,
-      "3": 32.85
-     }
-    },
-    {
-     "name": "jump",
+     "name": "side to side",
      "end": "hand_to_hand",
-     "beats": 8,
+     "beats": 2,
      "faces": 180,
      "from": "",
      "times": {
-      "1": 33.47,
-      "2": 34.1,
-      "3": 34.69,
-      "4": 35.29,
-      "5": 35.94,
-      "6": 36.59,
-      "7": 37.22,
-      "8": 37.84
+      "1": 38.51,
+      "2": 39.19
      }
     },
     {
      "name": "side to side",
      "end": "reversed_hand_to_hand",
      "beats": 2,
-     "faces": 180,
-     "from": "",
-     "times": {
-      "1": 38.51,
-      "1&": 38.85,
-      "2": 39.19,
-      "2&": 39.5
-     }
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 2,
      "faces": 0,
      "from": "",
      "times": {
       "1": 39.81,
-      "1&": 40.1,
-      "2": 40.39,
-      "2&": 40.7
+      "2": 40.39
      }
     }
    ]
   },
   {
-   "start_state": "hand_to_hand",
-   "free": "RR",
+   "start_state": "side",
+   "free": "L",
    "figures": [
-    {
-     "name": "hallelujahs",
-     "end": "follower_behind_leader",
-     "beats": 6,
-     "faces": 270,
-     "from": "",
-     "times": {
-      "1": 46.61,
-      "2": 47.26,
-      "3": 47.93,
-      "4": 48.56,
-      "5": 49.17,
-      "6": 49.79
-     }
-    },
-    {
-     "name": "out of the hallelujahs",
-     "end": "side",
-     "beats": 3,
-     "faces": 180,
-     "from": "",
-     "times": {
-      "1": 50.37,
-      "2": 50.96,
-      "3": 51.63
-     }
-    },
     {
      "name": "Basic Charleston",
      "end": "side",
@@ -189,42 +110,13 @@
       "3": 53.46,
       "4": 54.11
      }
-    },
-    {
-     "name": "jump",
-     "end": "hand_to_hand",
-     "beats": 8,
-     "faces": 270,
-     "from": "",
-     "times": {
-      "1": 54.77,
-      "2": 55.35,
-      "3": 55.92,
-      "4": 56.56,
-      "5": 57.18,
-      "6": 57.79,
-      "7": 58.42,
-      "8": 59.11
-     }
     }
    ]
   },
   {
-   "start_state": "hand_to_hand",
-   "free": "RR",
+   "start_state": "side",
+   "free": "L",
    "figures": [
-    {
-     "name": "spin",
-     "end": "side",
-     "beats": 3,
-     "faces": 270,
-     "from": "",
-     "times": {
-      "1": 62.82,
-      "2": 63.42,
-      "3": 64.09
-     }
-    },
     {
      "name": "Basic Charleston",
      "end": "side",
@@ -239,135 +131,6 @@
      }
     }
    ]
-  },
-  {
-   "start_state": "side",
-   "free": "L",
-   "figures": [
-    {
-     "name": "touch step",
-     "end": "side",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "reversed_side",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "reversed_hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "reversed_hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "spin",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "jump",
-     "end": "hand_to_hand",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "reversed_hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "hallelujahs",
-     "end": "follower_behind_leader",
-     "beats": 6,
-     "times": {}
-    },
-    {
-     "name": "out of the hallelujahs",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "Basic Charleston",
-     "end": "side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "jump",
-     "end": "hand_to_hand",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "spin",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "Basic Charleston",
-     "end": "side",
-     "beats": 4,
-     "times": {}
-    }
-   ]
-  }
- ],
- "compositions": [
-  {
-   "name": "Week 4 Charleston: the routine",
-   "course": "charleston",
-   "start_state": "side",
-   "repeat": 1,
-   "elements": [
-    "touch step",
-    "side to side",
-    "side to side → reversed_hand_to_hand",
-    "side to side",
-    "side to side → reversed_hand_to_hand",
-    "side to side",
-    "spin",
-    "jump",
-    "side to side → reversed_hand_to_hand",
-    "side to side",
-    "hallelujahs",
-    "out of the hallelujahs",
-    "Basic Charleston",
-    "jump",
-    "spin",
-    "Basic Charleston"
-   ],
-   "notes": "The dance the teachers show at the end of the class, with the figures you kept."
   }
  ]
 }

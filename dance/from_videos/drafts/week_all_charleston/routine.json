@@ -61,6 +61,42 @@
      "times": {}
     },
     {
+     "name": "kick the dog",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "kick the dog",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "kick the dog",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "kick the dog",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "kick the dog turn",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "kick the dog turn",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
      "name": "kick the dog turn",
      "end": "side",
      "beats": 6,
@@ -80,6 +116,126 @@
     },
     {
      "name": "kick the dog turn",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "kick the dog turn",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "kick the dog turn",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "touch step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "reversed_side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "side to side",
      "end": "side",
      "beats": 6,
      "times": {}
@@ -91,128 +247,8 @@
      "times": {}
     },
     {
-     "name": "kick throughs",
-     "end": "side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "kick throughs",
-     "end": "side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "kick throughs",
-     "end": "side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "kick throughs",
-     "end": "side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "kick throughs",
-     "end": "side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "kick throughs",
-     "end": "side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "spin",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "spin",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "spin",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "spin",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
      "name": "side to side",
      "end": "reversed_side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "reversed_hand_to_hand",
      "beats": 2,
      "times": {}
     },
@@ -224,44 +260,8 @@
     },
     {
      "name": "side to side",
-     "end": "reversed_side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "reversed_hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "reversed_side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "reversed_hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "spin",
      "end": "side",
-     "beats": 3,
+     "beats": 6,
      "times": {}
     },
     {
@@ -272,19 +272,7 @@
     },
     {
      "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "spin",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "touch step",
-     "end": "side",
+     "end": "reversed_side",
      "beats": 2,
      "times": {}
     },
@@ -295,66 +283,60 @@
      "times": {}
     },
     {
-     "name": "spin",
+     "name": "side to side",
      "end": "side",
-     "beats": 3,
+     "beats": 6,
      "times": {}
     },
     {
-     "name": "jump",
+     "name": "touch step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "reversed_side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
      "end": "hand_to_hand",
-     "beats": 8,
+     "beats": 2,
      "times": {}
     },
     {
-     "name": "hallelujahs",
-     "end": "follower_behind_leader",
+     "name": "side to side",
+     "end": "side",
      "beats": 6,
      "times": {}
     },
     {
-     "name": "out of the hallelujahs",
+     "name": "touch step",
      "end": "side",
-     "beats": 3,
+     "beats": 2,
      "times": {}
     },
     {
-     "name": "jump",
+     "name": "side to side",
+     "end": "reversed_side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
      "end": "hand_to_hand",
-     "beats": 8,
+     "beats": 2,
      "times": {}
     },
     {
-     "name": "hallelujahs",
-     "end": "follower_behind_leader",
+     "name": "side to side",
+     "end": "side",
      "beats": 6,
      "times": {}
     },
     {
-     "name": "out of the hallelujahs",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "jump",
-     "end": "hand_to_hand",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "hallelujahs",
-     "end": "follower_behind_leader",
-     "beats": 6,
-     "times": {}
-    },
-    {
-     "name": "out of the hallelujahs",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
      "name": "Jockey",
      "end": "side",
      "beats": 3,
@@ -403,13 +385,13 @@
      "times": {}
     },
     {
-     "name": "Jockey",
+     "name": "cutoff",
      "end": "side",
      "beats": 3,
      "times": {}
     },
     {
-     "name": "Jockey",
+     "name": "cutoff",
      "end": "side",
      "beats": 3,
      "times": {}
@@ -452,7 +434,7 @@
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "times": {}
     },
@@ -464,7 +446,7 @@
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "times": {}
     },
@@ -476,7 +458,7 @@
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "times": {}
     },
@@ -488,7 +470,7 @@
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "times": {}
     },
@@ -500,74 +482,50 @@
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "times": {}
     },
     {
-     "name": "break away",
-     "end": "apart",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "boogie back forward",
+     "name": "bring back",
      "end": "side",
-     "beats": 6,
+     "beats": 3,
      "times": {}
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "times": {}
     },
     {
-     "name": "break away",
-     "end": "apart",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "boogie back forward",
+     "name": "bring back",
      "end": "side",
-     "beats": 6,
+     "beats": 3,
      "times": {}
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "times": {}
     },
     {
-     "name": "break away",
-     "end": "apart",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "boogie back forward",
+     "name": "bring back",
      "end": "side",
-     "beats": 6,
+     "beats": 3,
      "times": {}
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "times": {}
     },
     {
-     "name": "break away",
-     "end": "apart",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "boogie back forward",
+     "name": "bring back",
      "end": "side",
-     "beats": 6,
+     "beats": 3,
      "times": {}
     }
    ]
@@ -595,75 +553,39 @@
      "times": {}
     },
     {
+     "name": "kick throughs",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
      "name": "touch step",
      "end": "side",
      "beats": 2,
      "times": {}
     },
     {
-     "name": "kick throughs",
-     "end": "side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "spin",
-     "end": "hand_to_hand",
-     "beats": 4,
-     "times": {}
-    },
-    {
      "name": "side to side",
      "end": "reversed_side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
      "beats": 4,
      "times": {}
     },
     {
      "name": "side to side",
-     "end": "reversed_hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
-     "end": "hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "spin",
      "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "jump",
-     "end": "hand_to_hand",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "hallelujahs",
-     "end": "follower_behind_leader",
      "beats": 6,
-     "times": {}
-    },
-    {
-     "name": "out of the hallelujahs",
-     "end": "side",
-     "beats": 3,
      "times": {}
     },
     {
@@ -680,7 +602,7 @@
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "times": {}
     },
@@ -692,7 +614,7 @@
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "times": {}
     },
@@ -722,12 +644,6 @@
     },
     {
      "name": "side to side",
-     "end": "reversed_hand_to_hand",
-     "beats": 2,
-     "times": {}
-    },
-    {
-     "name": "side to side",
      "end": "hand_to_hand",
      "beats": 2,
      "times": {}
@@ -735,6 +651,12 @@
     {
      "name": "side to side",
      "end": "reversed_hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
      "beats": 2,
      "times": {}
     },
@@ -752,12 +674,30 @@
     },
     {
      "name": "side to side",
-     "end": "hand_to_hand",
+     "end": "reversed_hand_to_hand",
      "beats": 2,
      "times": {}
     },
     {
      "name": "side to side",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    }
+   ]
+  },
+  {
+   "start_state": "side",
+   "free": "L",
+   "figures": [
+    {
+     "name": "touch step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "touch step",
      "end": "side",
      "beats": 2,
      "times": {}
@@ -773,44 +713,34 @@
    "repeat": 1,
    "elements": [
     "Basic Charleston x5",
-    "kick the dog x4",
-    "kick the dog turn x4",
+    "kick the dog x8",
+    "kick the dog turn x8",
+    "kick throughs x8",
     "(touch step)",
-    "kick throughs x6",
-    "(side to side → hand_to_hand)",
-    "side to side x8 → hand_to_hand",
-    "spin x4 → hand_to_hand",
-    "say: side to side into side by side, 3 times",
     "(side to side → reversed_side)",
-    "(side to side → reversed_hand_to_hand)",
     "(side to side → hand_to_hand)",
-    "(side to side → reversed_side)",
-    "(side to side → reversed_hand_to_hand)",
-    "(side to side → hand_to_hand)",
-    "(side to side → reversed_side)",
-    "(side to side → reversed_hand_to_hand)",
-    "(side to side → hand_to_hand)",
-    "say: spin into side by side, 3 times",
-    "(spin → side)",
+    "side to side x6 → hand_to_hand",
+    "say: side to side into side by side, 5 times",
+    "(side to side → side)",
     "(touch step)",
+    "(side to side → reversed_side)",
     "(side to side → hand_to_hand)",
-    "(spin → side)",
+    "(side to side → side)",
     "(touch step)",
+    "(side to side → reversed_side)",
     "(side to side → hand_to_hand)",
-    "(spin → side)",
-    "say: jump and hallelujahs, 3 times",
-    "(jump)",
-    "(hallelujahs)",
-    "(out of the hallelujahs)",
-    "(jump)",
-    "(hallelujahs)",
-    "(out of the hallelujahs)",
-    "(jump)",
-    "(hallelujahs)",
-    "(out of the hallelujahs)",
-    "Jockey x10",
-    "cutoff x6",
-    "say: send out and bring back, 4 times",
+    "(side to side → side)",
+    "(touch step)",
+    "(side to side → reversed_side)",
+    "(side to side → hand_to_hand)",
+    "(side to side → side)",
+    "(touch step)",
+    "(side to side → reversed_side)",
+    "(side to side → hand_to_hand)",
+    "(side to side → side)",
+    "Jockey x8",
+    "cutoff x8",
+    "say: send out and bring back, 8 times",
     "(send out)",
     "(bring back)",
     "(send out)",
@@ -819,21 +749,16 @@
     "(bring back)",
     "(send out)",
     "(bring back)",
-    "say: break away and boogie, 4 times",
     "(send out)",
-    "(break away)",
-    "(boogie back forward)",
+    "(bring back)",
     "(send out)",
-    "(break away)",
-    "(boogie back forward)",
+    "(bring back)",
     "(send out)",
-    "(break away)",
-    "(boogie back forward)",
+    "(bring back)",
     "(send out)",
-    "(break away)",
-    "(boogie back forward)"
+    "(bring back)"
    ],
-   "notes": "The daily exercise (the user, 2026-12-25): 3 minutes at 120 beats a minute, 360 beats; it starts with the Basic Charleston 5 times, then every element a few times in a row, as in the 3 minutes exercise of the first course. What cannot follow itself (a spin that ends side by side, a jump that ends hand to hand) goes round with what leads back. Quiet bridges only where two figures do not fit. The numbers after the first are a proposal."
+   "notes": "The daily exercise (the user, 2026-12-25): 3 minutes at 120 beats a minute, 360 beats; it starts with the Basic Charleston 5 times, then every element a few times in a row, as in the 3 minutes exercise of the first course. The break away and the boogie are not in it (the user). Quiet building blocks lead from side by side into hand to hand. The numbers after the first are a proposal; every run has an even number of beats, so that the left foot's touch or kick falls on the 1, 3, 5 or 7."
   },
   {
    "name": "Quick recap",
@@ -844,18 +769,12 @@
     "Basic Charleston",
     "kick the dog",
     "kick the dog turn",
-    "(touch step)",
     "kick throughs",
+    "(touch step)",
+    "(side to side → reversed_side)",
     "(side to side → hand_to_hand)",
     "side to side → hand_to_hand",
-    "spin → hand_to_hand",
-    "side to side → reversed_side",
-    "(side to side → reversed_hand_to_hand)",
-    "(side to side → hand_to_hand)",
-    "spin → side",
-    "jump",
-    "hallelujahs",
-    "(out of the hallelujahs)",
+    "side to side → side",
     "Jockey",
     "cutoff",
     "send out",
@@ -864,24 +783,7 @@
     "break away",
     "boogie back forward"
    ],
-   "notes": "Every element once, in the order the user learned them, joined by quiet bridges where one does not end the way the next one starts. It ends where it began, so the launcher's little floor loops it."
-  },
-  {
-   "name": "Side to side, all the changes",
-   "course": "charleston",
-   "start_state": "side",
-   "repeat": 1,
-   "elements": [
-    "side to side → reversed_side",
-    "side to side → reversed_hand_to_hand",
-    "side to side → hand_to_hand",
-    "side to side → reversed_hand_to_hand",
-    "side to side → reversed_side",
-    "side to side → side",
-    "side to side → hand_to_hand",
-    "side to side → side"
-   ],
-   "notes": "All eight side to sides in a row, each once: side by side and hand to hand, both ways round. It ends where it began."
+   "notes": "Every element once, in the order the user learned them, joined by quiet building blocks where one does not end the way the next one starts. It ends where it began, so the launcher's little floor loops it."
   }
  ]
 }

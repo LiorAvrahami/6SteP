@@ -22,7 +22,7 @@ figure is danced for what the first hides. Then compare with the sheet and the w
 3. Which way does each dancer turn (clockwise or anticlockwise seen from above), on which counts, and by how much in all (to a quarter turn)? Where does each face on every count?
 4. Where does each foot land, seen from the partner's feet ("in front of his left foot, facing him")? On which side of the partner is each dancer on every count, and who passes whom, on which side, in front or behind?
 5. Which way does each step go: forward, back, across, to the side, on the spot, seen from the dancer?
-6. How does the couple stand at the start and at the end? `side`, `facing`, `hand_to_hand` (side by side, facing opposite ways), each of the two also reversed (left sides together), front to back, … :
+6. How does the couple stand at the start and at the end? `side`, `facing`, `hand_to_hand` (side by side, facing opposite ways), each of the two also reversed, `face_to_face`, front to back, … :
    say so if the stills show another one.
 
 The drawing is a teacher's clean version on a small floor: the partners stand much closer than in the video, long steps are shortened, the couple's travel is mostly taken out, and a standing foot that swivels is not drawn. So do **not**

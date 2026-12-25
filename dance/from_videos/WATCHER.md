@@ -37,9 +37,9 @@ hides, and never take the mirror's people for the couple, nor the students in it
    - All weeks of a course have about the same beat: the Charleston 0.62 to 0.67 s in all five, the Lindy Hop 0.41 to 0.55 s. A figure that seems to go twice as fast as the others does not: you are
      counting the pulse of the music, and what you call kicks in between are legs that swing. There is no reason good enough to keep such a count: `ask` it (`choices`).
    - An `&` is for the middle of a triple step (3 3& 4) and for the kick of a kick step (kick on 3&, step on 4). In five weeks of Charleston nobody ever **stepped** on one.
-   - A leg that only swings back on its way to the next kick is no thing of its own, and never a beat: `not_steps`, with its `&`.
+   - A leg that only swings back, or turns, on its way to the next kick or step is no thing of its own: neither a beat nor an `&`. A kick is on its beat.
 5. **Cut the dancing into elements.**
-   - **Where one starts:** with a touch or a step **back**, as good as always of his left foot (her right); where both dance on the same foot (hand to hand), of the right foot of both; now and then one of them touches while the other steps. That is beat 1. In Lindy Hop it is the rock step (1 and 2); in the Charleston
+   - **Where one starts:** with a touch or a step **back**, as good as always of his left foot (her right); where both dance on the same foot (hand to hand), of the same foot of both; now and then one of them touches while the other steps. That is beat 1. In Lindy Hop it is the rock step (1 and 2); in the Charleston
      touch back, step forward. So a touch or a step back at the end of a figure is not its end: it is the first beat of the next one. Only where no such step is danced does something else come first
      (hand to hand Charleston: the kick); say so in `choices`.
    - **Where one ends:** where its movement is complete and the next one can begin. Never after a number of counts: Charleston figures have 2 to 9 beats, many have 3.
@@ -56,8 +56,8 @@ hides, and never take the mirror's people for the couple, nor the students in it
 
 ## Words
 
-Where they stand: **side by side** (both look the same way, she on his right; closed or open hold), **hand to hand** (side by side, but looking opposite ways, right sides together; the standing leg turned a little towards the partner, the kicks straight), each of them also **reversed** (the left sides together: she on his
-left), **face to face**, **front to back** (one behind the other, both looking the same way: say who is behind), or your own words. Actions of a foot: a **step** takes the weight; a **touch** (tap) puts the foot on the floor without
+Where they stand: **side by side** (both look the same way, she on his right; closed or open hold), **hand to hand** (side by side, but looking opposite ways, left sides together, the left feet free; the standing leg turned a little towards the partner, the kicks straight), each of them also **reversed** (side by side: she on his
+left; hand to hand: the right sides together), **face to face**, **front to back** (one behind the other, both looking the same way: say who is behind), or your own words. Actions of a foot: a **step** takes the weight; a **touch** (tap) puts the foot on the floor without
 weight; a **kick** swings the leg in the air; say which way: straight, or across in front of the standing leg, towards the partner or away. After a touch or a kick the same foot moves again. Note also hops, jumps onto both feet, slides,
 the weight going over without a foot moving, and counts on which nothing moves (a hold).
 
@@ -69,6 +69,5 @@ together); circle (8 counts: in closed hold they turn round each other); underar
 side by side she is sent out to face him); bring back (from face to face into side by side); yoyo (sent out, then pulled and pushed to and fro, then
 back); tak turn (face to face, she spins on the spot); swing out; swivels; mess around (standing, the hips circle); boogie back, boogie
 forward (the names of the user, who was in these classes, for the Charleston:) Basic Charleston (touch back, step forward, touch or kick in front, step back: 4 beats); its half, the touch step; kick the dog (touch back,
-two steps forward, kick, two steps back: 6), kick the dog turn; side to side (kick, step: 2, from any of the four places side by side into another one), kick throughs (two of them, side by side); spin (hand to hand: touches, then a turn on two steps); jump (a basic, then a squat and a
-jump into hand to hand: 8); hallelujahs (touch step with a turn into front to back, then only the weight goes from leg to leg); Jockey (touch back, step forward, step in place: 3), cutoff, send out and bring back on the same three beats;
+two steps forward, kick, two steps back: 6), kick the dog turn; side to side (kick, step: 2, from any of the four places side by side into another one), kick throughs (touch back, step forward, then two of them side by side, a kick and a step: 8); spin, jump, hallelujahs (hand to hand; all three were read wrong so far: describe exactly what you see); Jockey (touch back, step forward, step in place: 3), cutoff, send out and bring back on the same three beats;
 break away (touch, step, sink, jump apart: 4); boogie back forward (jumps back, then kick steps forward); slide to scarecrow (a high kick and a slide: the user does not want it yet).

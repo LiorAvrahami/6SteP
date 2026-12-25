@@ -67,6 +67,16 @@ HANDS = [('1', 'R', 20, -32, 0, 'kick'), ('2', 'R', 20, 40, 0, 'kick'), ('3', 'R
          ('5', 'L', 20, 6, 180, 'kick'), ('6', 'L', 20, -66, 180, 'kick'), ('7', 'L', 20, 6, 180, 'kick'), ('8', 'L', 0, 0, 30, None), ('8&', 'R', 20, -32, 0, 'kick')]
 TURNS += [{'name': 'test hand to hand', 'start_state': 'test_hand_to_hand', 'end_state': 'test_hand_to_hand', 'beats': 8, 'leader_free_start': 'R', 'follower_free_start': 'R', 'hands': [], 'winding': True,
            'steps': [{'count': c, 'dancer': who, 'foot': f, 'x': px, 'y': py, 'heading': ph, **({'kind': kind} if kind else {})} for c, f, x, y, h, kind in HANDS for who, px, py, ph in (('L', x, y, h), ('F', 54 - x, -26 - y, h + 180))]}]
+# the same without a swing before or after the kick: the foot turns on its way, early into the kick and late out of it (render.turned)
+WAYS = [('1', 'R', 20, 40, 0, 'kick', [[17, -8]]), ('2', 'R', 0, -26, 150, None, [[18, -2], [10, -22]]), ('3', 'L', 20, -66, 180, 'kick', [[22, -9], [21, -38]]), ('4', 'L', 0, 0, 30, None, None)]
+TURNS += [{'name': 'test hand kick and turn', 'start_state': 'test_hand_to_hand', 'end_state': 'test_hand_to_hand', 'beats': 4, 'leader_free_start': 'R', 'follower_free_start': 'R', 'hands': [], 'winding': True,
+           'steps': [{'count': c, 'dancer': who, 'foot': f, 'x': cx + m * x, 'y': cy + m * y, 'heading': ph + h, **({'kind': kind} if kind else {}), **({'via': [[cx + m * a, cy + m * b] for a, b in via]} if via else {})}
+                     for c, f, x, y, h, kind, via in WAYS for who, m, cx, cy, ph in (('L', 1, 0, 0, 0), ('F', -1, 54, -26, 180))]}]
+# he rests with a foot ahead, she with one across the other: loose feet, so the next figure begins as if both stood beside
+ELEMENTS += [element('test loose', [('1', 'L', 0, -20, 'touch'), ('2', 'L', 0, 14, None), ('3', 'R', 20, 0, None)])]
+for s in ELEMENTS[-1]['steps']:
+    if s['count'] == '2': s['note'] = 'loose'
+    if s['count'] == '2' and s['dancer'] == 'F': s.update(x=26, y=27, heading=90)
 ELEMENTS += TURNS
 
 def main():
@@ -79,12 +89,13 @@ def main():
             ['test her change', 'test same foot'], ['test jumps', 'test kicks', 'test jumps', 'test same foot', 'test jumps'],
             ['test both feet', 'test jumps', 'test both feet', 'test kicks', 'test both feet'],
             ['test mess around', 'test only taps', 'test mess around', 'test jumps', 'test only taps'],
-            ['test turn out', 'test turn in', 'test turn out', 'test turn in', 'test kicks'], ['test hand to hand'] * 3]
+            ['test turn out', 'test turn in', 'test turn out', 'test turn in', 'test kicks'], ['test hand to hand'] * 3, ['test hand kick and turn', 'test hand to hand', 'test hand kick and turn', 'test hand kick and turn'],
+            ['test loose', 'test loose', 'test kicks', 'test loose', 'test touches']]
     out = {'swing': SWING, 'states': states, 'elements': ELEMENTS, 'sequences': []}
     r = lambda v: round(v, 6) + 0.0
     r4 = lambda v: round(v, 4) + 0.0   # the moments: compared to 1/10000
     for seq in seqs:
-        begin = 'test_hand_to_hand' if 'hand to hand' in seq[0] else 'side'
+        begin = 'test_hand_to_hand' if 'hand' in seq[0] else 'side'
         c = model.compose(data, seq, begin, swing=SWING); assert not c['errors'], c['errors']
         if 'turn' in seq[0] or 'hand' in seq[0]:   # half turns on the spot leave the couple where it is, and no foot goes round the wrong way
             last = {}

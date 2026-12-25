@@ -1,7 +1,7 @@
 {
  "name": "spin",
- "start_state": "hand_to_hand",
- "end_state": "hand_to_hand",
+ "start_state": "reversed_hand_to_hand",
+ "end_state": "reversed_hand_to_hand",
  "beats": 4,
  "leader_free_start": "R",
  "follower_free_start": "R",

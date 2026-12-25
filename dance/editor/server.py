@@ -94,7 +94,7 @@ def load_drafts():
     if not os.path.isdir(DRAFTS):
         return out
     out['states'] = read(os.pardir, 'positions.json')['states']
-    of_dance = {d: r.get('course') for d, r in courses.dances(DRAFTS)}; dances = list(of_dance)
+    of_dance = {d: r.get('course') for d, r in courses.dances(DRAFTS, aside=True)}; dances = list(of_dance)
     drafts = {}      # a figure is known by its course too: two courses may have one of the same name
     for d in dances:
         for x in sorted(os.listdir(os.path.join(DRAFTS, d))):

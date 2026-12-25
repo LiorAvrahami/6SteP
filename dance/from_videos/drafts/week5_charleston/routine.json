@@ -57,7 +57,7 @@
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "faces": 180,
      "from": "",
@@ -93,7 +93,7 @@
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "faces": 0,
      "from": "",
@@ -117,7 +117,7 @@
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "faces": 0,
      "from": "",
@@ -185,7 +185,7 @@
     },
     {
      "name": "send out",
-     "end": "facing",
+     "end": "face_to_face",
      "beats": 3,
      "faces": 180,
      "from": "",
@@ -227,135 +227,6 @@
      }
     }
    ]
-  },
-  {
-   "start_state": "side",
-   "free": "L",
-   "figures": [
-    {
-     "name": "Jockey",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "cutoff",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "Jockey",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "cutoff",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "send out",
-     "end": "facing",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "bring back",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "cutoff",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "send out",
-     "end": "facing",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "bring back",
-     "end": "side",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "send out",
-     "end": "facing",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "break away",
-     "end": "apart",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "boogie back forward",
-     "end": "side",
-     "beats": 6,
-     "times": {}
-    },
-    {
-     "name": "Basic Charleston",
-     "end": "side",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "send out",
-     "end": "facing",
-     "beats": 3,
-     "times": {}
-    },
-    {
-     "name": "break away",
-     "end": "apart",
-     "beats": 4,
-     "times": {}
-    },
-    {
-     "name": "boogie back forward",
-     "end": "side",
-     "beats": 6,
-     "times": {}
-    }
-   ]
-  }
- ],
- "compositions": [
-  {
-   "name": "Week 5 Charleston: break away and boogie",
-   "course": "charleston",
-   "start_state": "side",
-   "repeat": 1,
-   "elements": [
-    "Jockey",
-    "cutoff",
-    "Jockey",
-    "cutoff",
-    "send out",
-    "bring back",
-    "cutoff",
-    "send out",
-    "bring back",
-    "send out",
-    "break away",
-    "boogie back forward",
-    "Basic Charleston",
-    "send out",
-    "break away",
-    "boogie back forward"
-   ],
-   "notes": "The dance the teachers show at the end of the class, with the figures you kept."
   }
  ]
 }

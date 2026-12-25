@@ -456,35 +456,5 @@
     }
    ]
   }
- ],
- "compositions": [
-  {
-   "name": "Week 1 Lindy: circle and passes",
-   "start_state": "side",
-   "repeat": 1,
-   "elements": [
-    "kick steps",
-    "send out",
-    "triple step x6",
-    "Circle",
-    "send out",
-    "triple step x2",
-    "follower underarm pass → side",
-    "rock step",
-    "triple step x2",
-    "rock back cutoff",
-    "send out",
-    "triple step x4",
-    "Circle",
-    "send out",
-    "triple step x2",
-    "underarm pass and turn on together",
-    "send out",
-    "Circle",
-    "send out",
-    "follower underarm pass → side"
-   ],
-   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
-  }
  ]
 }

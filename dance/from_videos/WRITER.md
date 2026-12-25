@@ -46,8 +46,8 @@ Write `ORDER.json` into DRAFTS/../orders/<dance>.json, as `KIT/dance/from_videos
 - For **every** count decide from the stills, not from the watcher's words: which foot, does it step, touch or kick, which way does a kick go (straight, or across the standing leg), does it arrive on the beat or on the `&`?
   Step or touch shows in what moves next: the other foot, then it was a step; the same foot again, then a touch. A heel that comes down proves nothing. Of 28 figures written from words alone, 9 had such a slip; in two weeks of Charleston a step of the
   other foot had been invented to make the feet take turns.
-- Usually hers is his in the mirror (`side`: x → 54 − x, heading → −heading, the other foot; `facing`: y → 31 − y, heading → 180 − heading, the other foot) or his turned half round (`hand_to_hand`: x → 54 − x, y → −26 − y, heading + 180,
-  the same foot; `reversed_hand_to_hand`: x → −14 − x). Write what she really does where it differs.
+- Usually hers is his in the mirror (`side`: x → 54 − x, heading → −heading, the other foot; `facing`: y → 31 − y, heading → 180 − heading, the other foot) or his turned half round (`hand_to_hand`: x → −14 − x, y → −26 − y, heading + 180,
+  the same foot; `reversed_hand_to_hand`: x → 54 − x). Write what she really does where it differs.
 - The file is called as `model.element_file` says: name, start, free foot, end (`Basic_Charleston__side__L__side.json`); the check tells you when it is not.
 - `review.py FILE --top PICTURE.png` checks the rules and draws it. No rule may be broken; never move a foot only to please the rule: look again what is danced.
 

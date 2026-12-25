@@ -1351,6 +1351,10 @@
     const length = composed ? (composed.length || 0) : (e.composition ? (compView.length || 0) : e.beats);
     return { steps, elements, start, startHands, tracks, length, swing, fillers: elements.filter(x => x.filler).length };
   }
+  /** how much of its turn a foot has done after part u of its way (render.turned): a leg swings out straight, so into a kick or a touch it turns
+      near the standing foot and then goes out, and out of a kick it comes back straight and turns at the end */
+  const FREE_TURN = 0.5, turned = (u, was, next) => was !== 'kick' && (next === 'kick' || next === 'touch') ? smoothstep(u / FREE_TURN)
+    : was === 'kick' && next !== 'kick' ? smoothstep(1 - (1 - u) / FREE_TURN) : u;
   function placementAt(track, t) {
     const L = track.landings; let i = 0;
     for (let j = 0; j < L.length; j++) if (L[j][0] <= t) i = j;
@@ -1358,7 +1362,7 @@
     if (i + 1 < L.length) { const [ntl, ntr, np] = L[i + 1];
       if (t >= ntr && t < ntl) { const u = smoothstep((t - ntr) / Math.max(1e-6, ntl - ntr)); const dh = np[2] - p[2];   /* the raw difference: the stored winding chooses the way round */
         const via = L[i + 1][3] || [], q = via.length ? curveAt([[p[0], p[1]]].concat(via, [[np[0], np[1]]]), u) : [p[0] + (np[0] - p[0]) * u, p[1] + (np[1] - p[1]) * u];
-        return [q[0], q[1], p[2] + dh * u]; } }
+        return [q[0], q[1], p[2] + dh * turned(u, L[i][4], L[i + 1][4])]; } }
     return p;
   }
   /** what a foot shows without weight at beat t: {act: null | 'touch' | 'kick', lift, touch, line, ring} (render.py FootTrack.act_at) */

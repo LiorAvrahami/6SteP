@@ -75,7 +75,15 @@ class Timeline(val composed: Composed, val swing: Double) {
         const val KICK_DIP = 0.5      // between two kicks of one leg in a row it comes down this much
         const val TOUCH_FADE = 0.35   // a foot that leaves its touch has lost the touch's sign after this part of its way
         const val RING_BEATS = 0.5    // how long the ring of a tap spreads
+        const val FREE_TURN = 0.5     // the part of its way on which a leg that kicks or taps turns
         fun smoothstep(u0: Double): Double { val u = max(0.0, min(1.0, u0)); return u * u * (3 - 2 * u) }
+        /** how much of its turn a foot has done after part u of its way (render.turned): a leg swings out straight, so on the way into
+         *  a kick or a touch the foot turns near the standing one and then goes out; out of a kick it comes back straight and turns at the end */
+        fun turned(u: Double, was: Kind?, next: Kind?): Double = when {
+            was != Kind.KICK && (next == Kind.KICK || next == Kind.TOUCH) -> smoothstep(u / FREE_TURN)
+            was == Kind.KICK && next != Kind.KICK -> smoothstep(1 - (1 - u) / FREE_TURN)
+            else -> u
+        }
         /** the instant of a landing as a key: two at the same beat are one, whatever the last digits of their times */
         private fun moment(t: Double): Double = round(t * 1e6) + 0.0
     }
@@ -100,11 +108,11 @@ class Timeline(val composed: Composed, val swing: Double) {
                 val nx = landings[i + 1]
                 if (t >= nx.tRelease && t < nx.tLand) {
                     val u = smoothstep((t - nx.tRelease) / max(1e-6, nx.tLand - nx.tRelease))
-                    val dh = nx.p.h - cur.p.h   // the raw difference: the stored winding chooses the way round
-                    if (nx.via.isEmpty()) return Placement(cur.p.x + (nx.p.x - cur.p.x) * u, cur.p.y + (nx.p.y - cur.p.y) * u, cur.p.h + dh * u)
+                    val h = cur.p.h + (nx.p.h - cur.p.h) * turned(u, cur.kind, nx.kind)   // the raw difference: the stored winding chooses the way round
+                    if (nx.via.isEmpty()) return Placement(cur.p.x + (nx.p.x - cur.p.x) * u, cur.p.y + (nx.p.y - cur.p.y) * u, h)
                     val pts = ArrayList<Pair<Double, Double>>(); pts.add(Pair(cur.p.x, cur.p.y)); pts.addAll(nx.via); pts.add(Pair(nx.p.x, nx.p.y))
                     val q = Curve.at(pts, u)
-                    return Placement(q.first, q.second, cur.p.h + dh * u)
+                    return Placement(q.first, q.second, h)
                 }
             }
             return cur.p

@@ -45,11 +45,13 @@ def positions():
 
 # ---------- the drafts
 
-def dances(top=DRAFTS):
+def dances(top=DRAFTS, aside=False):
     """[(folder, routine)] of the drafts: the dances of the class videos in the order of the weeks, then what was put together from
-    them (it has no seconds in a video: the daily exercises)"""
+    them (it has no seconds in a video: the daily exercises). aside: with the figures that the user has set aside until they are fixed ("aside" in
+    their routine.json): the editor shows them, the app does not have them"""
     if not os.path.isdir(top): return []
     all_ = [(d, _read(top, d, 'routine.json')) for d in sorted(os.listdir(top)) if os.path.exists(os.path.join(top, d, 'routine.json'))]
+    all_ = [(d, r) for d, r in all_ if aside or not r.get('aside')]
     return sorted(all_, key=lambda x: (not any(f.get('times') for p in x[1]['passages'] for f in p['figures']), x[0]))
 
 def draft_files(top=DRAFTS, course=None):

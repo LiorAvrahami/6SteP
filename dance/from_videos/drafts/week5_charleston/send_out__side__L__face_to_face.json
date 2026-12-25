@@ -1,11 +1,11 @@
 {
- "name": "bring back",
- "start_state": "facing",
- "end_state": "side",
+ "name": "send out",
+ "start_state": "side",
+ "end_state": "face_to_face",
  "beats": 3,
  "leader_free_start": "L",
- "source": "new09 16-18, 25-27",
- "notes": "The leader dances the Jockey. The follower's right foot comes right in front of the leader's right foot, then the left one beside it, turning right to look the same way.",
+ "source": "new09 13-15, 22-24, 28-30, 49-51",
+ "notes": "The leader dances the Jockey. The follower puts the right foot down in front of the leader's left one, facing the leader, and the left foot beside it. In the class the leader turns a quarter to the left meanwhile.",
  "hands": [],
  "steps": [
   {
@@ -21,10 +21,16 @@
    "count": "1",
    "dancer": "F",
    "foot": "R",
-   "x": 0,
-   "y": 59,
-   "heading": 180,
-   "kind": "touch"
+   "x": 54,
+   "y": -28,
+   "heading": 0,
+   "kind": "touch",
+   "via": [
+    [
+     55,
+     13
+    ]
+   ]
   },
   {
    "count": "2",
@@ -38,17 +44,21 @@
    "count": "2",
    "dancer": "F",
    "foot": "R",
-   "x": 40,
-   "y": 30,
-   "heading": 190,
+   "x": 4,
+   "y": 60,
+   "heading": -180,
    "via": [
     [
-     -6,
-     44
+     60,
+     6
     ],
     [
-     18,
-     56
+     50,
+     46
+    ],
+    [
+     26,
+     62
     ]
    ]
   },
@@ -57,32 +67,24 @@
    "dancer": "L",
    "foot": "R",
    "x": 20,
-   "y": 0,
+   "y": 14,
    "heading": 0
   },
   {
    "count": "3",
    "dancer": "F",
    "foot": "L",
-   "x": 34,
-   "y": 0,
-   "heading": 360,
+   "x": 20,
+   "y": 66,
+   "heading": -180,
    "via": [
     [
-     20,
-     48
+     46,
+     20
     ],
     [
-     52,
-     54
-    ],
-    [
-     62,
-     22
-    ],
-    [
-     52,
-     2
+     44,
+     52
     ]
    ]
   }

@@ -108,10 +108,21 @@ In Lindy Hop course 2 the same look at the triple steps found every step on an `
 **The third look** (a note on one card, meant for all): hand to hand the leg with the weight is turned 30 degrees towards the partner, while the kicks go straight on. The readers had seen feet that "swivel" and left it out, as drawings leave out
 swivelling; here it belongs to the position. It stands in `positions.json` and in READER.md now. Three places had taken the standing foot's heading for the direction the dancer faces (the join of two figures, the end of a figure, the clips' camera); they ask `model.faces` now.
 
+**The fourth look** (eight points after dancing the daily exercise in the app):
+
+| What was wrong | Why | Now |
+| --- | --- | --- |
+| "you split the kicks into &'s, and really in charleston there are rarely any &" | A foot was drawn turning evenly along its whole way. Two inside legs with half a turn on their way swept across each other, and an extra swing on the `&` hid that | The drawing turns the foot near the standing one and swings the leg out straight (`turned`); the `&` rows are gone |
+| Kick throughs began with the first kick through | It was cut where the kicks begin, not where the music and the feet do | It starts with the touch back, like everything that can: a figure starts on the 1, with the left foot |
+| Side to sides began with the right foot, and ended in reversed side by side | The class's running order was followed, not what a dancer can use | They start with the left foot free, and lead back to side by side |
+| The bring back: the right foot went behind the other one | Only the landing was written; the way there went round the wrong side, because face to face there was no room between them | "In front or behind" belongs to every crossing step; face to face is a foot's length apart in the Charleston |
+| The spins, the jump and the hallelujahs | Read three times, and still not what is danced | Out of the app; `TODO.md` says what the user told about them |
+
+One thing still differs from the class video: in the bring back the follower turns to the right there (seen on the stills of 15.9 to 16.9 s), and the user asked for a quarter to the left. The user's word counts; it is in the figure's notes.
+
 - **Which foot is free** decides everything in the Charleston: both often stand on the same foot, and a kick or a touch does not change it. Follow it through the whole dance.
 - Words alone are not enough: of 28 figures written from a description, 9 had a slip that the stills showed at once.
 - Two phones are worth much more than one: what is hidden from one is mostly seen by the other.
-- A foot that swings on the last count and goes straight into the next step is still a kick. Left out, the next figure began turned by 72 degrees (`check_drafts.py` says `LOOK`).
 - **Ask one question at a time.** Three rounds of "is this figure right?" passed kicks that went the wrong way; "where does every kick go?" found them in seven minutes.
 - Rock step or touch behind at the end of a figure: both leave the same foot free, so only what the other foot does gives a mistake away.
 - The same figure danced twice is never danced the same; the clearest time is drawn, and the notes say what is larger in the video.
@@ -120,9 +131,10 @@ swivelling; here it belongs to the position. It stands in `positions.json` and i
 
 | File | Role |
 | --- | --- |
-| `drafts/<dance>/` | the drafts, one element per file, and `routine.json`: which course it is, the dance's running order with the seconds in the video, and the whole dance as a composition |
-| `drafts/week_all_<course>/` | the proposed daily exercise of a new course |
-| `positions.json` | the positions the Charleston needs and the user does not have yet: hand to hand and the same reversed, front to back (the follower behind the leader), a jump apart. They come along when a draft is taken over |
+| `drafts/<dance>/` | the drafts, one element per file, and `routine.json`: which course it is, the dance's running order with the seconds in the video |
+| `drafts/week_all_<course>/` | the course's two compositions, daily exercise and quick recap (the only ones: the user wants none lesson by lesson), and its building blocks in a row |
+| `drafts/aside_<course>/` | figures set aside until they are fixed (`"aside": true`): in the editor, not in the app |
+| `positions.json` | the positions the Charleston needs and the user does not have yet: hand to hand and the same reversed, face to face a foot's length apart, front to back (the follower behind the leader; for the hallelujahs), a jump apart. They come along when a draft is taken over |
 | `class_videos.js` | the whole process |
 | `WATCHER.md`, `WRITER.md`, `READER.md`, `CHECKER.md`, `examples/` | the agents' instructions; the examples are two of the user's own figures as they were measured |
 | `events.py`, `look.py`, `sheets.py`, `measure.py`, `view3d.py` | videos into events; stills on sheets; marks on shoes into places on the floor; the drawn dancers laid over a still |

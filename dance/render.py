@@ -61,6 +61,15 @@ def start_beat_index(grid, start_bar=None):
 def smoothstep(u):
     u = max(0.0, min(1.0, u)); return u * u * (3 - 2 * u)
 
+FREE_TURN = 0.5   # the part of its way on which a leg that kicks or taps turns
+def turned(u, was, nxt):
+    """How much of its turn a foot has done after part u of its way. A leg swings out straight: on the way into a kick or a touch the foot turns
+    near the standing one and then goes out, and out of a kick it comes back straight and turns at the end. So a kick needs no "&" before or after
+    it for the turn (the user, 2026-12-25: "the leg does rotate as the kick happens"), and two legs that kick between the partners do not sweep
+    across each other. was, nxt: what the foot did last and what it is on its way to (the kinds of FootTrack.landings)."""
+    if was != 'kick' and nxt in ('kick', 'touch'): return smoothstep(u / FREE_TURN)
+    return smoothstep(1 - (1 - u) / FREE_TURN) if was == 'kick' and nxt != 'kick' else u
+
 class FootTrack:
     """Landings of one foot: list of (t_land, t_release_prev, placement, via, kind). Travel happens in [t_release_prev, t_land],
     along the curve through the anchors via (the user's, in the editor). kind: None for a step, 'touch', 'kick', or 'jump' (a step
@@ -76,12 +85,12 @@ class FootTrack:
     def placement_at(self, t):
         i = self.index_at(t); p = self.landings[i][2]
         if i + 1 < len(self.landings):   # are we travelling toward the next one?
-            ntl, ntr, npl, via, _k = self.landings[i + 1]
+            ntl, ntr, npl, via, kind = self.landings[i + 1]
             if t >= ntr and t < ntl:
                 u = smoothstep((t - ntr) / max(1e-6, ntl - ntr))
                 dh = npl[2] - p[2]   # the raw difference: the stored winding chooses the way round
                 x, y = model.curve_at([p] + list(via) + [npl], u)
-                return (x, y, p[2] + dh * u)
+                return (x, y, p[2] + dh * turned(u, self.landings[i][4], kind))
         return p
     def act_at(self, t):
         """What the foot shows without weight: {'act': None | 'touch' | 'kick', 'lift', 'touch', 'line', 'ring'} as draw.draw_foot takes

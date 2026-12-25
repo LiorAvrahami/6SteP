@@ -2,36 +2,7 @@
  "_about": "Positions the new course needs that dance/skeletons/_states.json does not have yet. Proposals: the drafts use them; they go into the user's own file only when a draft is taken over in the editor.",
  "states": {
   "hand_to_hand": {
-   "desc": "Side by side, but facing opposite ways: right side to right side, right hand in right hand (the user, 2026-12-25: \"basically side to side but facing opposite directions\"). Each is half a step past the other. His right shoe and her right shoe are 4 cm apart sideways, she is 26 cm (a shoe's length) further back than he: so the half turns, heel to heel, bring them to the same picture on the other side. The leg with the weight, the left one, is turned 30 degrees towards the partner; the kicks go straight on (the user, 2026-12-25: \"rotate their left legs 30 degrees clockwise around their own axis, hand to hand is with the legs rotated like this\").",
-   "feet": {
-    "L.L": [
-     0,
-     0,
-     30
-    ],
-    "L.R": [
-     20,
-     0,
-     0
-    ],
-    "F.L": [
-     54,
-     -26,
-     210
-    ],
-    "F.R": [
-     34,
-     -26,
-     180
-    ]
-   },
-   "leader_free": "R",
-   "hands": [
-    "LR-FR"
-   ]
-  },
-  "reversed_hand_to_hand": {
-   "desc": "Hand to hand the other way round: left side to left side; the leg with the weight is the right one here, turned 30 degrees the other way, towards the partner again.",
+   "desc": "Hand to hand (the Charleston): side by side but facing opposite ways, left side to left side, each half a step past the other; the left feet are free. The leg with the weight, the right one, is turned 30 degrees towards the partner; the kicks go straight on (the user, 2026-12-25: \"hand to hand is with the legs rotated like this\"). It is the plain one because the side to sides start here, with the left foot (the user, the same day).",
    "feet": {
     "L.L": [
      0,
@@ -59,6 +30,35 @@
     "LL-FL"
    ]
   },
+  "reversed_hand_to_hand": {
+   "desc": "Hand to hand the other way round: right side to right side; the right feet are free, and the leg with the weight is the left one, turned 30 degrees towards the partner again.",
+   "feet": {
+    "L.L": [
+     0,
+     0,
+     30
+    ],
+    "L.R": [
+     20,
+     0,
+     0
+    ],
+    "F.L": [
+     54,
+     -26,
+     210
+    ],
+    "F.R": [
+     34,
+     -26,
+     180
+    ]
+   },
+   "leader_free": "R",
+   "hands": [
+    "LR-FR"
+   ]
+  },
   "follower_behind_leader": {
    "desc": "Front to back (the user, 2026-12-25: \"a new orientation, front to back, which can be leader behind follower or follower behind leader\"): both look the same way, the follower stands behind the leader, 16 cm between his heels and her toes.",
    "feet": {
@@ -81,6 +81,33 @@
      20,
      -42,
      0
+    ]
+   },
+   "leader_free": "L",
+   "hands": []
+  },
+  "face_to_face": {
+   "desc": "Face to face, one hand held, the toes a foot's length apart, so that the follower's right foot finds room in front of the leader's in the bring back (the user, 2026-12-25). The Lindy Hop's own \"facing\" stays closer, 5 cm between the toes.",
+   "feet": {
+    "L.L": [
+     0,
+     0,
+     0
+    ],
+    "L.R": [
+     20,
+     0,
+     0
+    ],
+    "F.L": [
+     20,
+     52,
+     180
+    ],
+    "F.R": [
+     0,
+     52,
+     180
     ]
    },
    "leader_free": "L",

@@ -151,17 +151,5 @@
     }
    ]
   }
- ],
- "compositions": [
-  {
-   "name": "Week 5 Lindy: sugar push",
-   "start_state": "facing",
-   "repeat": 1,
-   "elements": [
-    "sugar push, small x2",
-    "sugar push x2"
-   ],
-   "notes": "The dance the teachers show at the end of the class, as it was read from the video."
-  }
  ]
 }

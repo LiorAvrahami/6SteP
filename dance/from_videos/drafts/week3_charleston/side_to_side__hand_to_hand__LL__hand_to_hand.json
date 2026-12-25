@@ -1,0 +1,146 @@
+{
+ "name": "side to side",
+ "start_state": "hand_to_hand",
+ "end_state": "hand_to_hand",
+ "beats": 4,
+ "leader_free_start": "L",
+ "follower_free_start": "L",
+ "source": "new06 3-18",
+ "notes": "Hand to hand: kick left and step with half a turn towards each other, kick right and step back round.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 40,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     3,
+     -8
+    ]
+   ]
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": -66,
+   "heading": 180,
+   "kind": "kick",
+   "via": [
+    [
+     -17,
+     -18
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": -26,
+   "heading": -150,
+   "via": [
+    [
+     2,
+     -2
+    ],
+    [
+     10,
+     -22
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": -34,
+   "y": 0,
+   "heading": 30,
+   "via": [
+    [
+     -16,
+     -24
+    ],
+    [
+     -24,
+     -4
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -66,
+   "heading": -180,
+   "kind": "kick",
+   "via": [
+    [
+     3,
+     -18
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": -14,
+   "y": 40,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     -17,
+     -8
+    ]
+   ]
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 20,
+   "y": 0,
+   "heading": -30,
+   "via": [
+    [
+     2,
+     -24
+    ],
+    [
+     10,
+     -4
+    ]
+   ]
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": -34,
+   "y": -26,
+   "heading": 150,
+   "via": [
+    [
+     -16,
+     -2
+    ],
+    [
+     -24,
+     -22
+    ]
+   ]
+  }
+ ],
+ "winding": true
+}

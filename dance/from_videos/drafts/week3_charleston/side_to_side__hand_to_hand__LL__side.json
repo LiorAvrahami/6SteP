@@ -1,0 +1,177 @@
+{
+ "name": "side to side",
+ "start_state": "hand_to_hand",
+ "end_state": "side",
+ "beats": 6,
+ "leader_free_start": "L",
+ "follower_free_start": "L",
+ "source": "as the user described it, 2026-12-25; not danced like this in the classes",
+ "notes": "From hand to hand to side by side: both kick left and step round, both kick right; on 4 the leader does not turn and only touches in place, the follower steps round; on 5 both kick the same way, the leader with the right foot, the follower with the left one, and step.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 40,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     3,
+     -8
+    ]
+   ]
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": -66,
+   "heading": 180,
+   "kind": "kick",
+   "via": [
+    [
+     -17,
+     -18
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "L",
+   "x": 20,
+   "y": -26,
+   "heading": -150,
+   "via": [
+    [
+     2,
+     -2
+    ],
+    [
+     10,
+     -22
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": -34,
+   "y": 0,
+   "heading": 30,
+   "via": [
+    [
+     -16,
+     -24
+    ],
+    [
+     -24,
+     -4
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -66,
+   "heading": -180,
+   "kind": "kick",
+   "via": [
+    [
+     3,
+     -18
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": -14,
+   "y": 40,
+   "heading": 0,
+   "kind": "kick",
+   "via": [
+    [
+     -17,
+     -8
+    ]
+   ]
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -26,
+   "heading": -180,
+   "kind": "touch"
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": -34,
+   "y": -26,
+   "heading": 180,
+   "via": [
+    [
+     -16,
+     -2
+    ],
+    [
+     -24,
+     -22
+    ]
+   ]
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -66,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": -66,
+   "heading": 180,
+   "kind": "kick",
+   "via": [
+    [
+     -17,
+     -18
+    ]
+   ]
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -26,
+   "heading": -180
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": -26,
+   "heading": 180
+  }
+ ],
+ "winding": true
+}
