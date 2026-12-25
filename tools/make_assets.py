@@ -37,10 +37,31 @@ if _broken:
 for _c in _subs:   # a building block that cannot be danced only loses its row in Explore: say so, and go on
     if _errors(_c):
         print(f"  warning: the building block {_c['name']!r} cannot be danced: " + '; '.join(_errors(_c)))
-# the app reads one file: assembled from dance/skeletons/ (one file per element)
-with open(os.path.join(A, 'dance', 'skeletons.json'), 'w', encoding='utf-8') as _f:
-    json.dump(_model.load(), _f, indent=1, ensure_ascii=False); _f.write('\n')
-shutil.copyfile(os.path.join(SW, 'dance', 'compositions.json'), os.path.join(A, 'dance', 'compositions.json'))   # as written: revisions, quiet entries
+# the app reads a pair of files per course (dance/courses.py: the user's elements of that course, and the drafts from the class
+# videos that they have not taken over yet, marked as such). The default course's pair keeps the old names, and is what it was
+# before there were courses: nothing that is added to another course can change it.
+import courses as _courses
+_doc_courses = _courses.load()
+_unknown = sorted({c for c in [e.get('course') for e in _data['elements']] + [c.get('course') for c in _doc.get('compositions', []) + _subs] if c and c not in _courses.ids()})
+if _unknown:
+    _sys.exit(f'REFUSING: no such course (dance/courses.json): {", ".join(_unknown)}')
+_listed = []
+for _c in _doc_courses['courses']:
+    _sk, _co, _left = _courses.build(_c['id'])
+    _main = _c['id'] == _doc_courses['default']; _dir = 'dance' if _main else 'dance/' + _c['id']
+    os.makedirs(os.path.join(A, _dir), exist_ok=True)
+    with open(os.path.join(A, _dir, 'skeletons.json'), 'w', encoding='utf-8') as _f:
+        json.dump(_sk, _f, ensure_ascii=False, **({'indent': 1} if _main else {'separators': (',', ':')})); _f.write('\n')
+    if _main and _co == _doc:   # as written: revisions, quiet entries
+        shutil.copyfile(os.path.join(SW, 'dance', 'compositions.json'), os.path.join(A, 'dance', 'compositions.json'))
+    else:
+        with open(os.path.join(A, _dir, 'compositions.json'), 'w', encoding='utf-8') as _f:
+            json.dump(_co, _f, indent=1, ensure_ascii=False); _f.write('\n')
+    for _x in _left:
+        print(f"  warning: {_c['name']}: a draft that can no longer be danced stays out: {_x}")
+    _listed.append({**{k: _c[k] for k in ('id', 'name', 'color', 'elements') if k in _c}, 'skeletons': _dir + '/skeletons.json', 'compositions': _dir + '/compositions.json'})
+with open(os.path.join(A, 'dance', 'courses.json'), 'w', encoding='utf-8') as _f:
+    json.dump({'default': _doc_courses['default'], 'courses': _listed}, _f, indent=1, ensure_ascii=False); _f.write('\n')
 
 # ---- music and beat grids
 # The order here is the order the songs are stored in, and so the order "Play all" goes through them: it starts with the

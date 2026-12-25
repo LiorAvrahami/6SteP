@@ -1,0 +1,275 @@
+{
+ "title": "Charleston: the daily exercise",
+ "course": "charleston",
+ "passages": [
+  {
+   "start_state": "side",
+   "free": "L",
+   "figures": [
+    {
+     "name": "twenties charleston",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "twenties charleston walking",
+     "end": "side",
+     "beats": 16,
+     "times": {}
+    },
+    {
+     "name": "walk walk kick",
+     "end": "side",
+     "beats": 12,
+     "times": {}
+    },
+    {
+     "name": "walk walk kick, turn away",
+     "end": "side",
+     "beats": 12,
+     "times": {}
+    },
+    {
+     "name": "half turn together",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "mess around, 10",
+     "end": "side",
+     "beats": 10,
+     "times": {}
+    },
+    {
+     "name": "twenties kick and turn out",
+     "end": "reversed_side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "twenties turn in and out",
+     "end": "reversed_side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "twenties turn in, high kick",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "dip, kick and turn out",
+     "end": "reversed_side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "twenties turn in and out, quarter line",
+     "end": "facing",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "twenties turn in",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "side by side charleston",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "side by side charleston, half turn",
+     "end": "reversed_side",
+     "beats": 10,
+     "times": {}
+    },
+    {
+     "name": "charleston kicks, turn in and out",
+     "end": "reversed_side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "charleston kicks, he touches",
+     "end": "hand_to_hand",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "hand to hand charleston",
+     "end": "hand_to_hand",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "hand to hand charleston",
+     "end": "facing_offset",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "touch and pass",
+     "end": "hand_to_hand",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "hand to hand, he touches",
+     "end": "reversed_side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "back to back charleston",
+     "end": "facing_offset",
+     "beats": 16,
+     "times": {}
+    },
+    {
+     "name": "hand to hand, turning out",
+     "end": "facing",
+     "beats": 16,
+     "times": {}
+    },
+    {
+     "name": "change of places and back to back",
+     "end": "facing_offset",
+     "beats": 16,
+     "times": {}
+    },
+    {
+     "name": "charleston bring back",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "squat and jump",
+     "end": "facing",
+     "beats": 14,
+     "times": {}
+    },
+    {
+     "name": "turning out, from a stand",
+     "end": "facing",
+     "beats": 12,
+     "times": {}
+    },
+    {
+     "name": "underarm turn and lunges",
+     "end": "side",
+     "beats": 18,
+     "times": {}
+    },
+    {
+     "name": "basic with kicks",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "cutoff with kicks",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "send out with kicks",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "bring back with kicks",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "send out with kicks",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "breakaway",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "boogie back",
+     "end": "apart",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "boogie forward",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "playing on the spot",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    }
+   ]
+  }
+ ],
+ "compositions": [
+  {
+   "name": "Charleston exercise",
+   "course": "charleston",
+   "start_state": "side",
+   "repeat": 1,
+   "elements": [
+    "twenties charleston",
+    "twenties charleston walking",
+    "walk walk kick",
+    "walk walk kick, turn away",
+    "half turn together",
+    "mess around, 10",
+    "twenties kick and turn out",
+    "twenties turn in and out",
+    "twenties turn in, high kick",
+    "dip, kick and turn out",
+    "twenties turn in and out, quarter line",
+    "twenties turn in",
+    "side by side charleston",
+    "side by side charleston, half turn",
+    "charleston kicks, turn in and out",
+    "charleston kicks, he touches",
+    "hand to hand charleston → hand_to_hand",
+    "hand to hand charleston → facing_offset",
+    "touch and pass",
+    "hand to hand, he touches",
+    "back to back charleston",
+    "hand to hand, turning out",
+    "change of places and back to back",
+    "charleston bring back",
+    "squat and jump",
+    "turning out, from a stand",
+    "underarm turn and lunges",
+    "basic with kicks",
+    "cutoff with kicks",
+    "send out with kicks",
+    "bring back with kicks",
+    "(send out with kicks)",
+    "breakaway",
+    "boogie back",
+    "boogie forward",
+    "playing on the spot"
+   ],
+   "notes": "A proposal (2026-12-25), put together from the five class dances by the rules of the 3 minutes exercise: as short as possible, with as many figures as possible, each once and in the order of the classes; quiet bridges only where two figures do not fit. Left out: the versions that only end in a rock step, the long mess around, and three versions of the boogie."
+  }
+ ]
+}

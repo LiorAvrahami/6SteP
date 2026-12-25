@@ -39,8 +39,10 @@ interface Screen {
 
 // ------------------------------------------------------------------ the launcher
 
-/** The launcher (the user's layout draft, 2026-10-28; the app's activity_main.xml): at the left the title, a little
- *  floor dancing the "quick recap" at 1.5 times the exercise's tempo, and the heart, settings, help and share buttons
+/** The launcher (the user's layout draft, 2026-10-28; the app's activity_main.xml): at the left the course button with the
+ *  title beside it (user 2026-12-25: "the top left corner, add some icon that denotes selecting between the different
+ *  courses", and the title smaller), both in the colour of the course, whose name stands under the title; a little floor
+ *  dancing the "quick recap" at 1.5 times the exercise's tempo, and the heart, settings, help and share buttons
  *  (and the page's own full-screen button); at the right the daily exercise with how long it takes, and explore. Help
  *  puts two explanations where the little floor is, each with an arrow to the button it explains. The left column is
  *  52 parts of the width to the right one's 48 since the share button came (user 2026-11-25: "Don't make the buttons
@@ -69,6 +71,14 @@ class Launcher : Screen {
     // the page's own fourth button: out of the full screen and back into it (user 2026-11-21: "it's fine that you
     // bring it back"). On a phone the page takes the full screen by itself at any tap (Display); this is the way out.
     private val fullBtn = iconButton("maximize", Texts.FULL_SCREEN, "box press") { Display.toggle() }.also { it.style.background = "#fff" }
+    // the course button (user 2026-12-25) and its list: the courses, the one shown now in its colour
+    private val courseBtn = el("button", "course box press") {
+        title = Texts.CHOOSE_COURSE
+        setAttribute("aria-label", Texts.CHOOSE_COURSE + ": " + App.assets.course.name); setAttribute("aria-haspopup", "true"); setAttribute("aria-expanded", "false")
+        add(icon("course")); add(icon("chevron_down").also { it.className = "down" })
+    }
+    private var courseList: HTMLElement? = null
+    private val onDocClick = { _: Event -> closeCourses() }
     private val showFull: () -> Unit = {
         val on = Display.isFullscreen()
         (fullBtn.firstChild as HTMLElement).setAttribute("src", if (on) "icons/minimize.svg" else "icons/maximize.svg")
@@ -93,7 +103,17 @@ class Launcher : Screen {
         val time = if (dailyBeats <= 0) "" else Texts.minutes(((dailyBeats + 4) * 60.0 / bpm).roundToInt())
 
         val side = el("div", "side")
-        side.add(el("div", "logo box", Texts.LOGO))
+        val course = App.assets.course
+        root.style.setProperty("--course", course.color)
+        val head = el("div", "head")
+        // the button, and the title too: beside it, with the same outline, it looks like something to press
+        courseBtn.onclick = { it.stopPropagation(); toggleCourses(); null }
+        head.add(courseBtn)
+        head.add(el("div", "logo box") {
+            add(el("div", "app", Texts.LOGO)); add(el("div", "which", course.name))
+            onclick = { it.stopPropagation(); toggleCourses(); null }
+        })
+        side.add(head)
         val snippet = el("div", "snippet box")
         snippet.add(stage.canvas); snippet.add(cap)
         helpPanel.add(helpDaily); helpPanel.add(helpExplore)
@@ -107,7 +127,7 @@ class Launcher : Screen {
         // mark button and to the left of the full screen button")
         small.add(iconButton("qr", Texts.SHARE, "box press") { App.go("share") }.also { it.style.background = "#fff" })
         // an iPhone's browser has no full screen to give: there the page goes on the home screen
-        if (Display.canFullscreen()) small.add(fullBtn)
+        if (Display.canFullscreen()) { small.add(fullBtn); root.classList.add("five") }
         side.add(small)
         root.add(side)
 
@@ -131,6 +151,19 @@ class Launcher : Screen {
         })
         root.add(tiles)
         root.appendChild(arrows)   // over everything, never taking a touch
+    }
+
+    private fun closeCourses() { courseList?.let { it.parentNode?.removeChild(it) }; courseList = null; courseBtn.setAttribute("aria-expanded", "false") }
+
+    private fun toggleCourses() {
+        if (courseList != null) { closeCourses(); return }
+        val l = el("div", "courses raised") { setAttribute("role", "menu") }
+        for (c in App.assets.courses.all) l.add(el("button", if (c === App.assets.course) "on" else "", c.name) {
+            setAttribute("role", "menuitem")
+            onclick = { it.stopPropagation(); closeCourses(); if (c !== App.assets.course) App.choose(c); null }
+        })
+        root.add(l); courseList = l
+        courseBtn.setAttribute("aria-expanded", "true")
     }
 
     private fun setHelp(on: Boolean) {
@@ -196,8 +229,8 @@ class Launcher : Screen {
         window.requestAnimationFrame { tick() }
     }
 
-    override fun attach() { window.addEventListener("resize", onResize); Display.onFullscreenChange(showFull); showFull(); start() }
-    override fun detach() { window.removeEventListener("resize", onResize); Display.removeListener(showFull); running = false }
+    override fun attach() { window.addEventListener("resize", onResize); document.addEventListener("click", onDocClick); Display.onFullscreenChange(showFull); showFull(); start() }
+    override fun detach() { window.removeEventListener("resize", onResize); document.removeEventListener("click", onDocClick); Display.removeListener(showFull); running = false }
 }
 
 // ------------------------------------------------------------------ share
@@ -238,7 +271,8 @@ class Share : Screen {
 
 // ------------------------------------------------------------------ explore
 
-/** Explore (the user's layout draft, 2026-10-28; the app's ExploreActivity): three groups that fold. Each row: the
+/** Explore (the user's layout draft, 2026-10-28; the app's ExploreActivity): the chosen course's dances, in three groups
+ *  that fold. Each row: the
  *  name, its versions (the starting conditions of an element) as pills under it when they all fit, otherwise a raised
  *  button at the right of the name with a count badge that opens a list; a piece with one version shows where it
  *  starts and ends as plain text. Then three pictures of consecutive steps, centred on the step that stands out most.
@@ -248,7 +282,7 @@ class Explore : Screen {
     override val root: HTMLElement = el("div", "explore")
     private val list = el("div", "list")
     private val thumb = el("div", "thumb")
-    private val model = ExploreModel(App.assets.data, App.assets.store)
+    private val model = ExploreModel(App.assets.data, App.assets.store, App.assets.course)
     private class RowStrip(val stage: Stage, val strip: StripPainter, var centre: Int)
     private val strips = ArrayList<RowStrip>()
     private val fits = ArrayList<() -> Unit>()     // each row with versions decides: pills, or the button with its list
@@ -267,6 +301,7 @@ class Explore : Screen {
 
     /** a heading with its triangle (pointing at the heading when folded, down when open) and its rows */
     private fun group(title: String, key: String, openByDefault: Boolean, rows: List<ExploreModel.Row>) {
+        if (rows.isEmpty() && !first) return   // a course without building blocks has no heading for them
         val g = el("div", "group")
         var open = Prefs.bool("explore_open_$key", openByDefault)
         fun refresh() { if (open) g.classList.remove("folded") else g.classList.add("folded") }
@@ -276,7 +311,11 @@ class Explore : Screen {
             onclick = { open = !open; Prefs.put("explore_open_$key", open); refresh(); if (open) { drawAll(); for (f in fits) f() }; scrollBar(); null }
         })
         // the page's own back button, on the first heading's line (the app leaves this to the phone's back button)
-        if (first) { first = false; line.add(el("div", "space")); line.add(iconButton("back", Texts.BACK) { App.back() }) }
+        if (first) {
+            first = false; line.add(el("div", "space"))
+            line.add(el("div", "which", App.assets.course.name) { style.background = App.assets.course.color })   // whose dances these are
+            line.add(iconButton("back", Texts.BACK) { App.back() })
+        }
         g.add(line)
         val box = el("div", "rows")
         for (r in rows) box.add(row(r))
@@ -291,7 +330,9 @@ class Explore : Screen {
         val v = el("div", "row")
         val name = el("div", "name press") { setAttribute("role", "button"); tabIndex = 0 }
         val col = el("div", "col")
-        col.add(el("div", "t", r.title))
+        val heading = el("div", if (r.versions.size == 1) "t two" else "t", r.title)
+        val draft = el("span", "draft", Texts.DRAFT)   // the chosen version is a draft: read from a class video, not taken over by the user yet
+        heading.add(draft); col.add(heading)
         name.add(col)
         val canvas = document.createElement("canvas") as HTMLCanvasElement
         val rs = RowStrip(Stage(canvas), StripPainter(1.0).apply { cellsAcross = 3.0; separators = true }, 0)
@@ -304,6 +345,7 @@ class Explore : Screen {
             chosen = i
             val ver = r.versions[i]
             chipText.textContent = ver.facing + "\n" + ver.foot
+            draft.hidden = !ver.draft
             for ((k, p) in pills.withIndex()) if (k == i) p.classList.add("on") else p.classList.remove("on")
             rs.strip.cells = ver.cells
             rs.centre = model.centre(ver)

@@ -22,8 +22,8 @@ import androidx.core.view.WindowInsetsControllerCompat
 import kotlin.math.abs
 
 /** The one dance floor (the user's layout draft, 2026-10-28), as the Android app shows it: every element, building block
- *  and composition is danced here, the daily exercise included. Opened with the extras kind, name, variant (see Piece)
- *  and autoplay, always on the first step.
+ *  and composition is danced here, the daily exercise included. Opened with the extras course (its id), kind, name,
+ *  variant (see Piece) and autoplay, always on the first step.
  *
  *  What the floor does is the shared DanceFloor's (shared/.../DanceFloor.kt; since 2026-11-21 the very code the web
  *  page runs): stepping by swipes, play and pause, the annotations, the swipes while it plays with their lead-in of
@@ -75,7 +75,8 @@ class DanceFloorActivity : AppCompatActivity(), FloorHost {
         stripView.barColor = Ui.BAR; stripView.calloutBandDp = 32f; stripView.cellWidthDp = 64f; stripView.gapDp = 8f
 
         pb = Playback(this)
-        dance = DanceFloor(DanceData.load(this), CompositionStore(this), intent.getStringExtra("kind") ?: Piece.ELEMENT,
+        val course = Courses.load(this).find(intent.getStringExtra("course"))
+        dance = DanceFloor(DanceData.load(this, course), CompositionStore(this, course), intent.getStringExtra("kind") ?: Piece.ELEMENT,
             intent.getStringExtra("name") ?: "", intent.getIntExtra("variant", 0), intent.getBooleanExtra("autoplay", false), pb, this)
 
         playBtn.setOnClickListener { dance.playPause() }

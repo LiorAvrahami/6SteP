@@ -1,0 +1,11 @@
+{
+ "_about": "The courses the app keeps apart (user 2026-12-25), in the order of the menu behind the button in its top left corner. An element or a composition says which course it belongs to with \"course\"; without it, it belongs to the default one. \"color\": the button and the title. \"elements\": the rows of that course's Elements list in Explore, in the order they were learned, with the [start, end] pairs that count where only some versions do (the others are building blocks); without this list every element of the course is one, in the order of its classes. What reads this file: dance/courses.py.",
+ "default": "lindy",
+ "courses": [
+  {"id": "charleston", "name": "Charleston", "color": "#F6C48F"},
+  {"id": "lindy", "name": "Lindy Hop", "color": "#F9E297",
+   "elements": ["rock triple triple", "side to side", "follower underarm and back", {"name": "follower underarm pass", "only": [["facing", "facing"]]},
+                "rock back cutoff", "lead underarm pass", "circle", "follower underarm to arrow", "underarm circle", "send out and bring back", "yoyo", "tak turn"]},
+  {"id": "lindy2", "name": "Lindy Hop course 2", "color": "#CFE3A8"}
+ ]
+}

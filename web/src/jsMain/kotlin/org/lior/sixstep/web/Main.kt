@@ -2,6 +2,7 @@ package org.lior.sixstep.web
 
 import kotlinx.browser.document
 import kotlinx.browser.window
+import org.lior.sixstep.Course
 import org.lior.sixstep.Piece
 import org.lior.sixstep.Texts
 import org.w3c.dom.HTMLElement
@@ -10,7 +11,9 @@ import org.w3c.dom.HTMLElement
  *  browser's own back button goes back a screen:
  *    (nothing)                            the launcher
  *    #explore   #settings   #heart
- *    #floor/<kind>/<name>/<variant>       the dance floor on a piece; "/play" after it starts it playing at once */
+ *    #floor/<kind>/<name>/<variant>       the dance floor on a piece; "/play" after it starts it playing at once
+ *  Explore and the floor show the dances of a course: of the user's first one, or of the one whose id comes before them
+ *  (#charleston/explore), so that an address always leads to the same page (2026-12-25). */
 object App {
     val assets = WebAssets()
     lateinit var player: WebPlayer
@@ -31,6 +34,7 @@ object App {
             val go = { if (!routed) { routed = true; route() } }
             try { document.asDynamic().fonts.load("700 20px Inter").then({ _: dynamic -> document.asDynamic().fonts.load("800 13px Inter") }).then({ _: dynamic -> document.asDynamic().fonts.load("600 10px Inter") }).then({ _: dynamic -> go() }, { _: dynamic -> go() }) } catch (e: Throwable) { go() }
             window.setTimeout({ go() }, 1500)
+            window.setTimeout({ assets.fetchOtherCourses() }, 2500)
         }
     }
 
@@ -40,15 +44,41 @@ object App {
     fun floorPath(kind: String, name: String, variant: Int, autoplay: Boolean): String =
         "floor/$kind/${enc(name)}/$variant" + (if (autoplay) "/play" else "")
 
-    /** to another screen */
-    fun go(path: String) { depth++; window.location.hash = path }
+    /** to another screen, of the course shown now */
+    fun go(path: String) { depth++; window.location.hash = (if (assets.course.main || !ofCourse(path)) "" else assets.course.id + "/") + path }
+
+    /** the pages that show a course's dances */
+    private fun ofCourse(path: String): Boolean = path.substringBefore('/') in setOf("explore", "floor")
+
+    /** the launcher's menu: another course, on the launcher */
+    fun choose(c: Course) {
+        assets.use(c) { failed ->
+            if (failed != null) toast(unread(failed))
+            else if (window.location.hash.length > 1) window.location.hash = "" else route()   // a changed address calls route by itself
+        }
+    }
+
+    private fun unread(what: String) = "6SteP could not read $what. Check the connection and try again."
 
     /** back a screen; the launcher when the page was opened on this one */
     fun back() { if (depth > 0) { depth--; window.history.back() } else window.location.hash = "" }
 
     private fun route() {
         val path = window.location.hash.removePrefix("#").removePrefix("/")
-        val parts = path.split('/')
+        val named = assets.courses.all.firstOrNull { it.id == path.substringBefore('/') }
+        val parts = (if (named != null) path.substringAfter('/', "") else path).split('/')
+        val wanted = named ?: if (ofCourse(path)) assets.courses.main else assets.course
+        val n = ++routes
+        if (wanted === assets.course) { show(parts); return }
+        assets.use(wanted) { failed ->
+            if (n != routes) return@use     // the listener has gone on to another page meanwhile
+            show(if (failed == null) parts else listOf(""))
+            if (failed != null) toast(unread(failed))
+        }
+    }
+    private var routes = 0
+
+    private fun show(parts: List<String>) {
         val next: Screen = when {
             parts[0] == "explore" -> Explore()
             parts[0] == "settings" -> Settings()

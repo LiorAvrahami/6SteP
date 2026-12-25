@@ -1,6 +1,6 @@
 """Check the shared Kotlin dance engine against the Python model (dance/model.py), on the data the app ships.
 
-It writes what the Python model makes of every composition, building block and element (the steps, their times and
+It writes what the Python model makes of every composition, building block and element of every course (the steps, their times and
 places) to shared/build/engine_fixture.json, then runs the engine's own tests (gradle :shared:jvmTest) with that file:
 EngineTest compares, step by step. Without the file the same tests still check that everything shipped can be danced.
 
@@ -14,6 +14,7 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 sys.path.insert(0, os.path.join(ROOT, 'dance'))
+import courses  # noqa: E402
 import model  # noqa: E402
 
 SWING = 0.67
@@ -29,12 +30,10 @@ def composed(r):
     }
 
 
-def main():
-    data = model.load()
-    comps = model.load_compositions()
-    comps = comps['compositions'] if isinstance(comps, dict) else comps
-    subs = model.load_subs()
-    out = {'swing': SWING, 'compositions': [], 'blocks': [], 'elements': []}
+def of_course(course):
+    data, doc, _left = courses.build(course)
+    comps, subs = doc['compositions'], doc['sub_compositions']
+    out = {'id': course, 'compositions': [], 'blocks': [], 'elements': []}
     for c in comps:
         r = model.compose(data, model.composition_sequence(c, subs), c['start_state'], swing=SWING, ends=model.composition_ends(c, subs))
         out['compositions'].append({'name': c['name'], 'composed': composed(r)})
@@ -47,11 +46,18 @@ def main():
         free = model.free_start(e)
         r = model.compose(data, [e['name']], e['start_state'], swing=SWING, leader_free=free['L'], follower_free=free['F'], ends=[e['end_state']])
         out['elements'].append({'name': e['name'], 'start_state': e['start_state'], 'free': model.feet_key(free), 'end_state': e['end_state'], 'composed': composed(r)})
+    return out
+
+
+def main():
+    out = {'swing': SWING, 'courses': [of_course(c) for c in courses.ids()]}
     path = os.path.join(ROOT, 'shared', 'build', 'engine_fixture.json')
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, 'w', encoding='utf-8') as f:
         json.dump(out, f)
-    print('the Python model: %d compositions, %d building blocks, %d elements -> %s' % (len(out['compositions']), len(out['blocks']), len(out['elements']), os.path.relpath(path, ROOT)))
+    for c in out['courses']:
+        print('the Python model, %s: %d compositions, %d building blocks, %d elements' % (c['id'], len(c['compositions']), len(c['blocks']), len(c['elements'])))
+    print('->', os.path.relpath(path, ROOT))
     if '--fixture' in sys.argv:
         return
     env = dict(os.environ, SIXSTEP_SKIP_ANDROID='1', SIXSTEP_FIXTURE=path)

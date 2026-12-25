@@ -1,5 +1,5 @@
 """The app's interface icons: the Lucide icons of the user's layout draft (design/app_layout.free, 2026-10-28), converted
-from the official SVGs in design/lucide/ (lucide-static 1.63.0, ISC licence, see design/lucide/LICENSE) into Android
+from the official SVGs in design/lucide/ (lucide-static 1.63.0, the graduation cap from 1.96.0, ISC licence, see design/lucide/LICENSE) into Android
 vector drawables in app/src/main/res/drawable/ic_*.xml, and into the web page's own SVGs in
 web/src/jsMain/resources/icons/ (the same name without "ic_"), so that the two fronts show the same icons: the same
 line widths and the same fills (user 2026-11-21: "the heart in the app is filled in along with the gear").
@@ -28,6 +28,7 @@ ICONS = {
     'ic_settings': ('settings', 2.25, {0: '#A3A3A3', 1: '#DBDBDB'}),
     'ic_help': ('circle-question-mark', 2.25, {}),
     'ic_qr': ('qr-code', 2.25, {}),           # the launcher's share button (user 2026-11-25)
+    'ic_course': ('graduation-cap', 2.25, {}),   # the launcher's course button (user 2026-12-25)
     'ic_at': ('at-sign', 2.25, {}),
     'ic_globe': ('globe', 2.25, {}),
     'ic_dollar': ('circle-dollar-sign', 2.25, {}),

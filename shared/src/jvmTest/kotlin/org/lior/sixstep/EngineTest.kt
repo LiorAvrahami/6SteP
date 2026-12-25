@@ -15,32 +15,67 @@ class EngineTest {
     private val data = DanceData.parse(File(assets, "skeletons.json").readText())
     private val store = CompositionStore(File(assets, "compositions.json").readText())
     private val swing = 0.67
+    /** the courses, each with its own data (2026-12-25); `data` and `store` above are the main one's, the user's first */
+    private val courses = Courses.parse(File(assets, "courses.json").readText())
+    private fun dataOf(c: Course) = DanceData.parse(File(assets.parentFile, c.skeletons).readText())
+    private fun storeOf(c: Course) = CompositionStore(File(assets.parentFile, c.compositions).readText())
 
     @Test fun everyShippedCompositionCanBeDanced() {
-        assertTrue(store.compositions.isNotEmpty(), "no compositions were read")
-        for (c in store.compositions) {
-            val r = Composer.compose(data, store.sequence(c), c.startState, swing)
-            assertTrue(r.errors.isEmpty(), "${c.name}: ${r.errors}")
-            assertTrue(r.length > 0, "${c.name} is empty")
-            val t = Timeline(r, swing)
-            val stops = stopsOf(t)
-            assertTrue(stops.size > 2, "${c.name} has no stops")
-            assertEquals(stops.size, cellsOf(t, stops, "start").size)
+        for (course in courses.all) {
+            val data = dataOf(course); val store = storeOf(course)
+            assertTrue(store.compositions.isNotEmpty(), "${course.name}: no compositions were read")
+            for (c in store.compositions) {
+                val r = Composer.compose(data, store.sequence(c), c.startState, swing)
+                assertTrue(r.errors.isEmpty(), "${c.name}: ${r.errors}")
+                assertTrue(r.length > 0, "${c.name} is empty")
+                val t = Timeline(r, swing)
+                val stops = stopsOf(t)
+                assertTrue(stops.size > 2, "${c.name} has no stops")
+                assertEquals(stops.size, cellsOf(t, stops, "start").size)
+            }
         }
     }
 
     @Test fun theDailyExerciseAndTheQuickRecapAreThere() {
-        val d = store.daily() ?: fail("no daily exercise")
-        assertTrue(d.name.contains("exercise", ignoreCase = true), "the daily exercise is '${d.name}'")
-        assertTrue(store.find(CompositionStore.QUICK_RECAP) != null, "no quick recap")
+        for (course in courses.all) {
+            val store = storeOf(course)
+            val d = store.daily() ?: fail("${course.name}: no daily exercise")
+            assertTrue(d.name.contains("exercise", ignoreCase = true), "${course.name}: the daily exercise is '${d.name}'")
+            assertTrue(store.find(CompositionStore.QUICK_RECAP) != null, "${course.name}: no quick recap")
+        }
+    }
+
+    /** the user, 2026-12-25: "it's best to have separation between the courses" */
+    @Test fun theCoursesAreApart() {
+        assertEquals(listOf("Charleston", "Lindy Hop", "Lindy Hop course 2"), courses.all.map { it.name }, "the menu, in the user's order")
+        assertEquals("Lindy Hop", courses.main.name, "the app starts with the user's first course")
+        assertEquals(courses.main, courses.find(null)); assertEquals(courses.main, courses.find("a course that is gone"))
+        assertEquals("Charleston", courses.find("charleston").name)
+        assertEquals("dance/skeletons.json", courses.main.skeletons, "whose files keep their names"); assertEquals("dance/compositions.json", courses.main.compositions)
+        // the first course has nothing of the others, and its Elements list is the user's own (2026-11-16)
+        assertTrue(data.elements.none { it.draft || it.borrowed } && store.compositions.none { it.draft })
+        val first = ExploreModel(data, store, courses.main)
+        assertEquals(listOf("rock triple triple", "side to side", "follower underarm and back", "follower underarm pass", "rock back cutoff", "lead underarm pass", "circle",
+            "follower underarm to arrow", "underarm circle", "send out and bring back", "yoyo", "tak turn"), first.elements.map { it.name.lowercase() })
+        assertEquals(listOf("facing" to "facing"), first.elements[3].versions.map { it.startState to it.endState }, "the pass that stays face to face")
+        assertTrue(first.blocks.any { it.name == "rock step" } && first.blocks.any { it.name == "follower underarm pass" })
+        assertEquals("explore_version_element_Circle", first.elements[6].key, "the versions chosen before there were courses are still remembered")
+        for (course in courses.all) if (!course.main) {
+            val data = dataOf(course); val ex = ExploreModel(data, storeOf(course), course)
+            // every element of the course has its row among the elements, and what it borrows from another course has not
+            assertEquals(data.elements.filter { !it.borrowed }.map { it.name }.distinct(), ex.elements.map { it.name }, course.name)
+            assertEquals(data.elements.count { !it.borrowed }, ex.elements.sumOf { it.versions.size }, "${course.name}: every version")
+            assertEquals(data.elements.count { it.borrowed }, ex.blocks.sumOf { r -> r.versions.count { it.piece.kind == Piece.ELEMENT } }, "${course.name}: borrowed ones are building blocks")
+            for (r in ex.elements + ex.compositions + ex.blocks) assertTrue(r.key.startsWith("explore_version_${course.id}_"), "a choice of its own: ${r.key}")
+        }
     }
 
     @Test fun everyElementAndBuildingBlockCanBeDanced() {
-        for (name in data.names) for ((i, v) in data.variants(name).withIndex()) {
+        for (course in courses.all) { val data = dataOf(course); val store = storeOf(course); for (name in data.names) for ((i, v) in data.variants(name).withIndex()) {
             val p = Piece.find(data, store, Piece.ELEMENT, name, i) ?: fail("no piece for $name #$i")
             val r = p.compose(data, swing)
-            assertTrue(r.errors.isEmpty(), "$name from ${v.startState}: ${r.errors}")
-        }
+            assertTrue(r.errors.isEmpty(), "${course.name}: $name from ${v.startState}: ${r.errors}")
+        } }
         for (b in store.subs) {
             val p = Piece.find(data, store, Piece.BLOCK, b.name) ?: fail("no piece for the block ${b.name}")
             val r = p.compose(data, swing)
@@ -97,7 +132,7 @@ class EngineTest {
             val own = v.steps.filter { it.dancer == 'L' }.map { it.count }.distinct()
             assertTrue(own == listOf("3", "3&", "4") || own == listOf("5", "5&", "6"), "a triple step is counted 3 & 4 or 5 & 6: ${v.startState} → ${v.endState}, ${v.leaderFreeStart} free: $own")
         }
-        val ex = ExploreModel(data, store)
+        val ex = ExploreModel(data, store, courses.main)
         assertTrue(ex.blocks.any { it.name == name }, "it is listed with the building blocks: ${ex.blocks.map { it.name }}")
         assertTrue(ex.compositions.none { it.name == name })
         assertTrue(ex.blocks.none { it.name == "underarm bringback" }, "and the underarm bringback has no row of its own")
@@ -278,6 +313,13 @@ class EngineTest {
         if (path.isNullOrEmpty() || !File(path).exists()) { println("no SIXSTEP_FIXTURE: the comparison with the Python model is skipped (run tools/check_engine.py)"); return }
         val fx = Json.obj(File(path).readText())
         val sw = fx.num("swing")
+        val cs = fx.arr("courses")
+        assertEquals(courses.all.map { it.id }, (0 until cs.size).map { cs.obj(it).str("id") })
+        for (k in 0 until cs.size) sameDance(cs.obj(k), sw)
+    }
+
+    private fun sameDance(fx: JsonObj, sw: Double) {
+        val course = courses.find(fx.str("id")); val data = dataOf(course); val store = storeOf(course)
         val comps = fx.arr("compositions")
         var n = 0
         for (i in 0 until comps.size) {
@@ -300,6 +342,6 @@ class EngineTest {
             val p = Piece.find(data, store, Piece.ELEMENT, o.str("name"), k)!!
             compare("element ${p.name} from ${o.str("start_state")} ${o.str("free")} to ${o.str("end_state")}", p.compose(data, sw), o.obj("composed")); n++
         }
-        println("the same dance as the Python model: $n pieces compared")
+        println("${course.name}: the same dance as the Python model, $n pieces compared")
     }
 }

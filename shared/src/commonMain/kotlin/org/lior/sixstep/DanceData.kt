@@ -50,7 +50,9 @@ data class Element(
     val name: String, val startState: String, val endState: String, val beats: Int,
     val leaderFreeStart: Char, val source: String, val notes: String,
     val steps: List<Step>, val hands: List<Pair<String, List<String>>>,
-    val followerFreeStart: Char = otherFoot(leaderFreeStart)   // the mirror of his, unless the element says otherwise
+    val followerFreeStart: Char = otherFoot(leaderFreeStart),  // the mirror of his, unless the element says otherwise
+    val draft: Boolean = false,      // read from a class video, and not taken over by the user yet
+    val borrowed: Boolean = false    // another course's, here because this course's dances need it (dance/courses.py)
 ) {
     /** the foot a dancer stands on at the end and its place (model.stands_at_end): the last one that landed when both carry; its place
      *  in the start position when that foot never moved (the other one taps, or stood out and came back) */
@@ -161,7 +163,8 @@ class DanceData(val states: Map<String, DanceState>, val elements: List<Element>
                 if (!known || listOf('L', 'F').any { d -> steps.none { it.dancer == d } }) continue
                 val his = e.optStr("leader_free_start", "L").firstOrNull() ?: 'L'
                 elements.add(Element(e.str("name"), e.str("start_state"), e.str("end_state"), e.int("beats"),
-                    his, e.optStr("source", ""), e.optStr("notes", ""), steps, hands, e.optStr("follower_free_start", "").firstOrNull() ?: otherFoot(his)))
+                    his, e.optStr("source", ""), e.optStr("notes", ""), steps, hands, e.optStr("follower_free_start", "").firstOrNull() ?: otherFoot(his),
+                    e.optBool("draft", false), e.optBool("borrowed", false)))
             }
             return DanceData(states, elements)
         }
@@ -203,17 +206,17 @@ data class Entry(val name: String, val times: Int, val say: String?, val quiet: 
 }
 
 /** `revision` is bumped in the shipped file when a shipped composition is changed; `edited` marks a copy the user changed on
- *  the phone, which a newer shipped revision then leaves alone (see CompositionStore.load). */
+ *  the phone, which a newer shipped revision then leaves alone (see CompositionStore.load); `draft`: as an element's. */
 class Composition(
     var name: String, var startState: String, var repeat: Int,
     val elements: MutableList<String>, var notes: String, var isSub: Boolean,
-    var revision: Int = 0, var edited: Boolean = false
+    var revision: Int = 0, var edited: Boolean = false, val draft: Boolean = false
 ) {
     companion object {
         fun fromJson(o: JsonObj, isSub: Boolean): Composition = Composition(
             o.str("name"), o.optStr("start_state", "side"), maxOf(1, o.optInt("repeat", 1)),
             o.optArr("elements").strings().toMutableList(), o.optStr("notes", ""), isSub,
-            o.optInt("revision", 0), o.optBool("edited", false))
+            o.optInt("revision", 0), o.optBool("edited", false), o.optBool("draft", false))
     }
 }
 
@@ -259,7 +262,7 @@ class CompositionStore(private val shippedText: String, private val savedText: S
     private fun quickRecap(): Composition? {
         val d = daily() ?: return null
         val once = d.elements.filter { !it.trim().lowercase().startsWith("say:") }.map { Entry.parse(it).copy(times = 1).text() }
-        return Composition(QUICK_RECAP, d.startState, 1, once.toMutableList(), "", false)
+        return Composition(QUICK_RECAP, d.startState, 1, once.toMutableList(), "", false, draft = d.draft)
     }
 
     private fun merge(into: ArrayList<Composition>, shipped: Composition) {

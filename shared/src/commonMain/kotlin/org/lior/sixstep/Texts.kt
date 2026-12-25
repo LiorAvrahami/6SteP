@@ -22,6 +22,7 @@ object Texts {
     const val SHARE_TITLE = "Share this app with this QR code!"   // above the code (user 2026-11-25)
     const val LINK_COPIED = "Link copied"
     const val QUICK_RECAP = "Quick recap"
+    const val CHOOSE_COURSE = "Choose the course"   // the button in the top left corner (user 2026-12-25)
     const val HELP_DAILY = "Click this to start a daily exercise! Three minutes a day is the optimal way to create muscle memory!"
     const val HELP_EXPLORE = "Click this if you need a refresher on a specific element that you are confused about."
 
@@ -46,6 +47,7 @@ object Texts {
         else -> if (short) BOTH_RIGHT_FREE_SHORT else BOTH_RIGHT_FREE
     }
     const val CHOOSE_VERSION = "Choose the version"
+    const val DRAFT = "draft"   // after a name: read from a class video, and not taken over by the user yet
 
     // the dance floor
     const val PLAY = "Play"

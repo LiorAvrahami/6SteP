@@ -18,8 +18,12 @@ import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /** The launcher (the user's layout draft, 2026-10-28): the daily exercise with how long it takes, explore, and in the
- *  left column the title, a little floor dancing the "quick recap" at 1.5 times the exercise's tempo, and the heart,
- *  settings and help buttons. Help puts two explanations with arrows to their buttons where the little floor is. */
+ *  left column the course button with the title beside it, a little floor dancing the "quick recap" at 1.5 times the
+ *  exercise's tempo, and the heart, settings, help and share buttons. Help puts two explanations with arrows to their
+ *  buttons where the little floor is.
+ *
+ *  Everything on it is of one course (user 2026-12-25: "it's best to have separation between the courses"): the button in
+ *  the top left corner opens the list of them, the title has the course's colour and its name. */
 class MainActivity : AppCompatActivity() {
     companion object { const val SNIPPET_SPEED = 1.5 }
 
@@ -28,6 +32,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var arrows: HelpArrows
     private lateinit var time: TextView
     private lateinit var recapLabel: View
+    private lateinit var courses: Courses
+    private lateinit var course: Course
     private var dailyName: String? = null
     private var dailyBeats = 0.0
     private var tl: Timeline? = null              // the quick recap
@@ -54,7 +60,6 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
         Ui.bars(this, Ui.LAUNCHER_BG)
         findViewById<View>(R.id.root).setBackgroundColor(Ui.LAUNCHER_BG)
-        findViewById<View>(R.id.logo).background = Ui.box(this, Ui.TITLE, ripple = false)
         findViewById<View>(R.id.snippetBox).background = Ui.box(this, Color.WHITE, ripple = false)
         val daily = findViewById<View>(R.id.daily); daily.background = Ui.box(this, Ui.DAILY)
         val explore = findViewById<View>(R.id.explore); explore.background = Ui.box(this, Ui.EXPLORE)
@@ -71,7 +76,7 @@ class MainActivity : AppCompatActivity() {
 
         daily.setOnClickListener {
             val n = dailyName ?: return@setOnClickListener
-            startActivity(Intent(this, DanceFloorActivity::class.java)
+            startActivity(Intent(this, DanceFloorActivity::class.java).putExtra("course", course.id)
                 .putExtra("kind", Piece.COMPOSITION).putExtra("name", n).putExtra("autoplay", true))
         }
         explore.setOnClickListener { startActivity(Intent(this, ExploreActivity::class.java)) }
@@ -80,12 +85,37 @@ class MainActivity : AppCompatActivity() {
         help.setOnClickListener { setHelp(!helpOn) }
         share.setOnClickListener { startActivity(Intent(this, ShareActivity::class.java)) }
 
+        // the button opens the list, and so does the title: beside it, with the same outline, it looks like something to press
+        courses = Courses.load(this)
+        for (id in intArrayOf(R.id.course, R.id.logo)) findViewById<View>(id).setOnClickListener { chooseCourse() }
+        show(courses.chosen(this))
+    }
+
+    private fun chooseCourse() {
+        Ui.list(this, findViewById(R.id.course), 256f, courses.all.map { it.name }, courses.all.indexOf(course), Color.parseColor(course.color), 16f, atEnd = false) { i ->
+            val c = courses.all[i]
+            if (c !== course) {
+                getSharedPreferences("6step", MODE_PRIVATE).edit().putString(Courses.PREF, c.id).apply()
+                show(c); showTime(); t0 = SystemClock.uptimeMillis()
+            }
+        }
+    }
+
+    /** the launcher of this course: its colour and name, its daily exercise, its quick recap on the little floor */
+    private fun show(c: Course) {
+        course = c
+        val color = Color.parseColor(c.color)
+        val button = findViewById<View>(R.id.course)
+        button.background = Ui.box(this, color); findViewById<View>(R.id.logo).background = Ui.box(this, color)
+        button.contentDescription = getString(R.string.choose_course) + ": " + c.name
+        TooltipCompat.setTooltipText(button, getString(R.string.choose_course))
+        findViewById<TextView>(R.id.courseName).text = c.name
         // composed once: the compositions are not edited on the phone any more
-        val store = CompositionStore(this)
+        val store = CompositionStore(this, c)
         val d = store.daily()
-        dailyName = d?.name
+        dailyName = d?.name; dailyBeats = 0.0; tl = null
         if (d != null) {
-            val data = DanceData.load(this)
+            val data = DanceData.load(this, c)
             val whole = Composer.compose(data, store.sequence(d), d.startState, Piece.SWING)
             if (whole.errors.isEmpty()) dailyBeats = whole.length
             // the quick recap (shipped in compositions.json): every element once, in the order the user learned them
@@ -100,8 +130,12 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // the dance floor may have changed the song or the tempo
         bpm = tempo()
-        time.text = if (dailyBeats <= 0) "" else ((dailyBeats + 4) * 60.0 / bpm).roundToInt().let { s -> getString(R.string.minutes, s / 60, s % 60) }
+        showTime()
         if (!helpOn) startSnippet()
+    }
+
+    private fun showTime() {
+        time.text = if (dailyBeats <= 0) "" else ((dailyBeats + 4) * 60.0 / bpm).roundToInt().let { s -> getString(R.string.minutes, s / 60, s % 60) }
     }
 
     override fun onPause() { super.onPause(); running = false }

@@ -1,0 +1,242 @@
+{
+ "title": "Lindy Hop course 2: the daily exercise",
+ "course": "lindy2",
+ "passages": [
+  {
+   "start_state": "side",
+   "free": "L",
+   "figures": [
+    {
+     "name": "rock step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "triple step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "triple step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "rock step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "triple step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "kick steps",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "rock step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "triple step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "kick steps",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "rock step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "triple step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "kick steps",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "swing out",
+     "end": "facing",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "swing out",
+     "end": "facing",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "swing out",
+     "end": "facing",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "Circle",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "swing out",
+     "end": "facing",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "Circle",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "swing out",
+     "end": "facing",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "Circle",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "send out",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "sugar push, small",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "sugar push, small",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "sugar push, two steps back",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "sugar push, two steps back",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "sugar push",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "sugar push",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "underarm pass and turn on together",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "send out",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "underarm pass and turn on together",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    },
+    {
+     "name": "send out",
+     "end": "facing",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "underarm pass and turn on together",
+     "end": "side",
+     "beats": 8,
+     "times": {}
+    }
+   ]
+  }
+ ],
+ "compositions": [
+  {
+   "name": "Lindy Hop course 2 exercise",
+   "course": "lindy2",
+   "start_state": "side",
+   "repeat": 1,
+   "elements": [
+    "(rock step)",
+    "(triple step)",
+    "(triple step)",
+    "(rock step)",
+    "(triple step)",
+    "kick steps",
+    "(rock step)",
+    "(triple step)",
+    "kick steps",
+    "(rock step)",
+    "(triple step)",
+    "kick steps",
+    "swing out x3",
+    "Circle → side",
+    "(swing out)",
+    "Circle → side",
+    "(swing out)",
+    "Circle → side",
+    "(send out)",
+    "sugar push, small x2",
+    "sugar push, two steps back x2",
+    "sugar push x2",
+    "underarm pass and turn on together",
+    "(send out)",
+    "underarm pass and turn on together",
+    "(send out)",
+    "underarm pass and turn on together"
+   ],
+   "notes": "A proposal (2026-12-25), put together from the class dances by the rules of the 3 minutes exercise: it starts with one rock triple triple, not announced; three of most things (two of each of the three sugar pushes); quiet bridges only where two figures do not fit."
+  }
+ ]
+}

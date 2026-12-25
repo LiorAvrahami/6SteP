@@ -5,6 +5,8 @@ import kotlinx.browser.window
 import org.khronos.webgl.ArrayBuffer
 import org.lior.sixstep.BeatGrid
 import org.lior.sixstep.CompositionStore
+import org.lior.sixstep.Course
+import org.lior.sixstep.Courses
 import org.lior.sixstep.DanceData
 import org.lior.sixstep.DrumPattern
 import org.lior.sixstep.FloorPlayer
@@ -70,8 +72,16 @@ class WebAssets {
     /** a song of the listener's own: which known song it is, how much later its music starts, how long the file is */
     class UserSong(val key: String, val shift: Double, val seconds: Double)
 
+    lateinit var courses: Courses
+        private set
+    /** the course the page shows now (user 2026-12-25), and its dances */
+    lateinit var course: Course
+        private set
     lateinit var data: DanceData
+        private set
     lateinit var store: CompositionStore
+        private set
+    private val dances = HashMap<String, Pair<DanceData, CompositionStore>>()   // the courses that are here already, by their ids
     lateinit var tracks: List<Track>
     val grids = HashMap<String, BeatGrid>()
     /** the songs the page knows the beats of but does not bring: the listener can add their own copy */
@@ -93,24 +103,54 @@ class WebAssets {
         window.fetch(url).then({ r -> if (r.ok) r.text().then({ done(it) }, { done(null) }) else done(null) }, { done(null) })
     }
 
+    /** a course's own two files, read and kept: `done(null)` when they are here, otherwise what could not be read */
+    private fun fetchCourse(c: Course, done: (String?) -> Unit) {
+        if (dances.containsKey(c.id)) { done(null); return }
+        var sk: String? = null; var co: String? = null; var over = false
+        fun part(url: String, keep: (String) -> Unit) = text(url) { t ->
+            if (over) return@text
+            if (t == null) { over = true; done(url); return@text }
+            keep(t)
+            val s = sk; val m = co
+            if (s == null || m == null) return@text
+            over = true
+            try { dances[c.id] = Pair(DanceData.parse(s), CompositionStore(m)) } catch (e: Throwable) { done(e.message ?: url); return@text }
+            done(null)
+        }
+        part(c.skeletons) { sk = it }; part(c.compositions) { co = it }
+    }
+
+    /** from now on this course: `done(null)` once its dances are here; otherwise what could not be read, and the course
+     *  stays the one it was. The choice is remembered for the next visit. */
+    fun use(c: Course, done: (String?) -> Unit) = fetchCourse(c) { failed ->
+        if (failed == null) { val d = dances.getValue(c.id); course = c; data = d.first; store = d.second; Prefs.put(Courses.PREF, c.id) }
+        done(failed)
+    }
+
+    /** the other courses, quietly, so that choosing one changes the page at once */
+    fun fetchOtherCourses() { for (c in courses.all) fetchCourse(c) {} }
+
     /** read everything but the music, all at once. `onTracks`: the tracks are known (the music can start coming);
      *  `done(null)`: everything is read, otherwise what could not be */
     fun load(onTracks: () -> Unit, done: (String?) -> Unit) {
-        var sk: String? = null; var co: String? = null
+        var courseRead = false
         var tracksRead = false; var gridsLeft = -1; var songsRead = false
         var failed: String? = null; var finished = false
         fun check() {
             if (finished) return
             val f = failed
             if (f != null) { finished = true; done(f); return }
-            val s = sk; val c = co
-            if (s == null || c == null || !tracksRead || gridsLeft != 0 || !songsRead) return
+            if (!courseRead || !tracksRead || gridsLeft != 0 || !songsRead) return
             finished = true
-            try { data = DanceData.parse(s); store = CompositionStore(c) } catch (e: Throwable) { done(e.message ?: "the dance data"); return }
             restoreUserSongs { done(null) }
         }
-        text("dance/skeletons.json") { t -> if (t == null) failed = "dance/skeletons.json" else sk = t; check() }
-        text("dance/compositions.json") { t -> if (t == null) failed = "dance/compositions.json" else co = t; check() }
+        // the courses, then the dances of the one that was chosen last
+        text(Courses.FILE) { t ->
+            val cs = if (t == null) null else try { Courses.parse(t) } catch (e: Throwable) { null }
+            if (cs == null) { failed = Courses.FILE; check(); return@text }
+            courses = cs
+            use(cs.find(Prefs.str(Courses.PREF, ""))) { f -> if (f != null) failed = f else courseRead = true; check() }
+        }
         // the songs that can be added: the page works without the list
         text("dance/songs.json") { t -> known = if (t == null) emptyList() else try { KnownSong.parseAll(t) } catch (e: Throwable) { emptyList() }; songsRead = true; check() }
         text("dance/tracks.json") { t ->

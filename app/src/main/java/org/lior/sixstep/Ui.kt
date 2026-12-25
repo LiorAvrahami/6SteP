@@ -4,10 +4,18 @@ import android.app.Activity
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.graphics.drawable.RippleDrawable
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.LinearLayout
+import android.widget.PopupWindow
+import android.widget.TextView
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 /** The look of the user's layout draft (design/app_layout.free, 2026-10-28): flat pastel boxes with black outlines,
@@ -15,7 +23,6 @@ import androidx.core.view.WindowInsetsControllerCompat
 object Ui {
     val LAUNCHER_BG = Color.rgb(0xF7, 0xE6, 0xE8)
     val PAGE_BG = Color.rgb(0xF7, 0xD1, 0xD5)      // explore and the heart page
-    val TITLE = Color.rgb(0xF9, 0xE2, 0x97)        // the draft's FFDD00 at 35 % over the launcher's pink
     val DAILY = Color.rgb(0xBF, 0x81, 0x9E)
     val EXPLORE = Color.rgb(0xB4, 0xC7, 0xDC)
     val HEART = Color.rgb(0xFF, 0xA6, 0xA6)
@@ -53,6 +60,33 @@ object Ui {
         layers.setLayerInset(0, off, off, 0, 0)
         layers.setLayerInset(1, 0, 0, off, off)
         return if (ripple) RippleDrawable(ColorStateList.valueOf(0x33000000), layers, null) else layers
+    }
+
+    /** a list under `anchor`, in the look of a raised box: a line per choice, the one in force bold and in the colour `on`;
+     *  a tap on a line closes the list and picks it. `atEnd`: its right edge under the anchor's, otherwise its left edge. */
+    fun list(ctx: Context, anchor: View, widthDp: Float, lines: List<String>, chosen: Int, on: Int, textSp: Float, atEnd: Boolean, pick: (Int) -> Unit) {
+        fun px(v: Float) = dp(ctx, v).toInt()
+        val width = px(widthDp)
+        val column = LinearLayout(ctx)
+        column.orientation = LinearLayout.VERTICAL
+        column.setPadding(px(6f), px(6f), px(6f) + px(4f), px(6f) + px(4f))
+        column.background = raised(ctx, Color.WHITE, 14f, 4f, ripple = false)
+        val popup = PopupWindow(column, width, ViewGroup.LayoutParams.WRAP_CONTENT, true)
+        for ((i, line) in lines.withIndex()) {
+            val t = TextView(ctx)
+            t.text = line
+            t.textSize = textSp; t.setTextColor(Color.BLACK)
+            t.typeface = ResourcesCompat.getFont(ctx, if (i == chosen) R.font.inter_extrabold else R.font.inter_semibold)
+            t.gravity = Gravity.CENTER_VERTICAL; t.minHeight = px(48f); t.setPadding(px(14f), 0, px(14f), 0)
+            t.background = box(ctx, if (i == chosen) on else Color.WHITE, 0f, 9f)
+            t.setOnClickListener { popup.dismiss(); pick(i) }
+            val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            if (i > 0) lp.topMargin = px(4f)
+            column.addView(t, lp)
+        }
+        popup.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        popup.isOutsideTouchable = true
+        popup.showAsDropDown(anchor, if (atEnd) anchor.width - width else 0, px(6f))
     }
 
     /** the status and navigation bars in the page's colour, with dark icons */

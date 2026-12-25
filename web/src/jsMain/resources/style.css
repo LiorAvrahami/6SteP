@@ -54,7 +54,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* ---- the launcher (activity_main.xml) */
 .launcher { position: relative; height: 100%; background: var(--launcher); display: flex; padding: 16px; padding-left: calc(16px + var(--safe-l)); padding-right: calc(16px + var(--safe-r)); }
 .launcher .side { flex: 52 1 0; min-width: 0; display: flex; flex-direction: column; }
-.launcher .logo { flex: 0 0 64px; background: var(--title); font-weight: 800; font-size: calc(40px * var(--sp)); line-height: 1.25; display: flex; align-items: center; justify-content: center; }
+/* the course button and the title beside it, in the course's colour: the columns are those of the row at the bottom, so
+   that the button stands above the heart, as wide as it (four buttons there, or five with the full screen's) */
+.launcher .head { flex: 0 0 64px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.launcher.five .head { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.launcher .course { min-width: 0; display: flex; align-items: center; justify-content: center; padding: 0; background: var(--course, var(--title)); }
+.launcher .course img { flex: 0 0 auto; width: 38px; height: 38px; }
+.launcher .course .down { width: 18px; height: 18px; margin: 0 -3px 0 1px; }
+.launcher .logo { grid-column: 2 / -1; min-width: 0; background: var(--course, var(--title)); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
+.launcher .logo .app { font-weight: 800; font-size: min(calc(26px * var(--sp)), 34px); line-height: 1.15; }
+.launcher .logo .which { max-width: 100%; padding: 0 6px; font-weight: 600; font-size: min(calc(13px * var(--sp)), 17px); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.launcher .courses { position: absolute; left: calc(16px + var(--safe-l)); top: 86px; min-width: 240px; padding: 6px; background: #fff; border-radius: 14px; box-shadow: 4px 4px 0 #000; z-index: 6; display: flex; flex-direction: column; gap: 4px; }
+.launcher .courses button { min-height: 48px; padding: 0 18px 0 14px; border: 0; border-radius: 9px; background: #fff; font-weight: 600; font-size: calc(16px * var(--sp)); text-align: left; white-space: nowrap; }
+.launcher .courses button.on { background: var(--course, var(--title)); font-weight: 800; }
 .launcher .snippet { flex: 1 1 0; min-height: 0; margin-top: 12px; background: #fff; position: relative; overflow: hidden; }
 .launcher .snippet canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
 .launcher .snippet .cap { position: absolute; left: 6.7px; top: 8px; font-weight: 600; font-size: calc(12px * var(--sp)); line-height: 1.21; padding-top: var(--pad); color: #777; }
@@ -93,6 +105,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .explore .thumb { position: absolute; right: var(--safe-r); top: 0; width: 6px; height: 40px; border-radius: 3px; background: #A0787A; pointer-events: none; }
 .gline { display: flex; align-items: center; }
 .gline .space { flex: 1 1 auto; }
+.gline .which { flex: 0 1 auto; min-width: 0; margin: 0 12px; padding: calc(4px + var(--pad)) 10px 4px; border: 1.5px solid #000; border-radius: 6px; font-weight: 800; font-size: calc(14px * var(--sp)); line-height: 1.21; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ghead { display: flex; align-items: center; background: none; border: 0; padding: 16px 12px 10px 0; font-weight: 800; font-size: calc(30px * var(--sp)); line-height: 1.21; text-align: left; white-space: nowrap; }
 .ghead > span:first-child { padding-top: var(--pad); }
 .ghead .tri { flex: 0 0 auto; width: 22px; height: 22px; margin-left: 12px; background: #000; clip-path: polygon(12.5% 20.8%, 87.5% 20.8%, 50% 83.3%); }
@@ -102,6 +115,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .row .name { flex: 1 1 0; min-width: 0; background: var(--row); border: 1px solid var(--row-edge); border-radius: 10px 0 0 10px; padding: 0 16px 0 20px; display: flex; align-items: center; cursor: pointer; }
 .row .col { flex: 1 1 0; min-width: 0; }
 .row .t { font-weight: 600; font-size: calc(20px * var(--sp)); line-height: 1.21; padding-top: var(--pad); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.row .t.two { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }   /* one version, no pills under it: room for a long name */
+.row .t .draft { margin-left: 8px; font-size: calc(13px * var(--sp)); color: #5C4448; }
 .row .f { margin-top: 4px; font-weight: 600; font-size: calc(13px * var(--sp)); line-height: 1.21; padding-top: var(--pad); color: #5C4448; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .row .pills { display: flex; gap: 6px; margin-top: 7px; }
 .pill { flex: 0 0 auto; display: flex; align-items: center; min-height: 44px; padding: 0 12px 0 11px; border: 1.5px solid #000; border-radius: 22px; background: transparent; color: #000; font-weight: 800; font-size: calc(12px * var(--sp)); line-height: 1.15; text-align: left; white-space: nowrap; }
