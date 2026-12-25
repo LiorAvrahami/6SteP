@@ -130,7 +130,7 @@ previous one, so the composer picks the variant itself and refuses a sequence th
 ## The rules and how they are checked (`check.py`)
 
 1. A weighted foot never moves or rotates: by construction (a step moves only the stepping foot). So one who stands still while only the partner turns into or out of hand to hand
-   keeps the foot as it is, 30 degrees off what the position says, until the next step; `check.py` allows that (`STAYED_TOL_DEG`).
+   keeps the foot as it is, 30 degrees off what the position says, until the next step (the user, asked about exactly this on 2026-12-25: "Leader foot stays"); `check.py` allows that (`STAYED_TOL_DEG`).
 2. A dancer's two feet are never more than 70 cm apart: checked at every count.
 3. The shoe outlines of the two dancers (`shoe.py`) stay at least 4 cm apart (`model.MIN_GAP`): checked at every count with
    `shoe.gap`. User 2026-10-19; until then 20 cm circles on the foot centres, which forbade the 4 cm side gap.

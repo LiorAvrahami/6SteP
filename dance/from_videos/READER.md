@@ -151,7 +151,7 @@ is on the `&`, never on a beat of its own, also on the last one (`6&`: it swings
 - **Half a turn on the spot**: the new foot lands behind the standing one, heel to heel, pointing the other way: he stands on L (0, 0, 0) and turns onto R (0, -26, 180); she the same on her side. So the
   next half turn brings him back to (0, 0), and nobody drifts.
 - Kicks hand to hand, both on the same foot, from `hand_to_hand` (a teacher's drawing keeps these places every time). **The leg with the weight is turned 30 degrees towards the partner, the kicks go straight on** (the user: "the kick itself
-  is still in the same direction, just the leg with weight is rotated"): every step that lands hand to hand has it, left foot +30, right foot -30. One who does not turn has no step there, so that foot stays as it was.
+  is still in the same direction, just the leg with weight is rotated"): every step that lands hand to hand has it, left foot +30, right foot -30. One who does not turn has no step there, so that foot stays as it was (the user's decision: "Leader foot stays").
 
   | | he stands on | his free foot behind / in front | she stands on | her free foot behind / in front |
   |---|---|---|---|---|
