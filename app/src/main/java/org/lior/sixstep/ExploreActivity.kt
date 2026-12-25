@@ -125,6 +125,7 @@ class ExploreActivity : AppCompatActivity() {
                 p.text = label; p.textSize = 12f; p.typeface = ResourcesCompat.getFont(this, R.font.inter_extrabold)
                 p.gravity = Gravity.CENTER_VERTICAL; p.minHeight = dp(44f); p.setPadding(dp(11f), 0, dp(12f), 0)
                 p.setLineSpacing(0f, 0.95f); p.compoundDrawablePadding = dp(5f); p.isClickable = true
+                p.maxLines = 2   // also while the pills are measured in a row too narrow for them, so that it is never higher than it ends up
                 p.setOnClickListener { pick(i) }
                 val lp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 if (i > 0) lp.marginStart = dp(6f)
