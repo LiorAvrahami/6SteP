@@ -24,7 +24,8 @@ hides, and never take the mirror's people for the couple, nor the students in it
 2. Every danced stretch at 6 to 8 stills a second, enlarged on the couple. Who leads? In closed hold his right hand lies on her back and his left hand
    holds her right. Say what each wears, the shoes above all.
 3. **The feet, before any count and any name.** Go through every danced stretch once more with `look.py EVENT --from .. --to .. --view A --box "..." --strip`: 12 stills a second, the box close
-   round the four feet and following them, about 2.6 s on a sheet, the other view too where feet are hidden. Write into `EVENT/watch/feet.json` when each foot leaves the floor and
+   round the four feet and following them, about 2 s on a sheet, the other view too where feet are hidden. Where it is quick or you are not sure whether a foot touches the floor: `--fps 24 --cols 5`, one dancer's feet alone. The two phones' clocks may be up to
+   0.07 s apart: take the seconds from view A where you can. Write into `EVENT/watch/feet.json` when each foot leaves the floor and
    when it is down again, where a kick is at its furthest, when both are in the air, and when only the weight goes over (`feet.py`'s first lines show the form). Then `python3 KIT/dance/from_videos/feet.py EVENT/watch/feet.json`
    says which of it were steps, touches and kicks, and on which beat. You never call anything a step or a touch yourself.
    - **What you did not see leave the floor did not move.** Feet need not take turns: in the Charleston the left one touches behind and steps forward, twice in a row, while the right one stands still all the time.
@@ -38,7 +39,7 @@ hides, and never take the mirror's people for the couple, nor the students in it
    - An `&` is for the middle of a triple step (3 3& 4) and for the kick of a kick step (kick on 3&, step on 4). In five weeks of Charleston nobody ever **stepped** on one.
    - A leg that only swings back on its way to the next kick is no thing of its own, and never a beat: `not_steps`, with its `&`.
 5. **Cut the dancing into elements.**
-   - **Where one starts:** with a touch or a step **back**, as good as always of his left foot (her right). That is beat 1. In Lindy Hop it is the rock step (1 and 2); in the Charleston
+   - **Where one starts:** with a touch or a step **back**, as good as always of his left foot (her right); where both dance on the same foot (hand to hand), of the right foot of both; now and then one of them touches while the other steps. That is beat 1. In Lindy Hop it is the rock step (1 and 2); in the Charleston
      touch back, step forward. So a touch or a step back at the end of a figure is not its end: it is the first beat of the next one. Only where no such step is danced does something else come first
      (hand to hand Charleston: the kick); say so in `choices`.
    - **Where one ends:** where its movement is complete and the next one can begin. Never after a number of counts: Charleston figures have 2 to 9 beats, many have 3.

@@ -8,7 +8,7 @@ that minus "minus"; you never need it.
     python look.py EVENT --times 12.30,12.71 --names 1,2 --view A     # chosen moments of one view, named (the counts)
     python look.py EVENT --from 12 --to 15 --fps 8 --view A --box 0.38,0.62,0.30,0.32         # enlarged: a part of the picture
     ... --box "12:0.30,0.62,0.3,0.32 15:0.45,0.60,0.3,0.32"           # the same, gliding from one place to another as they move
-    python look.py EVENT --from 13 --to 15.6 --view A --box "..." --strip --beat 13.42,0.627     # the feet, close: 12 stills a second, 8 in a row, each with its beat
+    python look.py EVENT --from 40 --to 42 --view A --box "..." --strip --beat 100.00,0.5       # the feet, close: 12 stills a second, 7 in a row, each with its beat
     options: --cols N  --rows N (stills per sheet)  --px W (width of one still)  --ruler (the video's own pixels along the edges)
              --out DIR (default EVENT/sheets)  --name PREFIX
 
@@ -88,10 +88,10 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('event'); ap.add_argument('--from', dest='a', type=float); ap.add_argument('--to', dest='b', type=float)
     ap.add_argument('--fps', type=float, default=2); ap.add_argument('--times'); ap.add_argument('--names'); ap.add_argument('--view', default='')
     ap.add_argument('--box', action='append', default=[]); ap.add_argument('--cols', type=int); ap.add_argument('--rows', type=int); ap.add_argument('--px', type=int)
-    ap.add_argument('--strip', action='store_true', help='the feet, close: 12 stills a second, 8 in a row'); ap.add_argument('--beat', help='the second of the dancers\' beat 1, seconds a beat: 13.42,0.627')
+    ap.add_argument('--strip', action='store_true', help='the feet, close: 12 stills a second, 7 in a row'); ap.add_argument('--beat', help='the second of the dancers\' beat 1, seconds a beat: 100.00,0.5')
     ap.add_argument('--ruler', action='store_true'); ap.add_argument('--out'); ap.add_argument('--name', default='s')
     o = ap.parse_args(); e = event(o.event); views = [v for v in e['views'] if not o.view or v in o.view]
-    if o.strip: o.fps = 12 if o.fps == 2 else o.fps; o.cols = o.cols or 8
+    if o.strip: o.fps = 12 if o.fps == 2 else o.fps; o.cols = o.cols or 7
     beat = [float(x) for x in o.beat.split(',')] if o.beat else None
     if o.times: times = [float(x) for x in o.times.split(',')]
     else:

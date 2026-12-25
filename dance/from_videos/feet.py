@@ -1,15 +1,17 @@
 """What was seen of the feet, and what follows from it: the watcher writes down only which foot leaves the floor and when it is down again;
 this says which of it were steps, which touches and kicks, and on which beat.
 
-    python dance/from_videos/feet.py EVENT/watch/feet.json [--beat 13.42,0.627] [--counts]
+    python dance/from_videos/feet.py EVENT/watch/feet.json [--beat 100.00,0.5] [--counts]
 
-    {"beat": [13.42, 0.627],                    the second of a beat 1, seconds a beat (or --beat; without either it is found from the landings)
-     "leader":   [[13.10, "L", "up"], [13.36, "L", "down", "back"], [13.65, "L", "up"], [14.02, "L", "down", "forward"], [14.20, "R", "up"],
-                  [14.66, "R", "out", "forward"], [15.27, "R", "down", "half turn right"], ...],
-     "follower": [...]}
+    {"beat": [100.0, 0.5],                      the second of a beat 1, seconds a beat (or --beat; without either it is found from the landings)
+     "leader":   [[99.80, "L", "up"], [100.02, "L", "down", "back"], [100.30, "R", "up"], [100.49, "R", "down", "in place"], [100.75, "L", "up"],
+                  [101.01, "L", "out", "to the side"], ...],                     (made up; no dance goes like this)
+     "follower": [...], "doubts": ["his feet are hidden from 103.1 to 104.0", ...]}
 
 up: the foot leaves the floor (or starts to slide). down: it is on the floor again. out: the far point of a kick. Both feet at once, a jump: "B".
-weight: the body goes over onto a foot that stays where it is: the other one gets light, its leg stretches ([49.17, "L", "weight"]).
+weight: the body goes over onto a foot that stays where it is: the other one gets light, its leg stretches ([107.0, "L", "weight"]). A foot that only lies on the
+floor before a jump, the weight on the other one: [105.9, "R", "down", "light beside L"].
+More than two seconds without a row: the dance was not watched there, and what comes after begins anew.
 
 Why (2026-12-25): the readers had written "step back, and quickly in place, step" at the start of nearly every figure of two Charleston weeks, because feet
 take turns and the left one moved twice. The right one had never left the floor: the first was a touch. So nobody calls anything a step any more. A foot that
@@ -17,17 +19,21 @@ is put down is a STEP when the other foot moves next, and a TOUCH when it moves 
 
 FAULT: impossible as written (a foot goes up twice, or while the other one is in the air). LOOK: possible, but look again at 12 stills a second
 (look.py --strip): a step half way between two beats, two steps in quick succession, a landing beside the beat, a beat on which one of the two does nothing."""
-import cmath, json, math, os, sys
+import cmath, json, math, os, re, sys
 
 OTHER = {'L': 'R', 'R': 'L'}
+GAP = 2.0      # seconds without a row: the end of a stretch
 WHO = {'leader': 'he', 'follower': 'she'}
 
 
 def things(rows):
     """[(second, foot, step | touch | kick | jump | weight, where)] of one dancer, and what is wrong with the rows"""
-    rows = sorted(([*r, ''][:4] if len(r) < 4 else r[:4] for r in rows), key=lambda r: r[0]); out, bad, air = [], [], set()
+    rows = sorted(([*r, ''][:4] if len(r) < 4 else r[:4] for r in rows), key=lambda r: r[0]); out, bad, air, fresh = [], [], set(), {'L', 'R'}
     for i, (t, foot, does, where) in enumerate(rows):
         feet = {'L', 'R'} if foot == 'B' else {foot}
+        if i and t - rows[i - 1][0] > GAP: air, fresh = set(), {'L', 'R'}      # another stretch: nobody saw what the feet did before it
+        if fresh & feet and does in ('down', 'out'): air |= fresh & feet      # its first row: it was in the air when the watching began
+        fresh -= feet
         if does == 'up':
             if feet & air: bad.append(f'{t:.2f}: {foot} goes up, but it is in the air already')
             elif foot != 'B' and OTHER[foot] in air: bad.append(f'{t:.2f}: {foot} goes up while {OTHER[foot]} is in the air (a jump of both feet is "B")')
@@ -41,9 +47,12 @@ def things(rows):
         if not feet <= air: bad.append(f'{t:.2f}: {foot} comes down, but nobody saw it leave the floor: did it move at all?')
         air -= feet
         if foot == 'B': out.append((t, 'B', 'jump', where)); continue
-        nx = next(((f, d) for _, f, d, _ in rows[i + 1:] if d in ('up', 'weight')), None)      # who moves next says where the weight was
-        out.append((t, foot, 'step' if nx is None or nx == (foot, 'weight') or (nx[1] == 'up' and nx[0] != foot) else 'touch', where))
+        nx = next(((f, d) for u, f, d, _ in rows[i + 1:] if d in ('up', 'weight') and u - t <= GAP), None)      # who moves next says where the weight was
+        out.append((t, foot, 'touch' if re.search(r'\blight\b', where) or nx == (foot, 'up') else 'step', where))
     return out, bad
+
+
+landings = lambda seen: sorted({t for rows in seen.values() for t, _, does, _ in rows if does != 'kick'})
 
 
 def fit(seconds):
@@ -58,13 +67,23 @@ def fit(seconds):
     return t0, spb
 
 
+def follow(seconds, t0, spb):
+    """beats are even, but music drags and pushes a little: the beat at every second, going along with the landings near it"""
+    knots, late = [], 0.0
+    for t in seconds:
+        off = (t - late - t0) / spb; off = (off - round(off)) * spb
+        if abs(off) < 0.25 * spb: late += 0.12 * off
+        knots.append((t, late))
+    return lambda t: (t - t0 - next((l for s, l in reversed(knots) if s <= t), 0.0)) / spb
+
+
 def on_beats(seen, t0, spb):
     """{dancer: [(beat, half?, how far beside it in beats, second, foot, does, where)]}: beats are counted from 1 at t0"""
-    out = {}
+    out = {}; beat = follow(landings(seen), t0, spb)
     for who, rows in seen.items():
         out[who] = []
         for t, foot, does, where in rows:
-            at = (t - t0) / spb; k = round(at * 2) / 2; whole = int(k // 1); out[who].append((whole + 1, k != whole, at - k, t, foot, does, where))
+            at = beat(t); k = round(at * 2) / 2; whole = int(k // 1); out[who].append((whole + 1, k != whole, at - k, t, foot, does, where))
     return out
 
 
@@ -77,8 +96,8 @@ def looks(table, spb):
             if does == 'step' and h: out.append(f'{t:.2f} {he}: a step with {foot} on {b}&. Look again: is that foot off the floor before it, and the other one after it?')
             elif does != 'kick' and abs(off) > 0.2: out.append(f'{t:.2f} {he}: {foot} lands {abs(off) * spb:.2f} s {"after" if off > 0 else "before"} the beat')
             if nx and does == nx[5] == 'step' and nx[3] - t < 0.7 * spb: out.append(f'{t:.2f} {he}: two steps within {nx[3] - t:.2f} s')
-        beats = {b for b, h, *_ in rows if not h}
-        gone = [b for b in range(min(beats), max(beats) + 1) if b not in beats] if beats else []
+        beats = sorted({b for b, h, *_ in rows if not h}); wide = GAP / spb + 1
+        gone = [b for a, c in zip(beats, beats[1:]) if c - a <= wide for b in range(a + 1, c)]
         if gone: out.append(f'{he}: nothing on beat {", ".join(map(str, gone))}: a hold, or not seen?')
     return out
 
@@ -91,7 +110,7 @@ def main():
     for who in WHO:
         seen[who], wrong = things(log.get(who, [])); bad += [f'{WHO[who]}: {x}' for x in wrong]
     beat = [float(x) for x in opt['--beat'].split(',')] if '--beat' in opt else log.get('beat')
-    t0, spb = beat or fit(sorted({t for rows in seen.values() for t, _, does, _ in rows if does != 'kick'}))
+    t0, spb = beat or fit(landings(seen))
     print(f'beat 1 at {t0:.2f}, a beat lasts {spb:.3f} s ({60 / spb:.0f} a minute)'); table = on_beats(seen, t0, spb)
     keys = sorted({(b, h) for rows in table.values() for b, h, *_ in rows})
     said = lambda who, k: ' + '.join(f'{foot} {does}{" " + where if where else ""}' for b, h, _o, _t, foot, does, where in table[who] if (b, h) == k)
