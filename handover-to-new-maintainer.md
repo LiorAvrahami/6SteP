@@ -308,6 +308,10 @@ commit (there is no diff step any more: the editor's file is the only version). 
   (`DanceFloorTest`: no foot moves during it, the weights alternate, and at the hand-over nothing jumps: 0.01 cm at
   most over every part of the shipped compositions). A part nearer the beginning is entered as before v66: 2 beats
   ahead, in the composition's own last steps.
+  **In the Charleston the lead-in is its basic** (v93; the user, 2026-12-26: "when I go back you add triple steps. you should add a basic back and forward touch step. and write the next element while the touch step is going on"): `courses.json`
+  names it (`"lead_in"`), `basicInto` has each dancer do its four beats from where the part begins, on the foot with the weight and the way the dancer faces there: side by side it is the basic itself; hand to hand, face to face and apart they
+  do it on the spot (the step lands where the foot came from, the touch in front as far ahead as there is room). It starts one beat earlier than the triple steps, so that the first touch is seen going back, and the part's name is written all
+  through it; on a phone its box takes a third of the floor, so the camera keeps the feet below it for that time (`Scene.clear`, in `Floor.kt` and `FloorView.kt`). The Lindy Hop courses keep their two triple steps and the name in the last two beats: the user spoke of the Charleston only.
   *History, so that nobody builds it again:* v66 to v68 had two rock triple triples instead (the user's first idea,
   2026-11-19: "start by adding twice rock triple triple in place"): composed on their own from the part's start
   position, moved and turned onto the part's place, each foot's last step bent to where the composition has it. The
@@ -322,7 +326,7 @@ commit (there is no diff step any more: the editor's file is the only version). 
   straight there, without a lead-in (the user, 2026-11-20). Elements and building blocks, which loop, jump as before
   (a guess: the user spoke of compositions). **The lead-in can be switched off** (user 2026-11-21: "make this
   feature toggleable in the settings so that it's possible to disable it"; v68): the first switch of the settings
-  page, "After a swipe while playing: two triple steps in place before the part" (the maintainer's words), on unless
+  page, "After a swipe while playing: two triple steps before the part, in the Charleston a basic" (the maintainer's words), on unless
   switched off (`lead_in` in the preferences; `FloorHost.leadIn`, which the floor asks at every swipe). Off, a swipe
   is what it was before v66 (`skipStraight`, which is also what elements and building blocks always do): it lands 2
   beats before the part, in the composition's own last steps, with the part's name up at once. The switch is first
@@ -338,7 +342,7 @@ commit (there is no diff step any more: the editor's file is the only version). 
   a swipe or a tap on a step while playing starts afresh there too, and shows the part's name without reading it aloud
   (the music does not dip under the voice: user 2026-10-28). A stop's arrows are drawn over the shoes, darker, outlined
   in black. Elements and building blocks loop: chained to about 1200 beats when they close on themselves
-  (`chainedLoop`), otherwise from the start position again after 2 beats (an even period keeps the music's bars). The
+  (`chainedLoop`), or goes on as a shorter version of itself (`goesOn`, v93: the kick throughs, with their touch step only once), otherwise from the start position again after 2 beats (an even period keeps the music's bars). The
   daily exercise opens playing; everything else opens standing on its first step, the bars away (since v72; with them shown until then). The system bars are hidden on the floor.
 - **The course button** (since v87; the user, 2026-12-25: "at the top left where it's written 6-step, make that smaller. And
   in the corner, the top left corner, add some icon that denotes selecting between the different courses"): section 12.
@@ -1101,9 +1105,13 @@ and what elements don't really interest us, and I can give them names."
   maintainer's guess: kick the dog 4, its turn 4, kick throughs 6, side to side 8, spin 4, side to side into side by side 3, spin into side by side 3, jump and hallelujahs 3, Jockey 10, cutoff 6, send out and bring back 4, break away and boogie 4.
   The course has a quick recap of its own since then: every element once.
 - **Their fourth round** (the same day, after dancing the exercise in the app; v91): break away and boogie out of the daily exercise; no `&` in kicks; kick throughs from the touch back; both side to sides from the left foot, the second one 6 beats long and into side by side as
-  they described it count by count; the bring back's right foot in front and far out to the right, a quarter turned to the left, so that the left one goes "just down in the figure" with half a turn to the left (corrected once more by a drawing of theirs, v92; in the class video she turns to the right there); face to face a foot's length apart (Charleston only);
-  the hallelujahs removed, the spins and the jump set aside ("I will fix them later"); two compositions a course, no lesson dances. Kick throughs has 8 beats: the last kick and step are the maintainer's, so that it ends with the left foot free and can be repeated.
+  they described it count by count; the bring back's right foot in front and far out to the right, a quarter turned to the left, so that the left one goes "just down in the figure" with half a turn to the left (corrected once more by a drawing of theirs, v92, and the turn in the fifth round); face to face a foot's length apart (Charleston only);
+  the hallelujahs removed, the spins and the jump set aside ("I will fix them later"); two compositions a course, no lesson dances. Kick throughs had 8 beats: the last kick and step were the maintainer's.
   `hand_to_hand` is the one with the left sides together since then (they start there and call it that), `reversed_hand_to_hand` the other one. The exercise: basic 5, kick the dog, its turn, kick throughs, Jockey, cutoff, send out and bring back 8 each, side to side 6, side to side into side by side 5.
+- **Their fifth round** (2026-12-26, v93), five messages while they danced with the app: the follower's right foot went up for a moment at the start of the basic (a curve that belonged to the figure before: `"leave"`, `dance/README.md`); after a swipe a basic instead of the
+  triple steps, with the next element's name written all the while (section 6); no touch step between two kick throughs (two versions: 6 beats from the left foot, 4 from the right one; 8 in a row are 34 beats); in the annotations the side to side in hand to hand is
+  called **"hand to hand"**, and the one that ends side by side "hand to hand to side by side" (`say:` lines in the two dances; the element keeps its name); the bring back turns to the right, like their Lindy Hop one, in three steps on three beats.
+  The exercise is still 360 beats: basic 5, kick the dog, its turn, kick throughs, hand to hand 8 each, hand to hand to side by side 7, Jockey, cutoff, send out and bring back 8 each.
 - **How the user sees the Charleston:** a side to side is **2 beats**, kick and step, and leads from one place into another: side by side or hand to hand, each also reversed. Whoever turns steps, whoever stays only touches: so from each
   place it leads into two others, 8 in all, and "they do need to all be building blocks (all the legal transitions)", while "just a few combinations need to be elements". `kick throughs` and the two longer `side to side` are made of them (a test in
   `EngineTest` holds them together). Two of the eight (side by side into reversed hand to hand and back) are not danced in the classes: they follow the rule.

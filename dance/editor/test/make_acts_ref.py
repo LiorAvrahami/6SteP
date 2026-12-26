@@ -72,11 +72,13 @@ WAYS = [('1', 'R', 20, 40, 0, 'kick', [[17, -8]]), ('2', 'R', 0, -26, 150, None,
 TURNS += [{'name': 'test hand kick and turn', 'start_state': 'test_hand_to_hand', 'end_state': 'test_hand_to_hand', 'beats': 4, 'leader_free_start': 'R', 'follower_free_start': 'R', 'hands': [], 'winding': True,
            'steps': [{'count': c, 'dancer': who, 'foot': f, 'x': cx + m * x, 'y': cy + m * y, 'heading': ph + h, **({'kind': kind} if kind else {}), **({'via': [[cx + m * a, cy + m * b] for a, b in via]} if via else {})}
                      for c, f, x, y, h, kind, via in WAYS for who, m, cx, cy, ph in (('L', 1, 0, 0, 0), ('F', -1, 54, -26, 180))]}]
-# he rests with a foot ahead, she with one across the other: loose feet, so the next figure begins as if both stood beside
+# he rests with a foot ahead, she with one across the other: loose feet, so the next figure begins as if both stood beside. And both say how the free
+# foot gets out of there ("leave"): only the next figure's first move goes that way, not this one's own first move from the start position
 ELEMENTS += [element('test loose', [('1', 'L', 0, -20, 'touch'), ('2', 'L', 0, 14, None), ('3', 'R', 20, 0, None)])]
 for s in ELEMENTS[-1]['steps']:
     if s['count'] == '2': s['note'] = 'loose'
     if s['count'] == '2' and s['dancer'] == 'F': s.update(x=26, y=27, heading=90)
+ELEMENTS[-1]['leave'] = {'L': [[-6, 4]], 'F': [[50, 24], [58, 6]]}
 ELEMENTS += TURNS
 
 def main():

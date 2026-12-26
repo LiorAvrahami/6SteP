@@ -58,6 +58,8 @@ with `courses.build`), so its own elements, compositions, daily exercise and qui
 - **Set aside:** figures that are broken lie in a drafts folder whose `routine.json` says `"aside": true` (`from_videos/drafts/aside_charleston/`: the two spins and the jump, "I will fix them later"): the editor lists them, the app does not have them.
 - **The daily exercise** of a course is its composition with "exercise" in the name; the quick recap is made from it when the course has none (the Charleston has its own since its exercise repeats every element). The Charleston's
   is 360 beats, "3 minutes on 120 BPM", and starts with the Basic Charleston five times (the user, 2026-12-25; a test in `EngineTest` holds both).
+- **The way into a part after a swipe** while a composition plays is two triple steps on the spot, unless the course names an element for it: `"lead_in"` in `courses.json` (the Charleston: its basic; the user, 2026-12-26). It has to last four beats and to end as it
+  begins; `courses.lead_in` follows a new name and refuses anything else, and `DanceFloor.basicInto` dances it from wherever the two stand.
 - **A new course** is a new line in `courses.json`. After any change: `python dance/test_courses.py`, `python tools/make_assets.py`, `python tools/check_engine.py`.
 
 ## Elements (2026-10-18; set aside 2026-10-25)
@@ -120,6 +122,9 @@ previous one, so the composer picks the variant itself and refuses a sequence th
   hand Charleston both begin with the same foot (`follower_free_start`). The end position goes by the foot that carries the weight.
   **On its way into a kick or a touch the foot turns early**, near the standing one, and out of a kick late (`render.turned`, `Timeline.turned`, the editor's `turned`; other steps turn evenly along the way): so a kick needs no `&` for the turn,
   and two legs that kick between the partners do not sweep across each other. `via` leads the foot round the standing one.
+- **The way out of a figure** (since 2026-12-26): `"leave": {"L": [[x, y], ...], "F": [[x, y], ...]}` on an element: the points that a dancer's free foot passes on its first move of the *next* element, in this element's own
+  frame. For a figure that leaves a foot behind the other one (half a turn on the spot, the cutoff). The first step of a figure has no `via` for that: danced from the start position the foot would make the detour there too (the user: "for a brief second
+  the follower right leg goes up at first"). The composers put it in front of the step's own `via` (`model.compose`, `Composer.compose`, where a step's `out` says how many of its points these are); `joins.py` finds the figures that need one.
   Drawn, in the videos, the editor and the app alike: a touch is the shoe's outline with a dot, and a ring spreads from it on the
   count; a kick is a white shoe a little larger, with a shadow. One set of rules in `model.py`, the editor's page and the shared engine
   (`DanceData.kt`, `Timeline.kt`), held together by `editor/test/acts_ref.json`.

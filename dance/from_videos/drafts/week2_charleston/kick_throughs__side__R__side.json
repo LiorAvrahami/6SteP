@@ -1,0 +1,167 @@
+{
+ "name": "kick throughs",
+ "start_state": "side",
+ "end_state": "side",
+ "beats": 4,
+ "leader_free_start": "R",
+ "leave": {
+  "L": [
+   [
+    12,
+    -20
+   ]
+  ],
+  "F": [
+   [
+    42,
+    -20
+   ]
+  ]
+ },
+ "source": "new04 11-14, 38-41",
+ "notes": "And on, without a touch step in between (the user, 2026-12-26: \"there shouldn't be a touch step between every two kick throughs\"): kick through right, step with half a turn, kick through left, step back round.",
+ "hands": [],
+ "steps": [
+  {
+   "count": "1",
+   "dancer": "L",
+   "foot": "R",
+   "x": -25,
+   "y": 30,
+   "heading": -45,
+   "kind": "kick",
+   "via": [
+    [
+     10,
+     15
+    ]
+   ]
+  },
+  {
+   "count": "1",
+   "dancer": "F",
+   "foot": "L",
+   "x": 79,
+   "y": 30,
+   "heading": 45,
+   "kind": "kick",
+   "via": [
+    [
+     44,
+     15
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -26,
+   "heading": 180,
+   "via": [
+    [
+     13,
+     19
+    ],
+    [
+     11,
+     -22
+    ]
+   ]
+  },
+  {
+   "count": "2",
+   "dancer": "F",
+   "foot": "L",
+   "x": 54,
+   "y": -26,
+   "heading": -180,
+   "via": [
+    [
+     41,
+     19
+    ],
+    [
+     43,
+     -22
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "L",
+   "foot": "L",
+   "x": -25,
+   "y": -56,
+   "heading": 225,
+   "kind": "kick",
+   "via": [
+    [
+     11,
+     -3
+    ],
+    [
+     11,
+     -39
+    ]
+   ]
+  },
+  {
+   "count": "3",
+   "dancer": "F",
+   "foot": "R",
+   "x": 79,
+   "y": -56,
+   "heading": -225,
+   "kind": "kick",
+   "via": [
+    [
+     43,
+     -3
+    ],
+    [
+     43,
+     -39
+    ]
+   ]
+  },
+  {
+   "count": "4",
+   "dancer": "L",
+   "foot": "L",
+   "x": 0,
+   "y": 0,
+   "heading": 0,
+   "via": [
+    [
+     13,
+     -45
+    ],
+    [
+     11,
+     -4
+    ]
+   ]
+  },
+  {
+   "count": "4",
+   "dancer": "F",
+   "foot": "R",
+   "x": 54,
+   "y": 0,
+   "heading": 0,
+   "via": [
+    [
+     41,
+     -45
+    ],
+    [
+     43,
+     -4
+    ]
+   ]
+  }
+ ],
+ "winding": true
+}

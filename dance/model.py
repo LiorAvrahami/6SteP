@@ -447,9 +447,10 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
     hands = list(data['states'][start_state].get('hands', []))
     t = 0.0
     steps, elements, danced = [], [], []
+    leave = {}      # dancer -> the points that his free foot passes when it leaves the element before (its "leave"), in the world
 
     def add(elem, name, is_filler, group=None, end_options=None, pinned=None):
-        nonlocal frame, free, state, t, hands
+        nonlocal frame, free, state, t, hands, leave
         begins, ends_ = free_start(elem), element_free_feet_end(elem); danced.append(elem)
         and_at = elem.get('and', swing)   # where its "&" falls: at the music's swing, or where the element says (half way, for the Charleston's legs that swing back)
         elements.append({'name': name, 'start': t, 'beats': elem['beats'], 'and': and_at, 'start_state': state, 'end_state': elem['end_state'],
@@ -467,6 +468,7 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
         wind = {k: 360.0 * round((last_h[k] - (frame.h + st[k][2])) / 360.0) for k in last_h}
         for d in 'LF':   # a foot left behind by half a turn follows the way its dancer turned, not the other way round
             if left_behind(cur, free, d, st, acts): wind[f'{d}.{free[d]}'] = wind[f'{d}.{OTHER[free[d]]}']
+        moved = set()
         for s in elem['steps']:
             c = str(s['count'])
             if c in hand_changes and c not in seen:
@@ -475,10 +477,15 @@ def compose(data, sequence, start_state='side', swing=DEFAULT_SWING, leader_free
             k_ = f"{s['dancer']}.{s['foot']}"
             wh += wind[k_]
             via = [list(frame.apply((v[0], v[1], 0.0))[:2]) for v in (s.get('via') or [])]   # the path's anchors, in the world
+            # the first move of a dancer's free foot leaves the place where the element before left it: round the standing foot, where that one says so.
+            # So an element's own first step needs no detour, and from the start position the foot goes straight (the user, 2026-12-26)
+            if s['dancer'] not in moved and free[s['dancer']] == s['foot']: via = leave.get(s['dancer'], []) + via
+            moved.add(s['dancer'])
             last_h[k_] = wh; cur[k_] = [wx, wy, wh]; acts[k_] = (LOOSE if s.get('note') == LOOSE else None) if takes_weight(s) else s['kind']
             steps.append({'t': t + count_time(c, and_at) - base, 'count': c, 'dancer': s['dancer'], 'foot': s['foot'],
                           'x': wx, 'y': wy, 'heading': wh, 'element': len(elements) - 1,
                           'exempt': bool(s.get('exempt')), 'hands': list(hands), 'filler': is_filler, 'kind': s.get('kind') or None, 'via': via, **({'note': s['note']} if s.get('note') else {})})
+        leave = {d: [list(frame.apply((p[0], p[1], 0.0))[:2]) for p in way] for d, way in (elem.get('leave') or {}).items()}
         ef = element_end_frame(elem, st, state_feet(data, elem['end_state']) if elem['end_state'] in data['states'] else None)
         frame = Frame(*frame.apply((ef.x, ef.y, ef.h)))   # only a fallback for the next join (see couple_frame)
         free = ends_

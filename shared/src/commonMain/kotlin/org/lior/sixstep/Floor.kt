@@ -25,7 +25,10 @@ class Scene(
     val banner: String? = null,
     val titleColor: Int? = null,
     val acts: Map<String, FootAct> = emptyMap(),   // the feet that touch or kick (Timeline.actsAt)
-    val does: Map<Char, String> = emptyMap()       // at a stop: who touches, kicks or jumps on its count (Timeline.wordsAt)
+    val does: Map<Char, String> = emptyMap(),      // at a stop: who touches, kicks or jumps on its count (Timeline.wordsAt)
+    /** given while an annotation stays and they dance on: where their feet will be a moment later. The camera keeps them out from under the annotation's
+     *  box then; there is little room, so it follows them all the time, with narrow margins, and has these places in view as well (it runs behind the feet) */
+    val clear: Map<String, Placement>? = null
 ) {
     /** the words under the count and their colours: one word when both dancers do the same, else each in the dancer's colour */
     fun doing(): List<Pair<String, Int>> = when {
@@ -359,7 +362,8 @@ class FeetPainter(private val density: Double) {
  *  The camera (user 2026-10-19): the feet of a couple standing side by side fill about half the screen width; when the
  *  feet's bounding box gets close to an edge the view glides to centre it; when the box is too big for the screen the
  *  view zooms out just enough, and zooms back in once the box is small again. The part of the floor under the dance
- *  floor's bars (insetTop, insetBottom) does not count: the dancers stay between the bars.
+ *  floor's bars (insetTop, insetBottom) does not count: the dancers stay between the bars. Nor does the part above the lower
+ *  end of an annotation that stays while they dance (Scene.clear: the Charleston's basic after a swipe, user 2026-12-26).
  *
  *  It knows nothing of the screen it is on: the front tells it the size, gives it the scene and the time, and has it draw
  *  on a canvas. `draw` and the setters answer whether the camera is still gliding, that is, whether the front should
@@ -368,6 +372,7 @@ class FloorPicture(density: Double) {
     companion object {
         const val STANCE_BOX = 92.0      // cm: the width of two pairs of feet side by side, toes and arrows included
         const val EDGE = 0.10            // the box must stay out of this fraction of the visible floor at each edge
+        const val EDGE_CLEAR = 0.02      // the same while they stay clear of an annotation (Scene.clear)
         const val BOX_MARGIN = 16.0      // cm around the foot centres for the silhouettes and arrows
         const val CAMERA_TAU = 0.225     // s: how fast the camera glides after the couple (user 2026-10-19: twice as fast as 0.45)
     }
@@ -400,9 +405,16 @@ class FloorPicture(density: Double) {
     private var targetCy = Double.NaN
     private var tracking = false
     private var lastFrame = Double.NaN
+    /** px at the top that an annotation takes from the dancers (Scene.clear), and where the last one drawn ended */
+    private var covered = 0.0
+    private var edge = EDGE
+    private var annotationEnd = 0.0
 
-    private fun visibleH(): Double = max(1.0, height - insetTop - insetBottom)
-    private fun midY(): Double = insetTop + visibleH() / 2
+    private fun top(): Double = max(insetTop, covered)
+    private fun visibleH(): Double = max(1.0, height - top() - insetBottom)
+    private fun midY(): Double = top() + visibleH() / 2
+    /** px from the top at which the world point (cx, cy) is drawn */
+    val middle: Double get() = midY()
 
     fun setSize(w: Double, h: Double) {
         width = w; height = h
@@ -431,7 +443,7 @@ class FloorPicture(density: Double) {
     /** the feet's bounding box in cm: x0, y0, x1, y1 */
     private fun box(s: Scene): DoubleArray? {
         if (s.feet.isEmpty()) return null
-        val xs = s.feet.values.map { it.x }; val ys = s.feet.values.map { it.y }
+        val feet = s.feet.values + (s.clear?.values ?: emptyList()); val xs = feet.map { it.x }; val ys = feet.map { it.y }
         return doubleArrayOf(xs.min() - BOX_MARGIN, ys.min() - BOX_MARGIN, xs.max() + BOX_MARGIN, ys.max() + BOX_MARGIN)
     }
 
@@ -439,7 +451,7 @@ class FloorPicture(density: Double) {
     private fun fitScale(b: DoubleArray): Double {
         if (baseScale <= 0 || width <= 0) return scale
         val w = b[2] - b[0]; val h = b[3] - b[1]
-        val fit = min(width * (1 - 2 * EDGE) / max(1.0, w), visibleH() * (1 - 2 * EDGE) / max(1.0, h))
+        val fit = min(width * (1 - 2 * edge) / max(1.0, w), visibleH() * (1 - 2 * edge) / max(1.0, h))
         return min(baseScale, fit)
     }
 
@@ -449,14 +461,17 @@ class FloorPicture(density: Double) {
         val s = scene ?: return false
         val b = box(s) ?: return false
         if (width <= 0) return false
+        val under = if (s.clear != null && !s.banner.isNullOrBlank()) annotationEnd else 0.0
+        if (under != covered) { val was = midY(); covered = under; cy -= (midY() - was) / scale }   // the picture stays where it is, and glides from there
         if (targetCx.isNaN()) { snapTo(s); return false }
+        edge = if (s.clear != null) EDGE_CLEAR else EDGE
         targetScale = fitScale(b)
         // does the box come close to an edge of the visible floor at the current zoom? then glide to centre it
         val my = midY(); val vh = visibleH()
         val left = width / 2 + (b[0] - cx) * scale; val rightEdge = width / 2 + (b[2] - cx) * scale
         val top = my - (b[3] - cy) * scale; val bottom = my - (b[1] - cy) * scale
-        val near = left < width * EDGE || rightEdge > width * (1 - EDGE) || top < insetTop + vh * EDGE || bottom > insetTop + vh * (1 - EDGE)
-        if (near || targetScale < scale * 0.999) tracking = true
+        val near = left < width * edge || rightEdge > width * (1 - edge) || top < top() + vh * edge || bottom > top() + vh * (1 - edge)
+        if (near || targetScale < scale * 0.999 || s.clear != null) tracking = true
         if (tracking) { targetCx = (b[0] + b[2]) / 2; targetCy = (b[1] + b[3]) / 2 }
         glide(nowMs, 0.016)
         if (!gliding()) { cx = targetCx; cy = targetCy; scale = targetScale; tracking = false; return false }
@@ -492,7 +507,7 @@ class FloorPicture(density: Double) {
         val x = if (ahead) targetCx else cx
         val y = if (ahead) targetCy else cy
         val my = midY()
-        return FeetPainter.Sight(x - width / 2.0 / sc, y - (height - insetBottom - my) / sc, x + width / 2.0 / sc, y + (my - insetTop) / sc, sc)
+        return FeetPainter.Sight(x - width / 2.0 / sc, y - (height - insetBottom - my) / sc, x + width / 2.0 / sc, y + (my - top()) / sc, sc)
     }
 
     private fun labels(d: Draw, s: Scene) {
@@ -515,6 +530,7 @@ class FloorPicture(density: Double) {
             val my = h * 0.15 + size * 0.5 + bh / 2   // the box's middle: its top just under the count
             d.fillRoundRect(w * 0.04, my - bh / 2 - size * 0.5, w * 0.96, my + bh / 2 + size * 0.3, 24.0 * pixel, withAlpha(Colors.BANNER, 0.78))
             lines.forEachIndexed { i, ln -> d.text(ln, w / 2, my - bh / 2 + size * (i + 0.9) * 1.15, size, Colors.ACCENT, FontWeight.BOLD, TextAlign.CENTER) }
+            annotationEnd = my + bh / 2 + size * 0.3
         }
     }
 }

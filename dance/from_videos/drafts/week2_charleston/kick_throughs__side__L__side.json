@@ -2,10 +2,24 @@
  "name": "kick throughs",
  "start_state": "side",
  "end_state": "side",
- "beats": 8,
+ "beats": 6,
  "leader_free_start": "L",
- "source": "new04 5-12, 32-39",
- "notes": "It begins like the Basic Charleston: touch behind, step forward. Then the right leg kicks through and steps with half a turn, the left one kicks through and steps back round, and a kick forward and a step back close it, so that the left foot is free again. In the class they go on turning on 7 and 8 and close it later.",
+ "leave": {
+  "L": [
+   [
+    12,
+    2
+   ]
+  ],
+  "F": [
+   [
+    42,
+    2
+   ]
+  ]
+ },
+ "source": "new04 5-10, 32-37",
+ "notes": "The first one of a row, with its touch step: touch behind, step forward, then the right leg kicks through and steps with half a turn, and the left one kicks through and steps back round.",
  "hands": [],
  "steps": [
   {
@@ -24,13 +38,7 @@
    "x": 54,
    "y": -28,
    "heading": 0,
-   "kind": "touch",
-   "via": [
-    [
-     55,
-     13
-    ]
-   ]
+   "kind": "touch"
   },
   {
    "count": "2",
@@ -195,52 +203,6 @@
      18
     ]
    ]
-  },
-  {
-   "count": "7",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": 62,
-   "heading": 0,
-   "kind": "kick",
-   "via": [
-    [
-     12,
-     2
-    ]
-   ]
-  },
-  {
-   "count": "7",
-   "dancer": "F",
-   "foot": "L",
-   "x": 34,
-   "y": 62,
-   "heading": 0,
-   "kind": "kick",
-   "via": [
-    [
-     42,
-     2
-    ]
-   ]
-  },
-  {
-   "count": "8",
-   "dancer": "L",
-   "foot": "R",
-   "x": 20,
-   "y": 0,
-   "heading": 0
-  },
-  {
-   "count": "8",
-   "dancer": "F",
-   "foot": "L",
-   "x": 34,
-   "y": 0,
-   "heading": 0
   }
  ],
  "winding": true

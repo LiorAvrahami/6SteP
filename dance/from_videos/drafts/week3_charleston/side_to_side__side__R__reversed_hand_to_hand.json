@@ -4,6 +4,14 @@
  "end_state": "reversed_hand_to_hand",
  "beats": 2,
  "leader_free_start": "R",
+ "leave": {
+  "F": [
+   [
+    37,
+    -18
+   ]
+  ]
+ },
  "source": "not danced in the classes: the same rule from the other side",
  "notes": "Kick, and on 2 the follower steps with half a turn towards the leader; the leader stays and only touches in place: that changes between side by side and hand to hand.",
  "hands": [],
@@ -15,13 +23,7 @@
    "x": 20,
    "y": 40,
    "heading": 0,
-   "kind": "kick",
-   "via": [
-    [
-     12,
-     -20
-    ]
-   ]
+   "kind": "kick"
   },
   {
    "count": "1",
@@ -30,13 +32,7 @@
    "x": 34,
    "y": 40,
    "heading": 0,
-   "kind": "kick",
-   "via": [
-    [
-     42,
-     -20
-    ]
-   ]
+   "kind": "kick"
   },
   {
    "count": "2",

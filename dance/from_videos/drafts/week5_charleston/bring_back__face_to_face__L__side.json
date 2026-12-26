@@ -5,7 +5,7 @@
  "beats": 3,
  "leader_free_start": "L",
  "source": "new09 16-18, 25-27; the follower's steps as the user described them",
- "notes": "The leader dances the Jockey. The follower's right foot goes across in front and far out to the side, turned a quarter to the left; that leaves room for the left foot to go straight down beside the leader's right one, turning half round to the left on the way. (The user, 2026-12-25. In the class video the follower turns to the right here.)",
+ "notes": "The leader dances the Jockey. The follower turns to the right (the user, 2026-12-26: \"just as send out is counter clockwise, bring back is clockwise. basically this is very similar to bring back in lindyhop except there is no tripple step\"): after the touch the right foot goes forward, in front of the left one and far out to the leader's right side, turning by a third on the way; that leaves room for the left foot to go straight down beside the leader's right one, turning half round. So it is in the class video.",
  "hands": [],
  "steps": [
   {
@@ -41,15 +41,15 @@
    "foot": "R",
    "x": 56,
    "y": 32,
-   "heading": 90,
+   "heading": 300,
    "via": [
     [
-     1,
-     60
+     3,
+     36
     ],
     [
-     15,
-     33
+     18,
+     29
     ]
    ],
    "note": "loose"
@@ -68,15 +68,11 @@
    "foot": "L",
    "x": 34,
    "y": 0,
-   "heading": 0,
+   "heading": 360,
    "via": [
     [
-     28,
-     31
-    ],
-    [
-     38,
-     15
+     31,
+     16
     ]
    ]
   }

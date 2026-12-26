@@ -791,7 +791,7 @@ class DanceFloorTest {
                     r.run(10.0); parts++
                     var last = r.host.scene!!.feet; val title = r.host.scene!!.title
                     assertTrue(title.contains(Texts.LEAD_IN_SUFFIX) || parts <= starts.count { it > 0 && it < 4 }, "${course.name}, ${c.name}: a lead-in to part $parts: $title")
-                    r.run(2600.0) {   // the four beats of the lead-in and the first of the part
+                    r.run(if (data.leadIn != null) 3100.0 else 2600.0) {   // the four beats of the lead-in, a basic's upbeat, and the first of the part
                         val sc = r.host.scene!!
                         for ((k, p) in sc.feet) { val m = kotlin.math.hypot(p.x - last[k]!!.x, p.y - last[k]!!.y); if (m > most) { most = m; where = "${sc.title}, $k on ${sc.count}" } }
                         last = sc.feet
@@ -808,6 +808,157 @@ class DanceFloorTest {
                 val r = Rig(clock, host, Player(clock, 120.0), floor)
                 repeat(3) { floor.swipe(true); r.run(300.0) }; floor.playPause(); r.run(3000.0); assertTrue(floor.playing, "${course.name}: $name #$i plays on")
             }
+        }
+    }
+
+    /** the user, 2026-12-26: "there shouldn't be a touch step between every two kick throughs": in Explore, where a figure loops, they touch once and then
+     *  kick through and through; the count and the bottom bar go on with the end of the figure */
+    @Test fun theKickThroughsGoOnWithoutTheirTouchStep() {
+        val course = Courses.parse(File(assets, "courses.json").readText()).find("charleston")
+        val data = DanceData.parse(File(assets.parentFile, course.skeletons).readText()); val store = CompositionStore(File(assets.parentFile, course.compositions).readText())
+        val r = rig("kick throughs", kind = Piece.ELEMENT, data = data, store = store); assertEquals(7, r.host.cells, "the start position and the six counts")
+        r.floor.playPause(); r.run(2010.0)
+        val counts = ArrayList<String>(); val touches = ArrayList<Double>(); val shown = ArrayList<Int>(); var last = r.host.scene!!.feet
+        r.run(30000.0) {   // sixty beats
+            val sc = r.host.scene!!; val b = r.player.beatNow(); assertEquals("kick throughs", sc.title)
+            if (counts.lastOrNull() != sc.count) counts.add(sc.count)
+            if (shown.lastOrNull() != r.host.current) shown.add(r.host.current)
+            if (sc.acts.values.any { it.kind == Kind.TOUCH && it.touch > 0.99 } && (touches.isEmpty() || b - touches.last() > 0.5)) touches.add(b)
+            for ((k, p) in sc.feet) assertTrue(kotlin.math.hypot(p.x - last[k]!!.x, p.y - last[k]!!.y) < 12, "at beat $b the foot $k jumps"); last = sc.feet
+        }
+        assertEquals(1, touches.size, "one touch step in all: at $touches")
+        val round = listOf("3", "4", "5", "6"); assertEquals(listOf("1", "2") + round + round + round, counts.take(14))
+        assertEquals(shown.take(6).takeLast(4), shown.drop(6).take(4), "the bar goes back to the first kick: ${shown.take(12)}")
+        // paused far into the loop: back by hand to the touch and on again, then play from there
+        r.floor.tap(); assertFalse(r.floor.playing)
+        while (r.host.scene!!.count != "1") { r.floor.swipe(false); r.run(400.0) }
+        assertEquals(listOf(Pair(Texts.TOUCH, Colors.INK)), r.host.scene!!.doing())
+        r.floor.swipe(true); r.run(400.0); assertEquals("2", r.host.scene!!.count); r.floor.swipe(true); r.run(400.0); assertEquals("3", r.host.scene!!.count); assertEquals(listOf(Pair(Texts.KICK, Colors.INK)), r.host.scene!!.doing())
+        r.floor.playPause(); r.run(100.0); assertTrue(r.floor.playing && abs(r.player.beatNow() - 2.4) < 0.4, "from the third count: ${r.player.beatNow()}")
+        // a swipe while it plays goes from one kick through to the next
+        r.floor.swipe(true); assertTrue(abs(r.player.beatNow() - 6.0) < 0.05, "${r.player.beatNow()}"); r.run(100.0); r.floor.swipe(true); assertTrue(abs(r.player.beatNow() - 10.0) < 0.05, "${r.player.beatNow()}")
+    }
+
+    /** the user, 2026-12-26: "in the annotations call the side to side that is in hand to hand position "hand to hand" so for example instead of "side to
+     *  side into side by side" write "hand to hand to side by side"" */
+    @Test fun theCharlestonsAnnotationsSayHandToHand() {
+        val course = Courses.parse(File(assets, "courses.json").readText()).find("charleston")
+        val data = DanceData.parse(File(assets.parentFile, course.skeletons).readText()); val store = CompositionStore(File(assets.parentFile, course.compositions).readText())
+        val r = rig(store.daily()!!.name, data = data, store = store)
+        assertEquals(listOf("Basic Charleston", "kick the dog", "kick the dog turn", "kick throughs", "hand to hand", "hand to hand to side by side", "Jockey", "cutoff", "send out and bring back"), r.host.callouts.map { it.second })
+        r.floor.playPause(); r.run(100000.0)   // past the last of the hand to hand
+        val said = r.player.spoken.map { it.first }; assertTrue("hand to hand, 8 times" in said && "hand to hand to side by side, 7 times" in said, "$said")
+        val q = rig(CompositionStore.QUICK_RECAP, data = data, store = store)
+        assertTrue(q.host.callouts.map { it.second }.containsAll(listOf("hand to hand", "hand to hand to side by side")) && q.host.callouts.none { it.second.contains("side to side") }, "${q.host.callouts}")
+    }
+
+    /** the user, 2026-12-26: "in Charleston daily exercise or Charleston composition in general, when I go back you add triple steps. you should add a
+     *  basic back and forward touch step. and write the next element while the touch step is going on" */
+    @Test fun theCharlestonComesIntoAPartWithItsBasic() {
+        val course = Courses.parse(File(assets, "courses.json").readText()).find("charleston")
+        val data = DanceData.parse(File(assets.parentFile, course.skeletons).readText()); val store = CompositionStore(File(assets.parentFile, course.compositions).readText())
+        val basic = data.elements.first { it.name == data.leadIn }
+        assertEquals(listOf("1 L touch", "2 L step", "3 R touch", "4 R step"), basic.steps.filter { it.dancer == 'L' }.map { "${it.count} ${it.foot} ${it.kind?.word ?: "step"}" }, "the touch back and the touch forward")
+        val dogs = Texts.leadIn(basic.name, "kick the dog")
+        val r = rig(store.daily()!!.name, data = data, store = store)
+        r.floor.playPause(); r.run(2500.0); val spoken = r.player.spoken.size
+        fun intoTheDogs(how: String) {
+            assertTrue(abs(r.player.beatNow() - 15.0) < 0.05, "$how: a beat before the basic that leads to the part at 20: ${r.player.beatNow()}")
+            r.run(10.0); val stood = r.host.scene!!.feet; val counts = ArrayList<String>()
+            r.run(2480.0) {
+                val sc = r.host.scene!!; val b = r.player.beatNow()
+                if (counts.lastOrNull() != sc.count) counts.add(sc.count)
+                assertEquals(dogs, sc.title, "$how, at beat $b"); assertEquals("kick the dog", sc.banner, "$how, at beat $b: the next element is written all the while")
+                assertEquals(-1, r.host.current)
+                // the steps of the basic, from where the dancers stand: his left and her right foot behind, then the other two in front
+                val out = when { abs(b - 16.1) < 0.02 -> Triple("L.L", "F.R", -28.0); abs(b - 18.1) < 0.02 -> Triple("L.R", "F.L", 50.0); else -> null } ?: return@run
+                for (k in listOf(out.first, out.second)) {
+                    assertEquals(Kind.TOUCH, sc.acts[k]?.kind, "$how, at beat $b the foot $k touches")
+                    val a = stood[k]!!; val p = sc.feet[k]!!; val ahead = (p.x - a.x) * fwd(a.h).first + (p.y - a.y) * fwd(a.h).second
+                    assertTrue(abs(ahead - out.third) < 0.5, "$how, at beat $b the foot $k is ${out.third} cm ahead: $ahead")
+                }
+            }
+            assertEquals(listOf("", "1", "2", "3", "4"), counts, how)
+            r.run(100.0)
+            assertEquals("kick the dog", r.host.scene!!.title); assertNull(r.host.scene!!.banner, "$how: the name goes as the part starts")
+            assertEquals(spoken, r.player.spoken.size, "$how: written, not read aloud")
+        }
+        r.floor.swipe(true); intoTheDogs("forward")
+        r.run(3000.0); r.floor.swipe(false); intoTheDogs("back to the start of the part")
+        // the switch in the settings turns it off as well
+        r.run(3000.0); r.host.leadIn = false; r.floor.swipe(false)
+        assertFalse(r.host.scene!!.title.contains(Texts.LEAD_IN_SUFFIX)); assertTrue(abs(r.player.beatNow() - 18.0) < 0.05)
+        // into every part of both dances, wherever the two stand there: a touch behind with the foot that is free, a touch in front with the other one
+        for (c in store.compositions) {
+            val q = rig(c.name, data = data, store = store); q.floor.playPause(); q.run(2500.0); var parts = 0
+            while (true) {
+                val before = q.player.plays; q.floor.swipe(true)
+                if (q.player.plays == before) break
+                q.run(10.0); parts++; val at = "${c.name}, ${q.host.scene!!.title}"
+                assertTrue(q.host.scene!!.title.startsWith(basic.name + Texts.LEAD_IN_SUFFIX + " to "), at)
+                val stood = q.host.scene!!.feet; val touched = LinkedHashMap<String, Double>()
+                while (q.host.scene!!.title.contains(Texts.LEAD_IN_SUFFIX)) {
+                    assertFalse(q.host.scene!!.banner.isNullOrEmpty(), "$at: the part's name is written")
+                    for ((k, a) in q.host.scene!!.acts) if (a.kind == Kind.TOUCH && a.touch > 0.99) {
+                        val p = q.host.scene!!.feet[k]!!; val s = stood[k]!!; touched[k] = (p.x - s.x) * fwd(p.h).first + (p.y - s.y) * fwd(p.h).second
+                    }
+                    q.run(10.0)
+                }
+                for (d in listOf('L', 'F')) {
+                    val his = touched.filterKeys { it[0] == d }.values.toList()
+                    assertEquals(2, his.size, "$at: $d touches with one foot and then with the other: $touched")
+                    assertTrue(his[0] < -8 && his[1] > 8, "$at: $d touches behind and then in front: $touched")
+                }
+            }
+            assertTrue(parts > 5, "${c.name}: $parts parts")
+        }
+    }
+
+    /** a canvas that only knows how wide a text is */
+    private class Paper : Draw {
+        val texts = ArrayList<Pair<String, Double>>(); var box: DoubleArray? = null
+        override fun fillAll(color: Int) {}
+        override fun line(x0: Double, y0: Double, x1: Double, y1: Double, color: Int, width: Double) {}
+        override fun fillRect(l: Double, t: Double, r: Double, b: Double, color: Int) {}
+        override fun strokeRect(l: Double, t: Double, r: Double, b: Double, color: Int, width: Double) {}
+        override fun fillRoundRect(l: Double, t: Double, r: Double, b: Double, radius: Double, color: Int) { box = doubleArrayOf(l, t, r, b) }
+        override fun beginPath() {}
+        override fun moveTo(x: Double, y: Double) {}
+        override fun lineTo(x: Double, y: Double) {}
+        override fun cubicTo(x1: Double, y1: Double, x2: Double, y2: Double, x3: Double, y3: Double) {}
+        override fun closePath() {}
+        override fun fillPath(color: Int) {}
+        override fun strokePath(color: Int, width: Double, dash: DoubleArray?) {}
+        override fun strokeArc(cx: Double, cy: Double, r: Double, startDeg: Double, sweepDeg: Double, color: Int, width: Double) {}
+        override fun save() {}
+        override fun clipRect(l: Double, t: Double, r: Double, b: Double) {}
+        override fun restore() {}
+        override fun text(s: String, x: Double, y: Double, size: Double, color: Int, weight: FontWeight, align: TextAlign) { texts.add(Pair(s, y)) }
+        override fun textWidth(s: String, size: Double, weight: FontWeight) = s.length * size * 0.55
+    }
+
+    /** "write the next element while the touch step is going on" (the user, 2026-12-26): on a phone's low screen the name's box took a third of the floor,
+     *  and the touch in front lay under it. All through the basic the feet stay below the box (their tips may brush it while the camera follows), and when the part begins the picture goes back up without a jump. */
+    @Test fun theFeetStayBelowTheNameWhileTheTouchStepGoesOn() {
+        val course = Courses.parse(File(assets, "courses.json").readText()).find("charleston")
+        val data = DanceData.parse(File(assets.parentFile, course.skeletons).readText()); val store = CompositionStore(File(assets.parentFile, course.compositions).readText())
+        val r = rig(store.daily()!!.name, data = data, store = store); r.floor.playPause(); r.run(2500.0)
+        val picture = FloorPicture(1.0); picture.setSize(800.0, 360.0); val paper = Paper()
+        repeat(6) {   // into six parts: side by side, and hand to hand
+            r.floor.swipe(true); var last: Map<String, Double>? = null; var seen = 0; var t = 0.0
+            r.run(3400.0) {
+                t += 10.0; val sc = r.host.scene!!; picture.setScene(sc, r.clock.ms); paper.box = null; picture.draw(paper, r.clock.ms)
+                val lead = sc.title.contains(Texts.LEAD_IN_SUFFIX)
+                val on = sc.feet.mapValues { (_, p) -> picture.middle - (p.y - picture.cy) * picture.scale }   // px from the top
+                if (lead && t > 1000) {   // (the camera needs a moment after the swipe)
+                    seen++; val box = paper.box!!
+                    for ((k, v) in on) assertTrue(v > box[3] && v < 360, "${sc.title}, ${sc.count}: the foot $k is at $v, the box ends at ${box[3]}")
+                    for (k in sc.acts.keys) assertTrue(on[k]!! - 8 * picture.scale > box[3], "${sc.title}, ${sc.count}: the dot of the touch $k lies under the box: ${on[k]!! - 8 * picture.scale}, ${box[3]}")
+                }
+                last?.let { was -> if (t > 1000) for ((k, v) in on) assertTrue(abs(v - was[k]!!) < 45, "${sc.title}, ${sc.count}: the foot $k jumps on the screen from ${was[k]} to $v") }
+                last = on
+            }
+            assertTrue(seen > 100, "$seen frames of the way in")
         }
     }
 

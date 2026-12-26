@@ -105,7 +105,8 @@ class EngineTest {
         for (p in four) assertEquals(2, block.versions.count { it.endState == p }, "and two into it")
         assertEquals(listOf("hand_to_hand" to "hand_to_hand", "hand_to_hand" to "side"), ex.elements.first { it.name == "side to side" }.versions.map { it.startState to it.endState })
         for (e in data.elements) assertEquals(e.name == "boogie back forward", e.steps.any { it.count.endsWith("&") }, "${e.name}: only the boogie kicks between the beats")
-        for (row in ex.elements) for (e in data.elements.filter { it.name == row.name && it.beats > 2 && it.startState != "apart" }) assertEquals('L', e.leaderFreeStart, "${e.name} starts with his left foot")
+        val on = { e: Element -> e.name == "kick throughs" && e.beats == 4 }      // the kick throughs that go on after the first one: see below
+        for (row in ex.elements) for (e in data.elements.filter { it.name == row.name && it.beats > 2 && it.startState != "apart" }) assertEquals(if (on(e)) 'R' else 'L', e.leaderFreeStart, "${e.name} starts with his left foot")
         fun land(names: List<String>, start: String, free: Free, ends: List<String?>) = Composer.compose(data, names.zip(ends).map { (n, e) -> SeqItem(n, null, null, 0, true, n, e) }, start, swing, free)
             .let { c -> assertTrue(c.errors.isEmpty(), "$names: ${c.errors}"); c.steps.map { listOf(it.t, it.dancer, it.foot, kotlin.math.round(it.x) + 0.0, kotlin.math.round(it.y) + 0.0, kotlin.math.round(it.heading).mod(360.0) + 0.0, it.kind) } }
         /** the first beats of a figure are these building blocks in a row */
@@ -114,6 +115,10 @@ class EngineTest {
         }
         val sts = "side to side"
         begins("kick throughs", "side", Free('L'), "side", "touch step" to "side", sts to "reversed_side", sts to "side")
+        begins("kick throughs", "side", Free('R'), "side", sts to "reversed_side", sts to "side")
+        // "there shouldn't be a touch step between every two kick throughs" (the user, 2026-12-26): only the first of a row has one
+        val row = Composer.compose(data, List(8) { SeqItem("kick throughs", null, null, 0, true, "kick throughs", null) }, "side", swing); assertTrue(row.errors.isEmpty())
+        assertEquals(listOf(6) + List(7) { 4 }, row.elements.map { it.beats }); assertEquals(listOf(0.0), row.steps.filter { it.dancer == 'L' && it.kind == Kind.TOUCH }.map { it.t }, "one touch, on the first beat of all")
         begins(sts, "hand_to_hand", Free('L', 'L'), "hand_to_hand", sts to "reversed_hand_to_hand", sts to "hand_to_hand")
         begins(sts, "hand_to_hand", Free('L', 'L'), "side", sts to "reversed_hand_to_hand", sts to "side")
         // hand to hand: the leg with the weight is turned 30 degrees towards the partner, "the kick itself is still in the same direction" (the user, 2026-12-25)
@@ -121,6 +126,33 @@ class EngineTest {
         assertEquals(setOf(30.0, 150.0, 210.0, 330.0), round.steps.filter { it.kind == null }.map { kotlin.math.round(it.heading).mod(360.0) }.toSet())
         assertEquals(setOf(0.0, 180.0), round.steps.filter { it.kind == Kind.KICK }.map { kotlin.math.round(it.heading).mod(360.0) }.toSet())
         val last = round.steps.last { it.dancer == 'L' && it.kind == null }; assertEquals(listOf(20.0, 0.0), listOf(last.x, last.y).map { kotlin.math.round(it * 100) / 100 + 0.0 }, "and they stay on their spot")
+    }
+
+    /** the user, 2026-12-26: "just as send out is counter clockwise, bring back is clockwise. basically this is very similar to bring back in lindyhop except
+     *  there is no triple step (only 3 steps on 3 beats ...)" */
+    @Test fun theBringBackTurnsBackTheWayTheSendOutCame() {
+        for (course in listOf(courses.main, courses.find("charleston"))) {
+            val c = Composer.compose(dataOf(course), listOf("send out", "bring back").map { SeqItem(it, null, null, 0, true, it, null) }, "side", swing); assertTrue(c.errors.isEmpty(), "${c.errors}")
+            fun turns(k: Int, foot: Char) = c.steps.filter { it.dancer == 'F' && it.foot == foot }.let { s -> s.last { it.element == k }.heading - (s.lastOrNull { it.element < k }?.heading ?: 0.0) }
+            for (foot in "LR") { assertTrue(turns(0, foot) < -90, "${course.name}: out, to the left: ${turns(0, foot)}"); assertTrue(turns(1, foot) > 90, "${course.name}: and back, to the right: ${turns(1, foot)}") }
+        }
+        val e = dataOf(courses.find("charleston")).elements.first { it.name == "bring back" }; assertEquals(3, e.beats)
+        assertEquals(listOf("1 R touch", "2 R step", "3 L step"), e.steps.filter { it.dancer == 'F' }.map { "${it.count} ${it.foot} ${it.kind?.word ?: "step"}" })
+    }
+
+    /** the user, 2026-12-26: "in explore, basic Charleston, for a brief second the follower right leg goes up at first": from the start position every
+     *  first move goes to its place, never away from it first; how a foot gets out from behind the other one is said by the figure before (Element.leave) */
+    @Test fun fromTheStartPositionAFootGoesStraightToItsPlace() {
+        val course = courses.find("charleston"); val data = dataOf(course); assertTrue(data.elements.any { it.leave.isNotEmpty() })
+        for (e in data.elements) {
+            val c = Composer.compose(data, listOf(SeqItem(e.name, null, null, 0, true, e.name, e.endState, e.free)), e.startState, swing, e.free); assertTrue(c.errors.isEmpty(), "${e.name}: ${c.errors}")
+            val t = Timeline(c, swing)
+            for (d in listOf('L', 'F')) {
+                val s = c.steps.first { it.dancer == d }; val track = t.dancers[d]!!.tracks[s.foot]!!
+                val far = (0..30).map { i -> track.placementAt(s.t - 0.6 + i * 0.02).let { kotlin.math.hypot(it.x - s.x, it.y - s.y) } }
+                for ((was, now) in far.zipWithNext()) assertTrue(now <= was + 0.01, "${e.name} from ${e.startState}, $d: the ${s.foot} foot goes away from its place first")
+            }
+        }
     }
 
     /** the user, 2026-12-25: "daily exercise for charleston should be 3 minutes on 120 BPM ... start with basic step 5 times", "remove the breakaway and boogie

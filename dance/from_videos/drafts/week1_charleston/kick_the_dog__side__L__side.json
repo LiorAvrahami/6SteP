@@ -15,13 +15,7 @@
    "x": 54,
    "y": -28,
    "heading": 0,
-   "kind": "touch",
-   "via": [
-    [
-     55,
-     13
-    ]
-   ]
+   "kind": "touch"
   },
   {
    "count": "1",

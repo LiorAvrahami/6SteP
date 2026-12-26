@@ -70,8 +70,7 @@ down without doing it. When one is finished, move it to "Done" with the date and
   legs don't intersect, but we can deal with that later."
 - **What:** `via` points on the drafts' steps wherever a foot's way crosses the dancer's other leg (`from_videos/paths.py` only keeps a foot from passing
   through the other foot).
-- **Where it stands:** done for the feet of the whole Charleston in v91, also where two figures join (`python dance/from_videos/joins.py charleston`: of 134 pairs only five still touch, all with a building block, none of them in the daily exercise or the
-  quick recap). Not yet: Lindy Hop course 2.
+- **Where it stands:** done for the feet of the whole Charleston in v93, also where two figures join (`python dance/from_videos/joins.py charleston`: none of 138 pairs touches). Not yet: Lindy Hop course 2.
 
 ### Fix the hallelujahs (Charleston, week 4)
 - **Added:** 2026-12-25, by the user: "remove jump and hallelujahs I think you misunderstood this element completely, make it a todo to fix hallelujahs but for now just remove it completely."
@@ -91,7 +90,7 @@ down without doing it. When one is finished, move it to "Done" with the date and
 - **Added:** 2026-12-25, by the user: "You made way too many elements and they are very confusing. and their names are wrong."
 - **What:** they choose and name on a private page ("Pick the elements": clips of all three courses). Then: drop what they skip, merge clips with the same
   name into one element, rename the rest, rebuild the daily exercises, release.
-- **Where it stands:** the Charleston went through four rounds (v91): 12 figures under their names (see also the two entries above), what they skipped is gone, the side to side is a building block of 2 beats, hand to hand with the standing leg turned, the daily exercise 3 minutes. The two Lindy tabs wait for them (handover, section 13).
+- **Where it stands:** the Charleston went through five rounds (v93): 12 figures under their names (see also the two entries above), what they skipped is gone, the side to side is a building block of 2 beats, hand to hand with the standing leg turned, the daily exercise 3 minutes. The two Lindy tabs wait for them (handover, section 13).
 
 ### The drafts from the class videos
 - **Added:** 2026-12-24, by the maintainer (the user: "I upload the videos to you and you make the footwork based on

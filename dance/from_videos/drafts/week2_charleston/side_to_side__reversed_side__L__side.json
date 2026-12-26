@@ -4,6 +4,20 @@
  "end_state": "side",
  "beats": 2,
  "leader_free_start": "L",
+ "leave": {
+  "L": [
+   [
+    8,
+    -6
+   ]
+  ],
+  "F": [
+   [
+    -22,
+    -6
+   ]
+  ]
+ },
  "source": "new04 9-10, 13-14",
  "notes": "Kick, and on 2 both step with half a turn towards each other.",
  "hands": [],
@@ -17,10 +31,6 @@
    "heading": 45,
    "kind": "kick",
    "via": [
-    [
-     5,
-     -18
-    ],
     [
      10,
      15
@@ -36,10 +46,6 @@
    "heading": -45,
    "kind": "kick",
    "via": [
-    [
-     -19,
-     -18
-    ],
     [
      -24,
      15

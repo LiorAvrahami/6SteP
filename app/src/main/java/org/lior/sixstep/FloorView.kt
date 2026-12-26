@@ -346,11 +346,13 @@ class PhoneFeetPainter(ctx: Context) {
  *  The camera (user 2026-10-19): the feet of a couple standing side by side fill about half the screen width; when the
  *  feet's bounding box gets close to an edge the view glides to centre it; when the box is too big for the screen the
  *  view zooms out just enough, and zooms back in once the box is small again. The part of the floor under the dance
- *  floor's bars (insetTop, insetBottom) does not count: the dancers stay between the bars. */
+ *  floor's bars (insetTop, insetBottom) does not count: the dancers stay between the bars. Nor does the part above the lower
+ *  end of an annotation that stays while they dance (Scene.clear: the Charleston's basic after a swipe, user 2026-12-26). */
 class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     companion object {
         const val STANCE_BOX = 92.0      // cm: the width of two pairs of feet side by side, toes and arrows included
         const val EDGE = 0.10            // the box must stay out of this fraction of the visible floor at each edge
+        const val EDGE_CLEAR = 0.02      // the same while they stay clear of an annotation (Scene.clear)
         const val BOX_MARGIN = 16.0      // cm around the foot centres for the silhouettes and arrows
         const val CAMERA_TAU = 0.225     // s: how fast the camera glides after the couple (user 2026-10-19: twice as fast as 0.45)
     }
@@ -378,9 +380,14 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     private var targetCy = Double.NaN
     private var tracking = false
     private var lastFrame = 0L
+    /** px at the top that an annotation takes from the dancers (Scene.clear), and where the last one drawn ended */
+    private var covered = 0f
+    private var edge = EDGE
+    private var annotationEnd = 0f
 
-    private fun visibleH(): Float = max(1f, height - insetTop - insetBottom)
-    private fun midY(): Float = insetTop + visibleH() / 2
+    private fun topEdge(): Float = max(insetTop, covered)
+    private fun visibleH(): Float = max(1f, height - topEdge() - insetBottom)
+    private fun midY(): Float = topEdge() + visibleH() / 2
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
@@ -399,7 +406,7 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     /** the feet's bounding box in cm: x0, y0, x1, y1 */
     private fun box(s: Scene): DoubleArray? {
         if (s.feet.isEmpty()) return null
-        val xs = s.feet.values.map { it.x }; val ys = s.feet.values.map { it.y }
+        val feet = s.feet.values + (s.clear?.values ?: emptyList()); val xs = feet.map { it.x }; val ys = feet.map { it.y }
         return doubleArrayOf(xs.min() - BOX_MARGIN, ys.min() - BOX_MARGIN, xs.max() + BOX_MARGIN, ys.max() + BOX_MARGIN)
     }
 
@@ -407,7 +414,7 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     private fun fitScale(b: DoubleArray): Double {
         if (baseScale <= 0 || width == 0) return scale
         val w = b[2] - b[0]; val h = b[3] - b[1]
-        val fit = min(width * (1 - 2 * EDGE) / max(1.0, w), visibleH() * (1 - 2 * EDGE) / max(1.0, h))
+        val fit = min(width * (1 - 2 * edge) / max(1.0, w), visibleH() * (1 - 2 * edge) / max(1.0, h))
         return min(baseScale, fit)
     }
 
@@ -415,14 +422,17 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         val s = scene ?: return
         val b = box(s) ?: return
         if (width == 0) return
+        val under = if (s.clear != null && !s.banner.isNullOrBlank()) annotationEnd else 0f
+        if (under != covered) { val was = midY(); covered = under; cy -= (midY() - was) / scale }   // the picture stays where it is, and glides from there
         if (targetCx.isNaN()) { snapTo(s); return }
+        edge = if (s.clear != null) EDGE_CLEAR else EDGE
         targetScale = fitScale(b)
         // does the box come close to an edge of the visible floor at the current zoom? then glide to centre it
         val my = midY(); val vh = visibleH()
         val left = width / 2 + (b[0] - cx) * scale; val rightEdge = width / 2 + (b[2] - cx) * scale
         val top = my - (b[3] - cy) * scale; val bottom = my - (b[1] - cy) * scale
-        val near = left < width * EDGE || rightEdge > width * (1 - EDGE) || top < insetTop + vh * EDGE || bottom > insetTop + vh * (1 - EDGE)
-        if (near || targetScale < scale * 0.999) tracking = true
+        val near = left < width * edge || rightEdge > width * (1 - edge) || top < topEdge() + vh * edge || bottom > topEdge() + vh * (1 - edge)
+        if (near || targetScale < scale * 0.999 || s.clear != null) tracking = true
         if (tracking) { targetCx = (b[0] + b[2]) / 2; targetCy = (b[1] + b[3]) / 2 }
         val now = SystemClock.uptimeMillis()
         val dt = if (lastFrame == 0L) 0.016 else ((now - lastFrame) / 1000.0).coerceIn(0.0, 0.1)
@@ -462,7 +472,7 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         val x = if (ahead) targetCx else cx
         val y = if (ahead) targetCy else cy
         val my = midY()
-        return PhoneFeetPainter.Sight(x - width / 2.0 / sc, y - (height - insetBottom - my) / sc, x + width / 2.0 / sc, y + (my - insetTop) / sc, sc)
+        return PhoneFeetPainter.Sight(x - width / 2.0 / sc, y - (height - insetBottom - my) / sc, x + width / 2.0 / sc, y + (my - topEdge()) / sc, sc)
     }
 
     private fun labels(c: Canvas, s: Scene) {
@@ -489,6 +499,7 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
             c.drawRoundRect(w * 0.04f, my - bh / 2 - text.textSize * 0.5f, w * 0.96f, my + bh / 2 + text.textSize * 0.3f, 24f, 24f, fill)
             text.color = context.getColor(R.color.accent)
             lines.forEachIndexed { i, ln -> c.drawText(ln, w / 2f, my - bh / 2 + text.textSize * (i + 0.9f) * 1.15f, text) }
+            annotationEnd = my + bh / 2 + text.textSize * 0.3f
         }
     }
 

@@ -53,7 +53,8 @@ data class Element(
     val followerFreeStart: Char = otherFoot(leaderFreeStart),  // the mirror of his, unless the element says otherwise
     val draft: Boolean = false,      // read from a class video, and not taken over by the user yet
     val borrowed: Boolean = false,   // another course's, here because this course's dances need it (dance/courses.py)
-    val and: Double? = null          // where its "&" falls in the beat, when not at the music's swing: half way, for the Charleston's legs that swing back
+    val and: Double? = null,         // where its "&" falls in the beat, when not at the music's swing: half way, for the boogie's kicks between two steps
+    val leave: Map<Char, List<Pair<Double, Double>>> = emptyMap()   // by dancer: the points that the free foot passes when it leaves this element, on the first move of the next one
 ) {
     /** the foot a dancer stands on at the end and its place (model.stands_at_end): the last one that landed when both carry; its place
      *  in the start position when that foot never moved (the other one taps, or stood out and came back) */
@@ -104,15 +105,22 @@ fun fwd(h: Double): Pair<Double, Double> { val r = h * PI / 180.0; return Pair(s
 fun right(h: Double): Pair<Double, Double> { val r = h * PI / 180.0; return Pair(cos(r), -sin(r)) }
 
 /** A rigid transform: local skeleton coordinates -> world, defined by the leader's left foot in natural stance. */
-class Frame(val x: Double, val y: Double, val h: Double) {
+data class Frame(val x: Double, val y: Double, val h: Double) {
     fun apply(p: Placement): Placement {
         val f = fwd(h); val rt = right(h)
         return Placement(x + p.x * rt.first + p.y * f.first, y + p.x * rt.second + p.y * f.second, p.h + h)
     }
     fun apply(px: Double, py: Double, ph: Double): Placement = apply(Placement(px, py, ph))
+    /** a place in the world as this frame has it: the other way round */
+    fun back(p: Placement): Placement {
+        val f = fwd(h); val rt = right(h); val dx = p.x - x; val dy = p.y - y
+        return Placement(dx * rt.first + dy * rt.second, dx * f.first + dy * f.second, p.h - h)
+    }
 }
 
-class DanceData(val states: Map<String, DanceState>, val elements: List<Element>) {
+/** `leadIn`: the name of the element with which the dancers come into a part of a composition that a swipe went to (courses.json, "lead_in"); a course
+ *  without one has the two triple steps on the spot */
+class DanceData(val states: Map<String, DanceState>, val elements: List<Element>, val leadIn: String? = null) {
     val names: List<String> = elements.map { it.name }.distinct()
     /** every version that can be danced in this condition, in list order (several may, ending apart: 2026-10-25) */
     fun candidates(name: String, state: String, free: Free): List<Element> =
@@ -136,6 +144,7 @@ class DanceData(val states: Map<String, DanceState>, val elements: List<Element>
                 }
                 states[key] = DanceState(key, feet, o.optStr("leader_free", "L").firstOrNull() ?: 'L', o.optArr("hands").strings(), o.optStr("desc", ""))
             }
+            fun points(a: JsonArr) = (0 until a.size).map { q -> val p = a.arr(q); Pair(p.num(0), p.num(1)) }
             val elements = ArrayList<Element>()
             val ej = root.arr("elements")
             for (i in 0 until ej.size) {
@@ -146,8 +155,7 @@ class DanceData(val states: Map<String, DanceState>, val elements: List<Element>
                 for (k in 0 until stj.size) {
                     val s = stj.obj(k)
                     val via = ArrayList<Pair<Double, Double>>()
-                    val vj = s.optArr("via")
-                    if (vj != null) for (q in 0 until vj.size) { val a = vj.arr(q); via.add(Pair(a.num(0), a.num(1))) }
+                    s.optArr("via")?.let { via.addAll(points(it)) }
                     val word = s.optStr("kind", ""); val kind = Kind.of(word); val both = word == "both"
                     if (word.isNotEmpty() && kind == null && !both) known = false
                     steps.add(Step(s.str("count"), s.str("dancer")[0], s.str("foot")[0], s.optStr("code", ""),
@@ -165,9 +173,10 @@ class DanceData(val states: Map<String, DanceState>, val elements: List<Element>
                 val his = e.optStr("leader_free_start", "L").firstOrNull() ?: 'L'
                 elements.add(Element(e.str("name"), e.str("start_state"), e.str("end_state"), e.int("beats"),
                     his, e.optStr("source", ""), e.optStr("notes", ""), steps, hands, e.optStr("follower_free_start", "").firstOrNull() ?: otherFoot(his),
-                    e.optBool("draft", false), e.optBool("borrowed", false), e.optNum("and", 0.0).takeIf { it > 0 }))
+                    e.optBool("draft", false), e.optBool("borrowed", false), e.optNum("and", 0.0).takeIf { it > 0 },
+                    e.optObj("leave")?.let { o -> o.keys.associate { d -> d[0] to points(o.arr(d)) } } ?: emptyMap()))
             }
-            return DanceData(states, elements)
+            return DanceData(states, elements, root.optStr("lead_in", "").ifEmpty { null })
         }
     }
 }
@@ -328,14 +337,16 @@ class CompositionStore(private val shippedText: String, private val savedText: S
 data class CStep(
     val t: Double, val count: String, val dancer: Char, val foot: Char,
     val x: Double, val y: Double, val heading: Double, val element: Int, val hands: List<String>, val filler: Boolean,
-    val via: List<Pair<Double, Double>> = emptyList(), val kind: Kind? = null, val both: Boolean = false
+    val via: List<Pair<Double, Double>> = emptyList(), val kind: Kind? = null, val both: Boolean = false,
+    val out: Int = 0              // how many points of `via`, the first ones, are the way out of the element before (Element.leave)
 )
 
 data class CElement(
     val name: String, val start: Double, val beats: Int, val startState: String, val endState: String,
     val free: Free, val endFree: Free, val filler: Boolean, val group: String?, val annotation: String?,
     val entryIndex: Int, val entryStart: Boolean, val entryLabel: String,
-    val and: Double? = null       // see Element.and
+    val and: Double? = null,      // see Element.and
+    val frame: Frame? = null      // where its own frame, in which its positions and steps are written, lies in the world
 )
 
 /** `closes`: it can be danced again straight after itself (it ends in the position it started from, the same feet free) */
@@ -371,7 +382,7 @@ object Composer {
     /** The frame of a position that is turned by h, with the foot that a dancer stands on in its place (model.frame_on): `stand`:
      *  where the position has that foot, `real`: where it is. A foot may point elsewhere than its dancer faces (hand to hand), so
      *  h is given. */
-    private fun frameOn(stand: Placement, real: Placement, h: Double): Frame {
+    fun frameOn(stand: Placement, real: Placement, h: Double): Frame {
         val r = right(h); val f = fwd(h)
         return Frame(real.x - stand.x * r.first - stand.y * f.first, real.y - stand.x * r.second - stand.y * f.second, h)
     }
@@ -428,6 +439,7 @@ object Composer {
         var free = begin ?: Free(state0.leaderFree)
         var hands: List<String> = state0.hands
         var t = 0.0
+        var leave = emptyMap<Char, List<Pair<Double, Double>>>()   // the element's before (Element.leave), in the world
         val steps = ArrayList<CStep>()
         val elements = ArrayList<CElement>()
         var first: Element? = null
@@ -435,8 +447,6 @@ object Composer {
         fun add(elem: Element, item: SeqItem?, filler: Boolean) {
             val idx = elements.size
             if (first == null) first = elem
-            elements.add(CElement(elem.name, t, elem.beats, state, elem.endState, elem.free, elem.endFree, filler,
-                item?.group, item?.annotation, item?.entryIndex ?: -1, item?.entryStart ?: false, item?.entryLabel ?: elem.name, elem.and))
             val base = elem.baseCount()
             val changes = elem.hands.associate { it.first to it.second }
             val seen = HashSet<String>()
@@ -445,6 +455,8 @@ object Composer {
             // his and her weight-bearing foot: the one that is not free (for one who stands on both, the one this element leaves standing)
             val weighted = listOf('L', 'F').map { d -> "$d.${otherFoot((if (free[d].length == 1) free else elem.free)[d][0])}" }
             frame = coupleFrame(stFeet, stood(cur, acts, free, stFeet, loose), frame, weighted)   // the join: the middle of the weighted feet and his-to-her direction stay
+            elements.add(CElement(elem.name, t, elem.beats, state, elem.endState, elem.free, elem.endFree, filler,
+                item?.group, item?.annotation, item?.entryIndex ?: -1, item?.entryStart ?: false, item?.entryLabel ?: elem.name, elem.and, frame))
             val wind = HashMap<String, Double>()
             for ((k, h) in lastH) {
                 val nominal = frame.h + (stFeet[k]?.h ?: 0.0)
@@ -452,6 +464,7 @@ object Composer {
             }
             // a foot left behind by half a turn follows the way its dancer turned, not the other way round
             for (d in listOf('L', 'F')) if (leftBehind(cur, free, d, stFeet, loose)) wind["$d.${free[d]}"] = wind["$d.${otherFoot(free[d][0])}"] ?: 0.0
+            val moved = HashSet<Char>()
             for (s in elem.steps) {
                 if (changes.containsKey(s.count) && seen.add(s.count)) hands = changes[s.count]!!
                 val w = frame.apply(s.x, s.y, s.heading)
@@ -460,9 +473,13 @@ object Composer {
                 lastH[key] = wh
                 cur[key] = Placement(w.x, w.y, wh); acts[key] = s.kind
                 if (s.note == LOOSE) loose.add(key) else loose.remove(key)
-                val via = s.via.map { v -> val q = frame.apply(v.first, v.second, 0.0); Pair(q.x, q.y) }
-                steps.add(CStep(t + countTime(s.count, elem.and ?: swing) - base, s.count, s.dancer, s.foot, w.x, w.y, wh, idx, hands, filler, via, s.kind, s.both))
+                val own = s.via.map { v -> val q = frame.apply(v.first, v.second, 0.0); Pair(q.x, q.y) }
+                // a dancer's first move with the free foot leaves the place where the element before left it: round the standing foot,
+                // where that one says so. From the start position it goes straight (the user, 2026-12-26)
+                val out = if (moved.add(s.dancer) && free[s.dancer] == s.foot.toString()) leave[s.dancer] ?: emptyList() else emptyList()
+                steps.add(CStep(t + countTime(s.count, elem.and ?: swing) - base, s.count, s.dancer, s.foot, w.x, w.y, wh, idx, hands, filler, out + own, s.kind, s.both, out.size))
             }
+            leave = elem.leave.mapValues { (_, way) -> way.map { p -> val q = frame.apply(p.first, p.second, 0.0); Pair(q.x, q.y) } }
             // the end frame (model.element_end_frame): where the position it ends in stands, from the foot the leader stands on then
             val (foot, last) = elem.standsAtEnd('L', stFeet); val end = data.states[elem.endState]?.feet
             val nominal = end?.get("L.$foot") ?: Placement(if (foot == 'L') 0.0 else DanceData.STANCE, 0.0, 0.0)

@@ -135,55 +135,49 @@
     {
      "name": "kick throughs",
      "end": "side",
-     "beats": 8,
+     "beats": 6,
      "times": {}
     },
     {
      "name": "kick throughs",
      "end": "side",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
      "name": "kick throughs",
      "end": "side",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
      "name": "kick throughs",
      "end": "side",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
      "name": "kick throughs",
      "end": "side",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
      "name": "kick throughs",
      "end": "side",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
      "name": "kick throughs",
      "end": "side",
-     "beats": 8,
+     "beats": 4,
      "times": {}
     },
     {
      "name": "kick throughs",
      "end": "side",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "touch step",
-     "end": "side",
-     "beats": 2,
+     "beats": 4,
      "times": {}
     },
     {
@@ -232,6 +226,66 @@
      "name": "side to side",
      "end": "hand_to_hand",
      "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 4,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "touch step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "reversed_side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "side",
+     "beats": 6,
+     "times": {}
+    },
+    {
+     "name": "touch step",
+     "end": "side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "reversed_side",
+     "beats": 2,
+     "times": {}
+    },
+    {
+     "name": "side to side",
+     "end": "hand_to_hand",
+     "beats": 2,
      "times": {}
     },
     {
@@ -555,13 +609,7 @@
     {
      "name": "kick throughs",
      "end": "side",
-     "beats": 8,
-     "times": {}
-    },
-    {
-     "name": "touch step",
-     "end": "side",
-     "beats": 2,
+     "beats": 6,
      "times": {}
     },
     {
@@ -716,11 +764,19 @@
     "kick the dog x8",
     "kick the dog turn x8",
     "kick throughs x8",
+    "(side to side → reversed_side)",
+    "(side to side → hand_to_hand)",
+    "say: hand to hand, 8 times",
+    "(side to side x8 → hand_to_hand)",
+    "say: hand to hand to side by side, 7 times",
+    "(side to side → side)",
     "(touch step)",
     "(side to side → reversed_side)",
     "(side to side → hand_to_hand)",
-    "side to side x6 → hand_to_hand",
-    "say: side to side into side by side, 5 times",
+    "(side to side → side)",
+    "(touch step)",
+    "(side to side → reversed_side)",
+    "(side to side → hand_to_hand)",
     "(side to side → side)",
     "(touch step)",
     "(side to side → reversed_side)",
@@ -758,7 +814,7 @@
     "(send out)",
     "(bring back)"
    ],
-   "notes": "The daily exercise (the user, 2026-12-25): 3 minutes at 120 beats a minute, 360 beats; it starts with the Basic Charleston 5 times, then every element a few times in a row, as in the 3 minutes exercise of the first course. The break away and the boogie are not in it (the user). Quiet building blocks lead from side by side into hand to hand. The numbers after the first are a proposal; every run has an even number of beats, so that the left foot's touch or kick falls on the 1, 3, 5 or 7."
+   "notes": "The daily exercise (the user, 2026-12-25): 3 minutes at 120 beats a minute, 360 beats; it starts with the Basic Charleston 5 times, then every element a few times in a row, as in the 3 minutes exercise of the first course. The break away and the boogie are not in it (the user). Quiet building blocks lead from side by side into hand to hand. The side to side in hand to hand is announced as \"hand to hand\" (the user, 2026-12-26). The numbers after the first are a proposal; every run has an even number of beats, so that the left foot's touch or kick falls on the 1, 3, 5 or 7."
   },
   {
    "name": "Quick recap",
@@ -770,11 +826,12 @@
     "kick the dog",
     "kick the dog turn",
     "kick throughs",
-    "(touch step)",
     "(side to side → reversed_side)",
     "(side to side → hand_to_hand)",
-    "side to side → hand_to_hand",
-    "side to side → side",
+    "say: hand to hand",
+    "(side to side → hand_to_hand)",
+    "say: hand to hand to side by side",
+    "(side to side → side)",
     "Jockey",
     "cutoff",
     "send out",

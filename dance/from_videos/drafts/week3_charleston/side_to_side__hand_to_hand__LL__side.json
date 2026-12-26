@@ -16,13 +16,7 @@
    "x": 0,
    "y": 40,
    "heading": 0,
-   "kind": "kick",
-   "via": [
-    [
-     3,
-     -8
-    ]
-   ]
+   "kind": "kick"
   },
   {
    "count": "1",
@@ -31,13 +25,7 @@
    "x": -14,
    "y": -66,
    "heading": 180,
-   "kind": "kick",
-   "via": [
-    [
-     -17,
-     -18
-    ]
-   ]
+   "kind": "kick"
   },
   {
    "count": "2",

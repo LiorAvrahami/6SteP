@@ -4,6 +4,14 @@
  "end_state": "hand_to_hand",
  "beats": 2,
  "leader_free_start": "L",
+ "leave": {
+  "F": [
+   [
+    -17,
+    -18
+   ]
+  ]
+ },
  "source": "new06 29-30; new07 5-6",
  "notes": "Kick, and on 2 the follower steps with half a turn towards the leader; the leader stays and only touches in place: that changes between side by side and hand to hand.",
  "hands": [],
@@ -15,13 +23,7 @@
    "x": 0,
    "y": 40,
    "heading": 0,
-   "kind": "kick",
-   "via": [
-    [
-     8,
-     -20
-    ]
-   ]
+   "kind": "kick"
   },
   {
    "count": "1",
@@ -30,13 +32,7 @@
    "x": -14,
    "y": 40,
    "heading": 0,
-   "kind": "kick",
-   "via": [
-    [
-     -22,
-     -20
-    ]
-   ]
+   "kind": "kick"
   },
   {
    "count": "2",

@@ -67,8 +67,8 @@ object Texts {
     const val START_POSITION = "start position"
     const val READY = "ready"
     const val FILLER_SUFFIX = " — triple step filler"
-    const val LEAD_IN_SUFFIX = " — lead-in"   // the two triple steps on the spot before a part that a swipe went to
-    /** the floor's title during those triple steps: what is danced, and the part it leads to, so that the screen says
+    const val LEAD_IN_SUFFIX = " — lead-in"   // the two triple steps on the spot, or the Charleston's basic, before a part that a swipe went to
+    /** the floor's title during those: what is danced, and the part it leads to, so that the screen says
      *  where a swipe went from its first moment ("triple step — lead-in to send out and bring back") */
     fun leadIn(element: String, part: String): String = element + LEAD_IN_SUFFIX + (if (part.isEmpty()) "" else " to $part")
     const val TOUCH = "touch"   // under the count, and in the bottom bar's pictures: what the foot does instead of a step
@@ -125,7 +125,7 @@ object Texts {
     const val SET_VOICE = "Read the annotations aloud"
     const val SET_MUTE_NOTE = "The mute button on the dance floor silences everything at once: the music, the drums and the voice."
     // the switch for the lead-in (user 2026-11-21: "make this feature toggleable in the settings"); its words are the maintainer's
-    const val SET_LEAD_IN = "After a swipe while playing: two triple steps in place before the part"
+    const val SET_LEAD_IN = "After a swipe while playing: two triple steps before the part, in the Charleston a basic"
     // the button that puts the dance floor's hints' flags down again (user 2026-11-21: "add a button in the settings to reset the hints")
     const val SET_HINTS_AGAIN = "Show the dance floor's hints again"
     const val HINTS_AGAIN_DONE = "The hints will show again"

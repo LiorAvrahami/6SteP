@@ -119,7 +119,15 @@ swivelling; here it belongs to the position. It stands in `positions.json` and i
 | The spins, the jump and the hallelujahs | Read three times, and still not what is danced | Out of the app; `TODO.md` says what the user told about them |
 
 The bring back took one round more, with a drawing on the maintainer's picture: "the follower's right leg on the second beat should go further to the right ... leaving room for the left leg to just go down and not around". The right foot had landed so near that
-the left one had to go round it; the detour was drawn carefully, and it was the sign that the step before was wrong. (In the class video the follower turns to the right there, on the stills of 15.9 to 16.9 s; the user wants the turn to the left.)
+the left one had to go round it; the detour was drawn carefully, and it was the sign that the step before was wrong.
+
+**The fifth look** (2026-12-26, while dancing with the app):
+
+| What was wrong | Why | Now |
+| --- | --- | --- |
+| "bring back is wrong. just as send out is counter clockwise, bring back is clockwise. basically this is very similar to bring back in lindyhop" | The stills had shown the turn to the right (15.9 to 16.9 s: the right foot steps forward to the leader's right side, and the follower turns on it). The user had described it to the left, and that was drawn; the contradiction was only a remark in the notes | To the right. When words and stills disagree, it stands first in the report. And look whether the user already has the same figure in another course: their own Lindy Hop bring back had the answer |
+| "in explore, basic Charleston, for a brief second the follower right leg goes up at first" | A curve that leads the foot out from behind the other one after a cutoff was written on the next figure's first step, so it was there from the start position too | The figure that leaves the foot there says how it gets out (`"leave"`); a test in `EngineTest`: every first move goes straight |
+| "there shouldn't be a touch step between every two kick throughs" | The way into a figure was made part of the figure | Two versions: with the touch step from the left foot, without it from the right one |
 
 - **Which foot is free** decides everything in the Charleston: both often stand on the same foot, and a kick or a touch does not change it. Follow it through the whole dance.
 - Words alone are not enough: of 28 figures written from a description, 9 had a slip that the stills showed at once.
