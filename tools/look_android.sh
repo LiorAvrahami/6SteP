@@ -49,6 +49,8 @@ tap text:Charleston; shot 03_charleston 2
 tap id:explore; shot 04_charleston_explore 3
 adb shell input swipe 1300 900 1300 250 400; adb shell input swipe 1300 900 1300 250 400; shot 05_charleston_explore_further 2
 back; tap id:daily; shot 06_charleston_floor 7
+# the way into the next part after a swipe (five beats: the basic, with the part's name over it), three times over: a picture takes a second or so here
+for k in 1 2 3; do adb shell input swipe 1700 700 700 700 150; for i in 1 2 3; do shot "06_charleston_swipe_${k}_$i" 0.1; done; done
 back; tap id:logo; tap "text:Lindy Hop course 2"; shot 07_course_2 2
 tap id:explore; shot 08_course_2_explore 3
 adb shell am force-stop $APP; start; shot 09_after_a_restart 4
@@ -57,10 +59,10 @@ scroll_to "text:Building Blocks"; tap "text:Building Blocks"; sleep 1; scroll_to
 # the two hard cases of the explore page: a very large system text, and a narrow phone (640 dp) with the longest version button
 adb shell settings put system font_scale 2.0
 adb shell am force-stop $APP; start; sleep 3; tap id:course; tap text:Charleston; shot 11_large_text 2
-tap id:explore; sleep 2; scroll_to "text:Twenties Charleston, Rock Step End"; shot 12_large_text_explore
+tap id:explore; sleep 2; scroll_to "text:Boogie Back Forward"; shot 12_large_text_explore
 adb shell settings put system font_scale 1.0; adb shell wm density 600
 adb shell am force-stop $APP; start; shot 13_narrow 4
-tap id:explore; sleep 2; scroll_to "text:Hand To Hand Charleston"; shot 14_narrow_explore
+tap id:explore; sleep 2; scroll_to "text:Kick Throughs"; shot 14_narrow_explore
 adb shell wm density reset
 adb logcat -d -b crash > "$OUT/crashes.txt" || true
 grep -q "$APP" "$OUT/crashes.txt" && { echo "the app crashed:"; grep -m 30 "" "$OUT/crashes.txt"; exit 1; }
