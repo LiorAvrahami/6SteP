@@ -886,7 +886,8 @@ class DanceFloorTest {
         val data = DanceData.parse(File(assets.parentFile, course.skeletons).readText()); val store = CompositionStore(File(assets.parentFile, course.compositions).readText())
         val r = rig(store.daily()!!.name, data = data, store = store)
         assertEquals(listOf("Basic Charleston", "kick the dog", "kick the dog turn", "kick throughs", "hand to hand", "hand to hand to side by side", "Jockey", "cutoff", "send out and bring back"), r.host.callouts.map { it.second })
-        r.floor.playPause(); r.run(100000.0)   // past the last of the hand to hand
+        val titles = LinkedHashSet<String>(); r.floor.playPause(); r.run(100000.0) { titles.add(r.host.scene!!.title) }   // past the last of the hand to hand
+        assertTrue("hand to hand" in titles, "and so does the title (user 2026-12-27): $titles")
         val said = r.player.spoken.map { it.first }; assertTrue("hand to hand, 8 times" in said && "hand to hand to side by side, 7 times" in said, "$said")
         val q = rig(CompositionStore.QUICK_RECAP, data = data, store = store)
         assertTrue(q.host.callouts.map { it.second }.containsAll(listOf("hand to hand", "hand to hand to side by side")) && q.host.callouts.none { it.second.contains("side to side") }, "${q.host.callouts}")

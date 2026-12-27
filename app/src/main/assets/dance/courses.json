@@ -10,19 +10,7 @@
     "kick the dog",
     "kick the dog turn",
     "kick throughs",
-    {
-     "name": "side to side",
-     "only": [
-      [
-       "hand_to_hand",
-       "hand_to_hand"
-      ],
-      [
-       "hand_to_hand",
-       "side"
-      ]
-     ]
-    },
+    "hand to hand",
     "Jockey",
     "cutoff",
     "send out",

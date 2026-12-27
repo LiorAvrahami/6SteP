@@ -103,7 +103,9 @@ class EngineTest {
         assertEquals(8, block.versions.size); assertTrue(block.versions.all { it.beats == 2.0 })
         for (p in four) assertEquals(2, block.versions.filter { it.startState == p }.map { it.endState }.distinct().size, "two ways on from $p")
         for (p in four) assertEquals(2, block.versions.count { it.endState == p }, "and two into it")
-        assertEquals(listOf("hand_to_hand" to "hand_to_hand", "hand_to_hand" to "side"), ex.elements.first { it.name == "side to side" }.versions.map { it.startState to it.endState })
+        // the two figures made of them that start hand to hand are called "hand to hand", in the annotations (the user, 2026-12-26) and everywhere (2026-12-27)
+        assertTrue(ex.elements.none { it.name == "side to side" }, "the side to side itself is a building block only")
+        assertEquals(listOf("hand_to_hand" to "hand_to_hand", "hand_to_hand" to "side"), ex.elements.first { it.name == "hand to hand" }.versions.map { it.startState to it.endState })
         for (e in data.elements) assertEquals(e.name == "boogie back forward", e.steps.any { it.count.endsWith("&") }, "${e.name}: only the boogie kicks between the beats")
         val on = { e: Element -> e.name == "kick throughs" && e.beats == 4 }      // the kick throughs that go on after the first one: see below
         for (row in ex.elements) for (e in data.elements.filter { it.name == row.name && it.beats > 2 && it.startState != "apart" }) assertEquals(if (on(e)) 'R' else 'L', e.leaderFreeStart, "${e.name} starts with his left foot")
@@ -113,16 +115,16 @@ class EngineTest {
         fun begins(name: String, start: String, free: Free, end: String, vararg blocks: Pair<String, String>) {
             val parts = land(blocks.map { it.first }, start, free, blocks.map { it.second }); assertEquals(parts, land(listOf(name), start, free, listOf(end)).take(parts.size), "$name, $start to $end")
         }
-        val sts = "side to side"
+        val sts = "side to side"; val hh = "hand to hand"
         begins("kick throughs", "side", Free('L'), "side", "touch step" to "side", sts to "reversed_side", sts to "side")
         begins("kick throughs", "side", Free('R'), "side", sts to "reversed_side", sts to "side")
         // "there shouldn't be a touch step between every two kick throughs" (the user, 2026-12-26): only the first of a row has one
         val row = Composer.compose(data, List(8) { SeqItem("kick throughs", null, null, 0, true, "kick throughs", null) }, "side", swing); assertTrue(row.errors.isEmpty())
         assertEquals(listOf(6) + List(7) { 4 }, row.elements.map { it.beats }); assertEquals(listOf(0.0), row.steps.filter { it.dancer == 'L' && it.kind == Kind.TOUCH }.map { it.t }, "one touch, on the first beat of all")
-        begins(sts, "hand_to_hand", Free('L', 'L'), "hand_to_hand", sts to "reversed_hand_to_hand", sts to "hand_to_hand")
-        begins(sts, "hand_to_hand", Free('L', 'L'), "side", sts to "reversed_hand_to_hand", sts to "side")
+        begins(hh, "hand_to_hand", Free('L', 'L'), "hand_to_hand", sts to "reversed_hand_to_hand", sts to "hand_to_hand")
+        begins(hh, "hand_to_hand", Free('L', 'L'), "side", sts to "reversed_hand_to_hand", sts to "side")
         // hand to hand: the leg with the weight is turned 30 degrees towards the partner, "the kick itself is still in the same direction" (the user, 2026-12-25)
-        val round = Composer.compose(data, List(8) { SeqItem(sts, null, null, 0, true, sts, "hand_to_hand") }, "hand_to_hand", swing, Free('L', 'L'))
+        val round = Composer.compose(data, List(8) { SeqItem(hh, null, null, 0, true, hh, "hand_to_hand") }, "hand_to_hand", swing, Free('L', 'L'))
         assertEquals(setOf(30.0, 150.0, 210.0, 330.0), round.steps.filter { it.kind == null }.map { kotlin.math.round(it.heading).mod(360.0) }.toSet())
         assertEquals(setOf(0.0, 180.0), round.steps.filter { it.kind == Kind.KICK }.map { kotlin.math.round(it.heading).mod(360.0) }.toSet())
         val last = round.steps.last { it.dancer == 'L' && it.kind == null }; assertEquals(listOf(20.0, 0.0), listOf(last.x, last.y).map { kotlin.math.round(it * 100) / 100 + 0.0 }, "and they stay on their spot")

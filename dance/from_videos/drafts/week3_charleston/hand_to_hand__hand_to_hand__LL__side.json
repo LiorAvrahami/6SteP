@@ -1,26 +1,12 @@
 {
- "name": "side to side",
+ "name": "hand to hand",
  "start_state": "hand_to_hand",
- "end_state": "hand_to_hand",
- "beats": 4,
+ "end_state": "side",
+ "beats": 6,
  "leader_free_start": "L",
  "follower_free_start": "L",
- "leave": {
-  "L": [
-   [
-    3,
-    -8
-   ]
-  ],
-  "F": [
-   [
-    -17,
-    -18
-   ]
-  ]
- },
- "source": "new06 3-18",
- "notes": "Hand to hand: kick left and step with half a turn towards each other, kick right and step back round.",
+ "source": "as the user described it, 2026-12-25; not danced like this in the classes",
+ "notes": "From hand to hand to side by side: both kick left and step round, both kick right; on 4 the leader does not turn and only touches in place, the follower steps round; on 5 both kick the same way, the leader with the right foot, the follower with the left one, and step.",
  "hands": [],
  "steps": [
   {
@@ -111,19 +97,10 @@
    "count": "4",
    "dancer": "L",
    "foot": "R",
-   "x": 20,
-   "y": 0,
-   "heading": -30,
-   "via": [
-    [
-     2,
-     -24
-    ],
-    [
-     10,
-     -4
-    ]
-   ]
+   "x": 0,
+   "y": -26,
+   "heading": -180,
+   "kind": "touch"
   },
   {
    "count": "4",
@@ -131,7 +108,7 @@
    "foot": "R",
    "x": -34,
    "y": -26,
-   "heading": 150,
+   "heading": 180,
    "via": [
     [
      -16,
@@ -142,6 +119,46 @@
      -22
     ]
    ]
+  },
+  {
+   "count": "5",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -66,
+   "heading": -180,
+   "kind": "kick"
+  },
+  {
+   "count": "5",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": -66,
+   "heading": 180,
+   "kind": "kick",
+   "via": [
+    [
+     -17,
+     -18
+    ]
+   ]
+  },
+  {
+   "count": "6",
+   "dancer": "L",
+   "foot": "R",
+   "x": 0,
+   "y": -26,
+   "heading": -180
+  },
+  {
+   "count": "6",
+   "dancer": "F",
+   "foot": "L",
+   "x": -14,
+   "y": -26,
+   "heading": 180
   }
  ],
  "winding": true
