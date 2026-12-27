@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 
 /** The dance floor's logic on the shipped daily exercise, with a screen and a sound made of nothing but a clock that the
  *  test moves: opening, stepping (the feet travel, then the arrows come), play, the annotations 2 beats ahead, a swipe
- *  to the next part and its lead-in of two triple steps on the spot, a tap that plays and pauses, and the end of a piece. */
+ *  to the next part and its lead-in of steps in place, a tap that plays and pauses, and the end of a piece. */
 class DanceFloorTest {
     private val assets = File("../app/src/main/assets/dance")
     private val data = DanceData.parse(File(assets, "skeletons.json").readText())
@@ -26,7 +26,7 @@ class DanceFloorTest {
         var callouts: List<Pair<Int, String>> = emptyList()
         var current = -1
         var bars = false
-        override var leadIn = true   // the settings' switch for the lead-in after a swipe
+        override var leadBeats = 2   // the settings' choice for the lead-in after a swipe: 0, 2 or 4 beats
         // the hints: what this user has done before (kept between floors, as a phone keeps it), and what the floor asks to be shown
         var known: HashSet<String>? = null   // null: a screen that keeps nothing, and so shows no hints
         var hint: Hint? = null
@@ -171,7 +171,7 @@ class DanceFloorTest {
      *  move at all ... You just change the weight from one leg to the other ... It's more like a pause, and it's
      *  connected to the beat" */
     @Test fun aSwipeWhilePlayingLeadsInWithTwoTripleStepsOnTheSpot() {
-        val r = rig(exercise)
+        val r = rig(exercise); r.host.leadBeats = 4
         r.floor.playPause()
         r.run(5000.0)   // into "side to side" (beat 6 to 30)
         val spokenBefore = r.player.spoken.size
@@ -212,7 +212,7 @@ class DanceFloorTest {
             assertTrue(w.second[foot]!! > 0.8 && w.second[other]!! < 0.2, "at beat $beat his weight is on his $foot foot: ${w.second}")
             assertTrue(w.third[other]!! > 0.8 && w.third[foot]!! < 0.2, "at beat $beat her weight is on her $other foot: ${w.third}")
         }
-        assertTrue(abs(bannerUp!! - 28.0) < 0.1, "the part's name comes up 2 beats before the part: at beat $bannerUp")
+        assertTrue(abs(bannerUp!! - 26.0) < 0.1, "the part's name is written all the while: from beat $bannerUp")
         assertEquals("send out and bring back", r.host.scene?.banner)
         // the part itself: the composition's own picture again, its name gone, its steps framed below
         r.run(200.0)
@@ -227,14 +227,14 @@ class DanceFloorTest {
     }
 
     @Test fun swipesDuringALeadInGoOnePartFurtherAndAPauseStandsAtThePart() {
-        val r = rig(exercise)
+        val r = rig(exercise); r.host.leadBeats = 4
         r.floor.playPause()
         r.run(5000.0)                       // in "side to side" (6 to 30)
         r.floor.swipe(true); r.run(500.0)   // on the way into "send out and bring back" (30)
         assertTrue(abs(r.player.beatNow() - 27.0) < 0.1)
         // forward again: the part after it, not the same one once more
         r.floor.swipe(true)
-        val second = r.player.beatNow() + DanceFloor.LEAD_BEATS
+        val second = r.player.beatNow() + 4
         assertTrue(second > 31.0, "the next part starts at beat $second")
         r.run(500.0)
         // back, still on the way in: the part before (the one at 30), by its own lead-in
@@ -275,8 +275,8 @@ class DanceFloorTest {
     /** every part of every shipped composition, reached by swipes: the lead-in ends in the very picture the part
      *  starts with (no foot jumps when the composition's own steps take over) */
     @Test fun aLeadInFlowsIntoItsPartWithoutAJump() {
-        for (c in store.compositions) {
-            val r = rig(c.name, tempo = 240.0)
+        for (c in store.compositions) for (beats in listOf(2, 4)) {
+            val r = rig(c.name, tempo = 240.0); r.host.leadBeats = beats
             r.floor.playPause()
             fun tick() { r.clock.ms += 1.0; r.host.frame() }   // a frame every millisecond: 0.004 beats
             repeat(1500) { tick() }
@@ -300,18 +300,58 @@ class DanceFloorTest {
                 }
                 repeat(300) { tick() }
             }
-            println("lead-ins of \"${c.name}\": $parts parts, $withLead with a lead-in, the largest step of a foot where the piece takes over: ${"%.2f".format(worst)} cm ($worstAt)")
+            println("lead-ins of $beats beats of \"${c.name}\": $parts parts, $withLead with a lead-in, the largest step of a foot where the piece takes over: ${"%.2f".format(worst)} cm ($worstAt)")
             assertTrue(parts > 0, "${c.name} has parts to swipe to")
             assertEquals(parts, withLead, "${c.name}: every part that a swipe goes forward to has four beats before it, and so a lead-in")
             assertTrue(worst < 1.0, "${c.name}: a foot jumps $worst cm where the lead-in hands over to $worstAt")
         }
     }
 
-    /** the settings' switch off (user 2026-11-21: "make this feature toggleable ... so that it's possible to disable
-     *  it"): a swipe goes straight to the part, as every swipe did before the lead-in existed */
-    @Test fun withTheLeadInSwitchedOffASwipeGoesStraightToThePart() {
+    /** user 2026-12-27: "make this a setting, 0, 2, or 4 beats for these fillers". Until then it was a switch, and who had switched it off keeps none */
+    @Test fun theChoiceOfTheSettings() {
+        assertEquals(listOf(0, 2, 4), DanceFloor.LEADS)
+        assertEquals(2, DanceFloor.leadBeats(-1, true), "two beats until something is chosen"); assertEquals(0, DanceFloor.leadBeats(-1, false))
+        for (n in DanceFloor.LEADS) for (was in listOf(true, false)) assertEquals(n, DanceFloor.leadBeats(n, was))
+        assertEquals(2, DanceFloor.leadBeats(3, true), "nothing else can be chosen")
+    }
+
+    /** user 2026-12-27: "When skipping in compositions, instead of the filler between elements being basic step, make it just step in place over 2 beats." In
+     *  every course; with the settings' 4 beats four steps where the dance has no triple steps */
+    @Test fun aSwipeWhilePlayingLeadsInWithStepsInPlace() {
+        val courses = Courses.parse(File(assets, "courses.json").readText())
+        fun dance(course: Course, beats: Int): Rig {
+            val data = DanceData.parse(File(assets.parentFile, course.skeletons).readText()); val store = CompositionStore(File(assets.parentFile, course.compositions).readText())
+            return rig(store.daily()!!.name, data = data, store = store).also { it.host.leadBeats = beats; it.floor.playPause(); it.run(2500.0) }
+        }
+        for ((course, beats, name, start) in listOf(listOf("lindy", 2, "side to side", 6), listOf("charleston", 2, "kick the dog", 20), listOf("charleston", 4, "kick the dog", 20))) {
+            val r = dance(courses.find(course as String), beats as Int); val spoken = r.player.spoken.size; val at = "$course, $beats beats"
+            fun into(how: String) {
+                assertTrue(abs(r.player.beatNow() - (start as Int - beats)) < 0.05, "$at, $how: $beats beats before the part at $start: ${r.player.beatNow()}")
+                r.run(10.0); val stood = r.host.scene!!.feet; val counts = ArrayList<String>(); val his = ArrayList<Char>(); val hers = ArrayList<Char>()
+                r.run(beats * 500.0 - 20) {
+                    val sc = r.host.scene!!; val b = r.player.beatNow()
+                    if (counts.lastOrNull() != sc.count) counts.add(sc.count)
+                    assertEquals(Texts.leadIn("step in place", name as String), sc.title); assertEquals(name, sc.banner, "$at, $how, at beat $b: the next element is written all the while")
+                    assertEquals(-1, r.host.current); assertTrue(sc.acts.isEmpty())
+                    for ((list, d) in listOf(his to 'L', hers to 'F')) sc.weights[d]!!.entries.firstOrNull { it.value > 0.99 }?.let { if (list.lastOrNull() != it.key) list.add(it.key) }
+                    // nothing moves, until the foot of the part's first step leaves for it
+                    if (b < start - 0.75) for ((k, p) in sc.feet) { val q = stood[k]!!; assertTrue(abs(p.x - q.x) + abs(p.y - q.y) + abs(p.h - q.h) < 1e-9, "$at, $how, at beat $b: the foot $k moves") }
+                }
+                assertEquals(listOf("5", "6", "7", "8").takeLast(beats), counts, "$at, $how: counted in")
+                // a step on every beat, first onto the foot with which the part begins (his left, her right), so that it is free again
+                val steps = listOf('L', 'R', 'L', 'R').take(beats); assertEquals(steps, his, "$at, $how"); assertEquals(steps.map { otherFoot(it) }, hers, "$at, $how")
+                r.run(100.0); assertNull(r.host.scene!!.banner, "$at, $how: the name goes as the part starts"); assertFalse(r.host.scene!!.title.contains(Texts.LEAD_IN_SUFFIX)); assertTrue(r.host.current > 0)
+                assertEquals(spoken, r.player.spoken.size, "$at, $how: written, not read aloud")
+            }
+            r.floor.swipe(true); into("forward"); r.run(3000.0); r.floor.swipe(false); into("back to the start of the part")
+        }
+    }
+
+    /** the settings' choice of 0 beats (until 2026-12-27 a switch; user 2026-11-21: "make this feature toggleable ... so that it's possible to
+     *  disable it"): a swipe goes straight to the part, as every swipe did before the lead-in existed */
+    @Test fun withNoBeatsInPlaceASwipeGoesStraightToThePart() {
         val r = rig(exercise)
-        r.host.leadIn = false
+        r.host.leadBeats = 0
         r.floor.playPause()
         r.run(5000.0)   // into "side to side" (beat 6 to 30)
         val spokenBefore = r.player.spoken.size
@@ -340,11 +380,11 @@ class DanceFloorTest {
         r.run(4000.0)   // beat 72.2: more than 2 s after the swipe landed
         r.floor.swipe(false)
         assertTrue(abs(r.player.beatNow() - 64.0) < 0.05, "back, well into the part: its own start again: ${r.player.beatNow()}")
-        // switched on again, the next swipe leads in
+        // with another choice the next swipe leads in
         r.run(2000.0)   // into the part
-        r.host.leadIn = true
+        r.host.leadBeats = 4
         r.floor.swipe(true)
-        assertTrue(abs(r.player.beatNow() - 158.0) < 0.05, "switched on again, a swipe lands 4 beats before the part at 162: ${r.player.beatNow()}")
+        assertTrue(abs(r.player.beatNow() - 158.0) < 0.05, "a swipe lands 4 beats before the part at 162: ${r.player.beatNow()}")
         r.run(50.0)
         assertTrue(r.host.scene!!.title.contains(Texts.LEAD_IN_SUFFIX), "and the dancers lead in: ${r.host.scene?.title}")
     }
@@ -779,10 +819,10 @@ class DanceFloorTest {
         val courses = Courses.parse(File(assets, "courses.json").readText())
         for (course in courses.all) {
             val data = DanceData.parse(File(assets.parentFile, course.skeletons).readText()); val store = CompositionStore(File(assets.parentFile, course.compositions).readText())
-            for (c in store.compositions) {
-                val r = rig(c.name, data = data, store = store)
+            for (c in store.compositions) for (beats in listOf(2, 4)) {
+                val r = rig(c.name, data = data, store = store); r.host.leadBeats = beats
                 r.floor.playPause(); r.run(2500.0)
-                // a part that begins before the fifth beat has none: the music has nothing before the beginning
+                // a part that begins sooner has none: the music has nothing before the beginning
                 val starts = Piece.find(data, store, Piece.COMPOSITION, c.name)!!.compose(data, Piece.SWING).elements.zip(store.sequence(c)).filter { it.second.entryStart }.map { it.first.start }
                 var parts = 0; var most = 0.0; var where = ""
                 while (parts < 200) {
@@ -790,8 +830,8 @@ class DanceFloorTest {
                     if (!r.floor.playing || r.player.plays == before) break   // past the last part
                     r.run(10.0); parts++
                     var last = r.host.scene!!.feet; val title = r.host.scene!!.title
-                    assertTrue(title.contains(Texts.LEAD_IN_SUFFIX) || parts <= starts.count { it > 0 && it < 4 }, "${course.name}, ${c.name}: a lead-in to part $parts: $title")
-                    r.run(if (data.leadIn != null) 3100.0 else 2600.0) {   // the four beats of the lead-in, a basic's upbeat, and the first of the part
+                    assertTrue(title.contains(Texts.LEAD_IN_SUFFIX) || parts <= starts.count { it > 0 && it < beats }, "${course.name}, ${c.name}: a lead-in to part $parts: $title")
+                    r.run(beats * 500.0 + 600) {   // the beats of the lead-in and the first of the part
                         val sc = r.host.scene!!
                         for ((k, p) in sc.feet) { val m = kotlin.math.hypot(p.x - last[k]!!.x, p.y - last[k]!!.y); if (m > most) { most = m; where = "${sc.title}, $k on ${sc.count}" } }
                         last = sc.feet
@@ -852,63 +892,22 @@ class DanceFloorTest {
         assertTrue(q.host.callouts.map { it.second }.containsAll(listOf("hand to hand", "hand to hand to side by side")) && q.host.callouts.none { it.second.contains("side to side") }, "${q.host.callouts}")
     }
 
-    /** the user, 2026-12-26: "in Charleston daily exercise or Charleston composition in general, when I go back you add triple steps. you should add a
-     *  basic back and forward touch step. and write the next element while the touch step is going on" */
-    @Test fun theCharlestonComesIntoAPartWithItsBasic() {
+    /** into every part of both dances of the Charleston, wherever the two stand there: the free foot stands beside the other one, also where the figure before
+     *  left it behind the other one, across it or far out, and hand to hand both are turned alike */
+    @Test fun theFeetStandSideBySideOnTheWayIntoAPart() {
         val course = Courses.parse(File(assets, "courses.json").readText()).find("charleston")
         val data = DanceData.parse(File(assets.parentFile, course.skeletons).readText()); val store = CompositionStore(File(assets.parentFile, course.compositions).readText())
-        val basic = data.elements.first { it.name == data.leadIn }
-        assertEquals(listOf("1 L touch", "2 L step", "3 R touch", "4 R step"), basic.steps.filter { it.dancer == 'L' }.map { "${it.count} ${it.foot} ${it.kind?.word ?: "step"}" }, "the touch back and the touch forward")
-        val dogs = Texts.leadIn(basic.name, "kick the dog")
-        val r = rig(store.daily()!!.name, data = data, store = store)
-        r.floor.playPause(); r.run(2500.0); val spoken = r.player.spoken.size
-        fun intoTheDogs(how: String) {
-            assertTrue(abs(r.player.beatNow() - 15.0) < 0.05, "$how: a beat before the basic that leads to the part at 20: ${r.player.beatNow()}")
-            r.run(10.0); val stood = r.host.scene!!.feet; val counts = ArrayList<String>()
-            r.run(2480.0) {
-                val sc = r.host.scene!!; val b = r.player.beatNow()
-                if (counts.lastOrNull() != sc.count) counts.add(sc.count)
-                assertEquals(dogs, sc.title, "$how, at beat $b"); assertEquals("kick the dog", sc.banner, "$how, at beat $b: the next element is written all the while")
-                assertEquals(-1, r.host.current)
-                // the steps of the basic, from where the dancers stand: his left and her right foot behind, then the other two in front
-                val out = when { abs(b - 16.1) < 0.02 -> Triple("L.L", "F.R", -28.0); abs(b - 18.1) < 0.02 -> Triple("L.R", "F.L", 50.0); else -> null } ?: return@run
-                for (k in listOf(out.first, out.second)) {
-                    assertEquals(Kind.TOUCH, sc.acts[k]?.kind, "$how, at beat $b the foot $k touches")
-                    val a = stood[k]!!; val p = sc.feet[k]!!; val ahead = (p.x - a.x) * fwd(a.h).first + (p.y - a.y) * fwd(a.h).second
-                    assertTrue(abs(ahead - out.third) < 0.5, "$how, at beat $b the foot $k is ${out.third} cm ahead: $ahead")
-                }
-            }
-            assertEquals(listOf("", "1", "2", "3", "4"), counts, how)
-            r.run(100.0)
-            assertEquals("kick the dog", r.host.scene!!.title); assertNull(r.host.scene!!.banner, "$how: the name goes as the part starts")
-            assertEquals(spoken, r.player.spoken.size, "$how: written, not read aloud")
-        }
-        r.floor.swipe(true); intoTheDogs("forward")
-        r.run(3000.0); r.floor.swipe(false); intoTheDogs("back to the start of the part")
-        // the switch in the settings turns it off as well
-        r.run(3000.0); r.host.leadIn = false; r.floor.swipe(false)
-        assertFalse(r.host.scene!!.title.contains(Texts.LEAD_IN_SUFFIX)); assertTrue(abs(r.player.beatNow() - 18.0) < 0.05)
-        // into every part of both dances, wherever the two stand there: a touch behind with the foot that is free, a touch in front with the other one
         for (c in store.compositions) {
             val q = rig(c.name, data = data, store = store); q.floor.playPause(); q.run(2500.0); var parts = 0
             while (true) {
                 val before = q.player.plays; q.floor.swipe(true)
                 if (q.player.plays == before) break
-                q.run(10.0); parts++; val at = "${c.name}, ${q.host.scene!!.title}"
-                assertTrue(q.host.scene!!.title.startsWith(basic.name + Texts.LEAD_IN_SUFFIX + " to "), at)
-                val stood = q.host.scene!!.feet; val touched = LinkedHashMap<String, Double>()
-                while (q.host.scene!!.title.contains(Texts.LEAD_IN_SUFFIX)) {
-                    assertFalse(q.host.scene!!.banner.isNullOrEmpty(), "$at: the part's name is written")
-                    for ((k, a) in q.host.scene!!.acts) if (a.kind == Kind.TOUCH && a.touch > 0.99) {
-                        val p = q.host.scene!!.feet[k]!!; val s = stood[k]!!; touched[k] = (p.x - s.x) * fwd(p.h).first + (p.y - s.y) * fwd(p.h).second
-                    }
-                    q.run(10.0)
-                }
+                q.run(10.0); parts++; val sc = q.host.scene!!; assertTrue(sc.title.contains(Texts.LEAD_IN_SUFFIX), sc.title)
                 for (d in listOf('L', 'F')) {
-                    val his = touched.filterKeys { it[0] == d }.values.toList()
-                    assertEquals(2, his.size, "$at: $d touches with one foot and then with the other: $touched")
-                    assertTrue(his[0] < -8 && his[1] > 8, "$at: $d touches behind and then in front: $touched")
+                    val a = sc.feet["$d.L"]!!; val b = sc.feet["$d.R"]!!
+                    assertEquals(DanceData.STANCE, kotlin.math.hypot(a.x - b.x, a.y - b.y), 0.01, "${c.name}, ${sc.title}: $d's feet"); assertEquals(0.0, normAngle(a.h - b.h), 0.01, "${c.name}, ${sc.title}: $d's feet")
                 }
+                q.run(300.0)
             }
             assertTrue(parts > 5, "${c.name}: $parts parts")
         }
@@ -937,29 +936,28 @@ class DanceFloorTest {
         override fun textWidth(s: String, size: Double, weight: FontWeight) = s.length * size * 0.55
     }
 
-    /** "write the next element while the touch step is going on" (the user, 2026-12-26): on a phone's low screen the name's box took a third of the floor,
-     *  and the touch in front lay under it. All through the basic the feet stay below the box (their tips may brush it while the camera follows), and when the part begins the picture goes back up without a jump. */
-    @Test fun theFeetStayBelowTheNameWhileTheTouchStepGoesOn() {
+    /** "write the next element while the touch step is going on" (the user, 2026-12-26): on a phone's low screen the name's box takes a third of the floor. While
+     *  they step in place the feet are below it from the first moment (a skip is a cut, also when the part is danced metres away) until the part begins, side by side also the foot that is on
+     *  its way to the first step, and the camera holds still; when the part begins the picture goes back up without a jump. */
+    @Test fun theFeetStandBelowTheNameOnTheWayIntoAPart() {
         val course = Courses.parse(File(assets, "courses.json").readText()).find("charleston")
         val data = DanceData.parse(File(assets.parentFile, course.skeletons).readText()); val store = CompositionStore(File(assets.parentFile, course.compositions).readText())
         val r = rig(store.daily()!!.name, data = data, store = store); r.floor.playPause(); r.run(2500.0)
         val picture = FloorPicture(1.0); picture.setSize(800.0, 360.0); val paper = Paper()
-        repeat(6) {   // into six parts: side by side, and hand to hand
-            r.floor.swipe(true); var last: Map<String, Double>? = null; var seen = 0; var t = 0.0
-            r.run(3400.0) {
-                t += 10.0; val sc = r.host.scene!!; picture.setScene(sc, r.clock.ms); paper.box = null; picture.draw(paper, r.clock.ms)
-                val lead = sc.title.contains(Texts.LEAD_IN_SUFFIX)
+        for (beats in listOf(2, 4)) { r.host.leadBeats = beats; repeat(4) {   // into parts side by side, and hand to hand
+            r.floor.swipe(true); var last: Map<String, Double>? = null; var stood: Map<String, Placement>? = null; var seen = 0; val start = r.player.beatNow() + beats; val scales = ArrayList<Double>()
+            r.run(beats * 500.0 + 900) {
+                val sc = r.host.scene!!; picture.setScene(sc, r.clock.ms); paper.box = null; picture.draw(paper, r.clock.ms)
                 val on = sc.feet.mapValues { (_, p) -> picture.middle - (p.y - picture.cy) * picture.scale }   // px from the top
-                if (lead && t > 1000) {   // (the camera needs a moment after the swipe)
-                    seen++; val box = paper.box!!
-                    for ((k, v) in on) assertTrue(v > box[3] && v < 360, "${sc.title}, ${sc.count}: the foot $k is at $v, the box ends at ${box[3]}")
-                    for (k in sc.acts.keys) assertTrue(on[k]!! - 8 * picture.scale > box[3], "${sc.title}, ${sc.count}: the dot of the touch $k lies under the box: ${on[k]!! - 8 * picture.scale}, ${box[3]}")
+                if (r.player.beatNow() < start - 1e-6) {
+                    seen++; scales.add(picture.scale); val box = paper.box!!; assertTrue(sc.title.contains(Texts.LEAD_IN_SUFFIX)); if (stood == null) stood = sc.feet
+                    for ((k, v) in on) if ("to hand to hand" !in sc.title || sc.feet[k] == stood!![k]) assertTrue(v - 14 * picture.scale > box[3] && v + 14 * picture.scale < 360, "$beats beats, ${sc.title}, ${sc.count}: the foot $k is at $v (${picture.scale} px a cm), the box ends at ${box[3]}")
                 }
-                last?.let { was -> if (t > 1000) for ((k, v) in on) assertTrue(abs(v - was[k]!!) < 45, "${sc.title}, ${sc.count}: the foot $k jumps on the screen from ${was[k]} to $v") }
+                last?.let { was -> for ((k, v) in on) assertTrue(abs(v - was[k]!!) < 45, "${sc.title}, ${sc.count}: the foot $k jumps on the screen from ${was[k]} to $v") }
                 last = on
             }
-            assertTrue(seen > 100, "$seen frames of the way in")
-        }
+            assertTrue(seen > 60, "$seen frames of the way in"); assertTrue(scales.max() - scales.min() < 0.01, "the camera holds still: ${scales.min()} to ${scales.max()} px a cm")
+        } }
     }
 
     /** the picture of a stop is taken before anybody goes on: a kick on 1& is still up when only she waits until 3 */

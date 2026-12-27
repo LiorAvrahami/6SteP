@@ -111,16 +111,9 @@ data class Frame(val x: Double, val y: Double, val h: Double) {
         return Placement(x + p.x * rt.first + p.y * f.first, y + p.x * rt.second + p.y * f.second, p.h + h)
     }
     fun apply(px: Double, py: Double, ph: Double): Placement = apply(Placement(px, py, ph))
-    /** a place in the world as this frame has it: the other way round */
-    fun back(p: Placement): Placement {
-        val f = fwd(h); val rt = right(h); val dx = p.x - x; val dy = p.y - y
-        return Placement(dx * rt.first + dy * rt.second, dx * f.first + dy * f.second, p.h - h)
-    }
 }
 
-/** `leadIn`: the name of the element with which the dancers come into a part of a composition that a swipe went to (courses.json, "lead_in"); a course
- *  without one has the two triple steps on the spot */
-class DanceData(val states: Map<String, DanceState>, val elements: List<Element>, val leadIn: String? = null) {
+class DanceData(val states: Map<String, DanceState>, val elements: List<Element>) {
     val names: List<String> = elements.map { it.name }.distinct()
     /** every version that can be danced in this condition, in list order (several may, ending apart: 2026-10-25) */
     fun candidates(name: String, state: String, free: Free): List<Element> =
@@ -176,7 +169,7 @@ class DanceData(val states: Map<String, DanceState>, val elements: List<Element>
                     e.optBool("draft", false), e.optBool("borrowed", false), e.optNum("and", 0.0).takeIf { it > 0 },
                     e.optObj("leave")?.let { o -> o.keys.associate { d -> d[0] to points(o.arr(d)) } } ?: emptyMap()))
             }
-            return DanceData(states, elements, root.optStr("lead_in", "").ifEmpty { null })
+            return DanceData(states, elements)
         }
     }
 }
@@ -382,7 +375,7 @@ object Composer {
     /** The frame of a position that is turned by h, with the foot that a dancer stands on in its place (model.frame_on): `stand`:
      *  where the position has that foot, `real`: where it is. A foot may point elsewhere than its dancer faces (hand to hand), so
      *  h is given. */
-    fun frameOn(stand: Placement, real: Placement, h: Double): Frame {
+    private fun frameOn(stand: Placement, real: Placement, h: Double): Frame {
         val r = right(h); val f = fwd(h)
         return Frame(real.x - stand.x * r.first - stand.y * f.first, real.y - stand.x * r.second - stand.y * f.second, h)
     }

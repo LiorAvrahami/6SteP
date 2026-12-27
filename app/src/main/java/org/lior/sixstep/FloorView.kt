@@ -347,7 +347,7 @@ class PhoneFeetPainter(ctx: Context) {
  *  feet's bounding box gets close to an edge the view glides to centre it; when the box is too big for the screen the
  *  view zooms out just enough, and zooms back in once the box is small again. The part of the floor under the dance
  *  floor's bars (insetTop, insetBottom) does not count: the dancers stay between the bars. Nor does the part above the lower
- *  end of an annotation that stays while they dance (Scene.clear: the Charleston's basic after a swipe, user 2026-12-26). */
+ *  end of an annotation under which they stand in one place (Scene.clear: the steps in place after a swipe, user 2026-12-26). */
 class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
     companion object {
         const val STANCE_BOX = 92.0      // cm: the width of two pairs of feet side by side, toes and arrows included
@@ -362,7 +362,10 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 
     var scene: Scene? = null
-        set(v) { field = v; if (autoCamera) updateCamera(); invalidate() }
+        set(v) {
+            val cut = v?.clear != null && v.clear !== field?.clear   // a skip to another part, which may be danced metres away: the camera is there at once
+            field = v; if (autoCamera) updateCamera(cut); invalidate()
+        }
     /** world centre (cm) and px per cm */
     var cx = 10.0
     var cy = 20.0
@@ -392,6 +395,7 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         baseScale = w / 2.0 / STANCE_BOX
+        annotationEnd = h * 0.15f + (h * 0.12f).coerceAtLeast(28f) * 1.95f   // of one line (see labels), until one has been drawn
         if (autoCamera) { scale = baseScale; targetScale = baseScale; scene?.let { snapTo(it) } }
     }
 
@@ -406,7 +410,7 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     /** the feet's bounding box in cm: x0, y0, x1, y1 */
     private fun box(s: Scene): DoubleArray? {
         if (s.feet.isEmpty()) return null
-        val feet = s.feet.values + (s.clear?.values ?: emptyList()); val xs = feet.map { it.x }; val ys = feet.map { it.y }
+        val feet: Collection<Placement> = s.clear ?: s.feet.values; val xs = feet.map { it.x }; val ys = feet.map { it.y }
         return doubleArrayOf(xs.min() - BOX_MARGIN, ys.min() - BOX_MARGIN, xs.max() + BOX_MARGIN, ys.max() + BOX_MARGIN)
     }
 
@@ -418,14 +422,14 @@ class FloorView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         return min(baseScale, fit)
     }
 
-    private fun updateCamera() {
+    private fun updateCamera(cut: Boolean = false) {
         val s = scene ?: return
         val b = box(s) ?: return
         if (width == 0) return
         val under = if (s.clear != null && !s.banner.isNullOrBlank()) annotationEnd else 0f
         if (under != covered) { val was = midY(); covered = under; cy -= (midY() - was) / scale }   // the picture stays where it is, and glides from there
-        if (targetCx.isNaN()) { snapTo(s); return }
         edge = if (s.clear != null) EDGE_CLEAR else EDGE
+        if (targetCx.isNaN() || cut) { snapTo(s); return }
         targetScale = fitScale(b)
         // does the box come close to an edge of the visible floor at the current zoom? then glide to centre it
         val my = midY(); val vh = visibleH()

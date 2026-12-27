@@ -66,10 +66,10 @@ interface FloorHost {
     fun message(text: String)
     /** the window in which the user adds a song of their own (the song menu's "Upload…") */
     fun addSong() {}
-    /** the settings' switch "after a swipe while playing: two triple steps before the part" (user 2026-11-21: "make
-     *  this feature toggleable in the settings so that it's possible to disable it"); on unless it was switched off.
-     *  Asked at every swipe, so that a change on the settings page counts at once. */
-    val leadIn: Boolean get() = true
+    /** the settings' choice: how many beats the dancers step in place before a part that a swipe went to while a composition plays, 0, 2 or 4 (user
+     *  2026-12-27: "make this a setting, 0, 2, or 4 beats for these fillers"; since 2026-11-21 it could be switched off). Asked at every swipe, so
+     *  that a change on the settings page counts at once. The screen keeps it under DanceFloor.LEAD_KEY and reads it with DanceFloor.leadBeats. */
+    val leadBeats: Int get() = 2
     /** Has the user done this at least once (`what`: a Hint's key)? Kept for good by the screen, in the app's
      *  preferences or the browser's storage, so that the hint for it never shows again (user 2026-11-21: "until they
      *  like clear their cookies or whatever, I want these hints to not exist"). A screen that keeps nothing says yes
@@ -101,12 +101,10 @@ interface FloorHost {
  *  a step goes there. While a composition plays, each annotation (a "say:" text, the name of an entry) comes up at the
  *  top, and is read aloud, 2 beats before its element starts, and goes away just as the element starts. The voice says
  *  how many times an entry repeats; the screen never does.
- *  A swipe to a part of a composition that plays does not drop the dancers into the part: for four beats they stand
- *  where the part starts and shift their weight in the rhythm of two triple steps, and then the part begins (user
- *  2026-11-21: "just 2 triple steps ... completely in place ... more like a pause, and it's connected to the beat";
- *  see LeadIn; a switch on the settings page turns it off). In the Charleston they dance its basic there, a touch back
- *  and a touch forward, and the part's name is written all the while (user 2026-12-26). In the other courses it comes up
- *  2 beats before the part, as always. It is not read aloud after a swipe.
+ *  A swipe to a part of a composition that plays does not drop the dancers into the part: for two beats they stand where
+ *  the part starts and step in place, a step on each beat, and then the part begins (user 2026-12-27: "just step in place
+ *  over 2 beats"; the settings page offers 0, 2 or 4 beats; see LeadIn). The part's name is written all the while and not
+ *  read aloud.
  *  Compositions play once to the end; elements and building blocks loop (chained so that the last beat flows into the
  *  first when they close on themselves, or into the version of itself that goes on, see goesOn; otherwise from the start
  *  position again after two beats). */
@@ -127,9 +125,11 @@ class DanceFloor(
         // slow, which was mostly confusing)
         const val STEP_BEATS = 1.0 / 3.0
         const val UPLOAD = "upload"           // the song menu's line that adds a song: not a song
-        const val LEAD_BEATS = 4.0            // the lead-in before a part that a swipe went to: two triple steps on the spot (user 2026-11-21), or a basic
-        const val FOOT_ROOM = 34.0            // between a dancer's foot and the partner's ahead of it, middle to middle: a shoe's length and a bit
-        const val LANE = 12.0                 // two feet pass each other when their middles are this far apart sideways
+        val LEADS = listOf(0, 2, 4)           // the choices for the beats in place before a part that a swipe went to (FloorHost.leadBeats)
+        const val VIEW = 60.0                 // cm from the lowest to the highest foot that the camera shows well under an annotation (LeadIn.view)
+        const val LEAD_KEY = "lead_beats"     // under which the app's preferences and the browser's storage keep it
+        /** what counts: the choice that was made, else 2, or 0 where the user had switched the lead-in off while it was a switch ("lead_in", 2026-11-21 to 2026-12-27) */
+        fun leadBeats(chosen: Int, wasOn: Boolean): Int = if (chosen in LEADS) chosen else if (wasOn) 2 else 0
     }
 
     /** a line of the tempo or the song menu. `key`: what the line stands for (a song menu's); a line that is not
@@ -177,27 +177,21 @@ class DanceFloor(
     private var justBrought = false               // a swipe has just brought the bars: the swipe-to-the-side hint comes a second later
     private var swing = Piece.SWING
 
-    /** The dancers' way into a part that a swipe went to while a composition plays (user 2026-11-21, in place of the
-     *  rock triple triples of the same morning, which had a bug and did not fit how the dance is built: "the lead in is
-     *  going to be just 2 triple steps ... completely in place. The legs don't need to move at all. So wherever the
-     *  legs are at the beginning of the element that we just swiped to, in place ... You just change the weight from
-     *  one leg to the other ... It's more like a pause, and it's connected to the beat").
-     *  For LEAD_BEATS beats every foot stays where the composition has it just before the part, and each dancer's
-     *  weight goes from one leg to the other in the rhythm of two triple steps (3 & 4, 5 & 6), beginning on the foot
-     *  that is free there, so that the same foot is free again when the part starts.
-     *  `tl` is that: the six weight changes of each dancer written as steps that land where the foot already stands,
-     *  on the clock's own beats and at the composition's own places (so nothing has to be moved or turned), with the
-     *  part's first element behind them, so that the foot of the part's first step is seen leaving for it. Nothing is
-     *  composed: no element is put into the composition. The clock and the music simply run through the four beats
-     *  before the part.
-     *  `until`: from this beat on each dancer has landed once in the part, and the composition's own picture takes over. A
-     *  dancer who waits at the part's beginning, or whose foot was out in a touch or a kick before it, stands until then
-     *  where the lead-in left them.
-     *  A course can name an element to come in with instead (DanceData.leadIn; the Charleston's is its basic: see basicInto).
-     *  `from`: the beat a swipe lands on; `named`: the beat at which the part's name comes up. */
-    private class LeadIn(val tl: Timeline, val from: Double, val named: Double, val until: Double)
+    /** The dancers' way into a part that a swipe went to while a composition plays: for the 2 or 4 beats of the settings they stand where the part starts and
+     *  step in place, beginning with the foot that is free there, so that the same foot is free again when the part starts. A step on each beat (user
+     *  2026-12-27: "just step in place over 2 beats"); 4 beats in a dance that has triple steps are two of them (3 & 4, 5 & 6; user 2026-11-21: "just 2
+     *  triple steps ... completely in place. The legs don't need to move at all. So wherever the legs are at the beginning of the element that we just
+     *  swiped to, in place ... You just change the weight from one leg to the other ... It's more like a pause, and it's connected to the beat"). (Before
+     *  that there were rock triple triples for a morning, and for the Charleston its basic for a day.)
+     *  `tl` is that: each dancer's weight changes written as steps that land where the foot already stands, on the clock's own beats and at the
+     *  composition's own places, with the part's first element behind them, so that the foot of the part's first step is seen leaving for it. Nothing is
+     *  composed: no element is put into the composition. The clock and the music simply run through the beats before the part.
+     *  `from`: the beat it begins on. `until`: from this beat on each dancer has landed once in the part, and the composition's own picture takes over. A
+     *  dancer who waits at the part's beginning, or whose foot was out in a touch or a kick before it, stands until then where the lead-in left them.
+     *  `view`: what the camera has in view meanwhile: where they stand and, if that is near, where each of them goes first (Scene.clear). */
+    private class LeadIn(val tl: Timeline, val from: Double, val until: Double, val view: List<Placement>)
 
-    /** what the dancers do on their way into a part: the places they begin at, their steps on the clock's own beats, and the elements these are */
+    /** what the dancers do on their way into a part: the places they stand at, their steps on the clock's own beats, and the elements these are */
     private class Way(val places: Map<String, Placement>, val steps: List<CStep>, val elements: List<CElement>)
 
     /** the weight changes of two triple steps: the count as it is written, its beat within the four (`and`: on the
@@ -211,8 +205,7 @@ class DanceFloor(
      *  the dancers dance `lead`, or, where there is none (see leadIn), the composition's own last beats before the part */
     private class Approach(val part: Int, val end: Double, val lead: LeadIn?, val name: String)
     private var approach: Approach? = null
-    private val leads = HashMap<Int, LeadIn>()       // made when first needed, by part
-    private val noLead = HashSet<Int>()              // parts that cannot have one
+    private val leads = HashMap<Pair<Int, Int>, LeadIn?>()   // made when first needed, by part and beats; null: the part cannot have one
 
     init {
         pb.onChange = { host.buttons() }
@@ -697,7 +690,7 @@ class DanceFloor(
     /** while playing: to the next part, or back to the start of this one (the previous one in its first seconds) */
     private fun skip(forward: Boolean) {
         val b = pb.beatNow()
-        if (cycle() > 0 || !host.leadIn) { skipStraight(forward, b); return }
+        if (cycle() > 0 || host.leadBeats == 0) { skipStraight(forward, b); return }
         // a composition: its parts, one by one. While the dancers are still on their way into a part (the rock triple
         // triples before it), that part is the one we are in: forward goes to the one after it, back to the one before.
         val coming = approach?.takeIf { b < it.end }
@@ -713,8 +706,8 @@ class DanceFloor(
     }
 
     /** A swipe that goes straight to a part, as every swipe did before 2026-11-21: in an element or a building block,
-     *  which loop (their parts are their elements); and in a composition when the lead-in is switched off in the
-     *  settings. A composition's part is landed on ANNOUNCE_LEAD beats before it starts (`jumpLead`), in the
+     *  which loop (their parts are their elements); and in a composition when the settings say 0 beats in place. A
+     *  composition's part is landed on ANNOUNCE_LEAD beats before it starts (`jumpLead`), in the
      *  composition's own last steps before it, where its annotation comes up: it is on the screen for those beats and
      *  gone when the part starts (user 2026-11-16), written and not read aloud. A part counts as the one we are in from
      *  the moment a swipe would land on it. */
@@ -733,12 +726,11 @@ class DanceFloor(
     }
 
     /** Go to part `i` of the composition that plays (-1: its very beginning). The dancers get there by the part's
-     *  lead-in (LeadIn): the clock, and the music with it, starts LEAD_BEATS beats before the part, and before a basic the
-     *  Piece.LEAD_IN in which its first touch is seen going there, as at the start of any dance. A part with less than
-     *  LEAD_BEATS before it (there is no dance before the beginning) is entered as before 2026-11-21: ANNOUNCE_LEAD beats
-     *  before it, in the composition's own last steps before it. The part's annotation is on the screen for the last
-     *  ANNOUNCE_LEAD beats, or all through a basic, and gone when the part starts (user 2026-11-16), and is not read aloud
-     *  (2026-10-28: the music does not dip after a swipe). */
+     *  lead-in (LeadIn): the clock, and the music with it, starts the settings' 2 or 4 beats before the part. A part with
+     *  less than that before it (there is no dance before the beginning) is entered as before 2026-11-21: ANNOUNCE_LEAD
+     *  beats before it, in the composition's own last steps before it. Either way the part's annotation is on the screen
+     *  all the while (user 2026-12-26) and gone when the part starts (user 2026-11-16), and is not read aloud (2026-10-28:
+     *  the music does not dip after a swipe). */
     private fun jumpTo(i: Int) {
         val start = if (i < 0) 0.0 else parts[i]
         val lead = if (i < 0) null else leadIn(i)
@@ -755,18 +747,12 @@ class DanceFloor(
     }
 
     /** the lead-in of part i, made when it is first needed; null when the part cannot have one */
-    private fun leadIn(i: Int): LeadIn? {
-        leads[i]?.let { return it }
-        if (i in noLead) return null
-        val made = makeLeadIn(i)
-        if (made != null) leads[i] = made else noLead.add(i)
-        return made
-    }
+    private fun leadIn(i: Int): LeadIn? = host.leadBeats.let { n -> leads.getOrPut(Pair(i, n)) { makeLeadIn(i, n) } }
 
-    private fun makeLeadIn(i: Int): LeadIn? {
+    private fun makeLeadIn(i: Int, n: Int): LeadIn? {
         val main = playTl ?: return null
         val start = parts[i]
-        val t0 = start - LEAD_BEATS
+        val t0 = start - n
         if (t0 < -1e-6) return null   // the music has nothing before the beginning
         val k = main.composed.elements.indexOfFirst { kotlin.math.abs(it.start - start) < 1e-6 }
         if (k < 0) return null
@@ -778,16 +764,17 @@ class DanceFloor(
         val stand = Composer.stood(at, acts, if (k > 0) main.composed.elements[k - 1].endFree else e.free, data.states[e.startState]?.feet ?: emptyMap())
         // the foot that is free there: the one the dancer takes the first step of the part with
         val free = listOf('L', 'F').associateWith { d -> main.composed.steps.firstOrNull { it.dancer == d && it.t >= start - 1e-6 }?.foot ?: return null }
-        val basic = basicInto(e, t0, stand, free, main.handsAt(start - 1e-6))
-        val way = basic ?: triplesInto(e, t0, stand, free, main.handsAt(start - 1e-6))
-        // the part's first element behind it, as the composition has it; after a basic its first move goes straight there: the way round the other
-        // foot (Element.leave) starts where the element before left the foot
-        val n = way.elements.size
-        val steps = way.steps + main.composed.steps.filter { it.element == k }.map { it.copy(element = n, via = if (basic != null) it.via.drop(it.out) else it.via) }
-        val composed = Composed(steps.sortedWith(compareBy({ it.t }, { it.dancer })), way.elements + e, way.places, main.handsAt(start - 1e-6), e.startState, e.free, e.endState, e.endFree, start + e.beats, emptyList())
-        val until = listOf('L', 'F').maxOf { d -> composed.steps.first { it.dancer == d && it.element == n }.t }
-        val from = if (basic != null) t0 - Piece.LEAD_IN else t0
-        return LeadIn(Timeline(composed, swing), from, if (basic != null) from else start - ANNOUNCE_LEAD, until)
+        val hands = main.handsAt(start - 1e-6)
+        val way = if (n == 4 && Composer.FILLER in data.names) triplesInto(e, t0, stand, free, hands) else stepsInto(e, n, t0, stand, free, hands)
+        // the part's first element behind it, as the composition has it. Its first move goes straight there: the way round the other foot (Element.leave)
+        // starts where the element before left the foot
+        val m = way.elements.size
+        val steps = (way.steps + main.composed.steps.filter { it.element == k }.map { it.copy(element = m, via = it.via.drop(it.out)) }).sortedWith(compareBy({ it.t }, { it.dancer }))
+        val composed = Composed(steps, way.elements + e, way.places, hands, e.startState, e.free, e.endState, e.endFree, start + e.beats, emptyList())
+        val first = listOf('L', 'F').map { d -> steps.first { it.dancer == d && it.element == m } }
+        // the camera has the places of the first steps in view as well, unless the dancers would be small then: two who kick away from each other
+        val standing = way.places.values.toList(); val all = standing + first.map { Placement(it.x, it.y, it.heading) }
+        return LeadIn(Timeline(composed, swing), t0, first.maxOf { it.t }, if (all.maxOf { it.y } - all.minOf { it.y } <= VIEW) all else standing)
     }
 
     /** two triple steps on the spot into the element e, from beat t0: the weight goes from leg to leg, no foot moves (see LeadIn) */
@@ -801,64 +788,38 @@ class DanceFloor(
         return Way(stand, steps, listOf(triple(0), triple(1)))
     }
 
-    /** The Charleston's way into the element e, from beat t0 (the user, 2026-12-26: "in Charleston daily exercise or Charleston composition in general,
-     *  when I go back you add triple steps. you should add a basic back and forward touch step"): the element that the course names (DanceData.leadIn)
-     *  once, danced by each dancer on the foot that carries the weight where e begins, and the way the dancer faces there: a touch behind with the free
-     *  foot, a step, a touch in front with the other one, and back onto it, where e needs the weight. Side by side that is the basic itself; hand to
-     *  hand, face to face and apart they do it on the spot. Null when the course names none, or one that does not fit into the four beats. */
-    private fun basicInto(e: CElement, t0: Double, stand: Map<String, Placement>, free: Map<Char, Char>, hands: List<String>): Way? {
-        val basic = data.elements.firstOrNull { it.name == data.leadIn && it.beats.toDouble() == LEAD_BEATS && it.free == it.endFree } ?: return null
-        val own = data.states[basic.startState]?.feet ?: return null; val position = data.states[e.startState]?.feet ?: return null; val frame = e.frame ?: return null
-        /** one dancer on the way: the free foot, the steps of the basic that begin with it (his begin with one foot, hers, the mirror, with the other),
-         *  where these lie in the world, how far the foot with the weight is turned from where the dancer faces, and how often the free foot has gone
-         *  round more than the other */
-        class On(val foot: Char, val steps: List<Step>, val spot: Frame, val y: Double, val turn: Double, val wound: Double)
-        val places = HashMap<String, Placement>(); val dancers = HashMap<Char, On>()
-        for (d in listOf('L', 'F')) {
-            val f = free[d]!!; val o = otherFoot(f); val on = stand["$d.$o"]!!; val who = listOf('L', 'F').firstOrNull { basic.free[it] == f.toString() } ?: return null
-            val mine = basic.steps.filter { it.dancer == who }; val last = mine.lastOrNull { it.foot == o && it.kind == null } ?: return null
-            var face = frame.h + position["$d.$f"]!!.h; face += 360 * kotlin.math.round((on.h - face) / 360)      // the free leg points where the dancer looks
-            val spot = Composer.frameOn(Placement(last.x, last.y, last.heading), on, face - own["$who.$f"]!!.h); val wound = 360 * kotlin.math.round((stand["$d.$f"]!!.h - face) / 360)
-            for (x in listOf(f, o)) own["$who.$x"]!!.let { places["$d.$x"] = spot.apply(it.x, it.y, it.h + (if (x == f) wound else on.h - face)) }
-            dancers[d] = On(f, mine, spot, last.y, on.h - face, wound)
+    /** n steps in place into the element e, one on each of the n beats from t0, counted as dancers count somebody in: 7, 8, or 5, 6, 7, 8. Both stand as the
+     *  position has them in which e begins, seen from the foot that carries the weight: the free one beside it, wherever the element before left it (after a
+     *  Charleston figure it can lie behind the other one, or across it), and pointing the same way (hand to hand a foot with the weight is turned to the partner). */
+    private fun stepsInto(e: CElement, n: Int, t0: Double, stand: Map<String, Placement>, free: Map<Char, Char>, hands: List<String>): Way {
+        val position = data.states[e.startState]?.feet ?: emptyMap(); val places = HashMap(stand)
+        for ((d, f) in free) {
+            val on = stand["$d.${otherFoot(f)}"]!!; val a = position["$d.$f"] ?: continue; val b = position["$d.${otherFoot(f)}"] ?: continue
+            val p = Frame(on.x, on.y, e.frame?.h ?: continue).apply(a.x - b.x, a.y - b.y, 0.0)
+            places["$d.$f"] = Placement(p.x, p.y, on.h + 360 * kotlin.math.round((stand["$d.$f"]!!.h - on.h) / 360))   // (its own number of times round)
         }
-        // looking the same way, side by side, they do the basic as it is. Looking different ways, hand to hand or face to face, they would go apart or into
-        // each other: so the step lands where the foot came from, and the touch in front is as far ahead of the standing foot as in the basic, or as there
-        // is room for both before the partner's foot
-        val apart = kotlin.math.abs(normAngle(places["F.${free['F']}"]!!.h - places["L.${free['L']}"]!!.h)) > 90
-        val steps = ArrayList<CStep>()
-        for ((d, on) in dancers) {
-            val partner = listOf('L', 'R').map { on.spot.back(places["${if (d == 'L') 'F' else 'L'}.$it"]!!) }
-            for ((i, s) in on.steps.withIndex()) {
-                val y = if (!apart || s.y <= on.y) s.y else if (s.kind == null) on.y else {
-                    val room = partner.filter { kotlin.math.abs(it.x - s.x) < LANE && it.y > on.y }.minOfOrNull { (it.y - on.y - FOOT_ROOM) / 2 } ?: Double.MAX_VALUE
-                    on.y + (s.y - (on.steps.take(i).lastOrNull { it.kind == null }?.y ?: on.y)).coerceIn(0.0, maxOf(0.0, room))
-                }
-                val p = on.spot.apply(s.x, y, s.heading + (if (s.foot == on.foot) on.wound else 0.0) + (if (s.kind == null) on.turn else 0.0))
-                steps.add(CStep(t0 + countTime(s.count, basic.and ?: swing) - basic.baseCount(), s.count, d, s.foot, p.x, p.y, p.h, 0, hands, true,
-                    if (apart) emptyList() else s.via.map { v -> on.spot.apply(v.first, v.second, 0.0).let { Pair(it.x, it.y) } }, s.kind, s.both))
-            }
-        }
-        return Way(places, steps, listOf(CElement(basic.name, t0, basic.beats, e.startState, e.startState, e.free, e.free, true, null, null, -1, false, basic.name, basic.and)))
+        val steps = free.flatMap { (d, f) -> (0 until n).map { k ->
+            val foot = if (k % 2 == 0) f else otherFoot(f); val p = places["$d.$foot"]!!
+            CStep(t0 + k, (9 - n + k).toString(), d, foot, p.x, p.y, p.h, 0, hands, true)
+        } }
+        return Way(places, steps, listOf(CElement(Texts.STEP_IN_PLACE, t0, n, e.startState, e.startState, e.free, e.free, true, null, null, -1, false, Texts.STEP_IN_PLACE)))
     }
 
     /** the picture on the way into a part, at clock beat b: no step of the piece is framed below, and the title names the
      *  part from the first moment */
     private fun leadScene(a: Approach, lead: LeadIn, b: Double): Scene {
-        val el = lead.tl.elementAt(b) ?: lead.tl.composed.elements[0]      // (before the first count of a basic: the basic)
-        return Scene(lead.tl.feetAt(b), weightsAt(lead.tl, b), Texts.leadIn(el.name, a.name), lead.tl.countLabel(b), emptyList(), banner, Colors.FILLER, lead.tl.actsAt(b),
-            clear = if (lead.named <= lead.from) lead.tl.feetAt(b + 2 * FloorPicture.CAMERA_TAU * pb.bpm() / 60) else null)      // the name stays all through a basic
+        return Scene(lead.tl.feetAt(b), weightsAt(lead.tl, b), Texts.leadIn((lead.tl.elementAt(b) ?: lead.tl.composed.elements[0]).name, a.name), lead.tl.countLabel(b), emptyList(), banner, Colors.FILLER, lead.tl.actsAt(b), clear = lead.view)
     }
 
     /** a composition's annotations, by the clock itself (so the first can come up during the count-in): each comes up
      *  ANNOUNCE_LEAD beats before its element starts, is read aloud, and goes away just as the element starts (user
      *  2026-11-16): once a part has started nothing is written. After a start or a jump, one whose time has already come
      *  comes up at once, for what is left until its element; with less than MIN_NOTICE beats left (play started on the
-     *  part's first step) it is only read aloud. The part a jump went to is written, not read; in the Charleston all
-     *  through its lead-in (user 2026-12-26: "write the next element while the touch step is going on"). */
+     *  part's first step) it is only read aloud. The part a jump went to is written, not read, and all through its
+     *  lead-in (user 2026-12-26: "write the next element while the touch step is going on"). */
     private fun announce(b: Double) {
         val next = cues.getOrNull(lastCue + 1)
-        if (next != null && b >= (approach?.takeIf { kotlin.math.abs(it.end - next.first) < 1e-6 }?.lead?.named ?: (next.first - ANNOUNCE_LEAD))) {
+        if (next != null && b >= (approach?.takeIf { kotlin.math.abs(it.end - next.first) < 1e-6 }?.lead?.from ?: (next.first - ANNOUNCE_LEAD))) {
             lastCue++
             if (next.first - b >= MIN_NOTICE) { banner = phrases(next.second).joinToString("\n"); bannerUntil = next.first }
             if (next.first > silentUntil) announcement(next.second)?.let { pb.speak(it) }

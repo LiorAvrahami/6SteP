@@ -151,6 +151,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .setting .sw::after { content: ""; position: absolute; left: 6px; top: 6px; width: 16px; height: 16px; border-radius: 50%; background: #79747E; transition: left 0.1s, top 0.1s, width 0.1s, height 0.1s; }
 .setting.on .sw { background: var(--primary); border-color: var(--primary); }
 .setting.on .sw::after { left: 22px; top: 2px; width: 24px; height: 24px; background: #fff; }
+/* the choice of one number among a few, in the switches' colours */
+.setting .way { flex: 0 0 auto; min-width: 48px; height: 40px; margin-left: 8px; padding: var(--pad) 0 0; border-radius: 20px; border: 2px solid #79747E; background: #E6E0E9; color: #000; font-weight: 800; font-size: calc(16px * var(--sp)); }
+.setting .way.on { background: var(--primary); border-color: var(--primary); color: #fff; }
 .settings .note { margin-top: 14px; font-weight: 400; font-size: calc(14px * var(--sp)); line-height: 1.21; padding-top: var(--pad); color: #444; }
 .settings .about { margin-top: 24px; font-weight: 400; font-size: calc(12px * var(--sp)); line-height: 1.21; padding-top: var(--pad); color: #777; }
 

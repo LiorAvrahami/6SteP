@@ -127,7 +127,7 @@ class DanceFloorActivity : AppCompatActivity(), FloorHost {
     override fun buttons() { updateButtons() }
     override fun message(text: String) { Toast.makeText(this, text, Toast.LENGTH_LONG).show() }
     /** the settings page's switch for the lead-in after a swipe (on unless it was switched off) */
-    override val leadIn: Boolean get() = getSharedPreferences("6step", MODE_PRIVATE).getBoolean("lead_in", true)
+    override val leadBeats: Int get() = SettingsActivity.leadBeats(this)
 
     // the hints (the shared Hint): which one to show, and what this user has already done once. The flags are kept in
     // the app's preferences, so they stay until the app's data is cleared.

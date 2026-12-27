@@ -292,45 +292,22 @@ commit (there is no diff step any more: the editor's file is the only version). 
   stayed within 20 px), so two quick taps pause and play again. A tap does not close the bars by itself any more:
   playing closes them, and so does a swipe up or down. A swipe while playing jumps to the next part or back (the old player's
   2 s rule, `BACK_REPLAY_SECONDS`): a composition's entries, any other piece's elements.
-  **In a composition the dancers get to the part by a lead-in: two triple steps on the spot** (`jumpTo`,
-  `makeLeadIn` and `leadScene` in `DanceFloor`; this form since v69). The clock, and the music with it, starts 4
-  beats before the part (`LEAD_BEATS`). For those beats every foot stays where the composition has it just before
-  the part (the place each foot last landed on), and each dancer's weight goes from one leg to the other in the
-  rhythm of two triple steps (counted 3 & 4, 5 & 6: confirmed by the user), beginning on the foot that is free there (the one the dancer
-  takes the part's first step with), so that the same foot is free again when the part starts. The user's words
-  (2026-11-21): "the lead in is going to be just 2 triple steps ... completely in place. The legs don't need to move
-  at all. So wherever the legs are at the beginning of the element that we just swiped to, in place ... You just
-  change the weight from one leg to the other ... It's more like a pause, and it's connected to the beat." It is
-  built without the composer: the six weight changes of each dancer are written as steps that land where the foot
-  already stands, in a small `Timeline` on the clock's own beats and at the composition's own places, with the
-  part's first element behind them (so that the foot of the part's first step is seen leaving for it); nothing is
-  moved or turned, and every part with 4 beats of dance before it has one, whatever position it starts from
-  (`DanceFloorTest`: no foot moves during it, the weights alternate, and at the hand-over nothing jumps: 0.01 cm at
-  most over every part of the shipped compositions). A part nearer the beginning is entered as before v66: 2 beats
-  ahead, in the composition's own last steps.
-  **In the Charleston the lead-in is its basic** (v93; the user, 2026-12-26: "when I go back you add triple steps. you should add a basic back and forward touch step. and write the next element while the touch step is going on"): `courses.json`
-  names it (`"lead_in"`), `basicInto` has each dancer do its four beats from where the part begins, on the foot with the weight and the way the dancer faces there: side by side it is the basic itself; hand to hand, face to face and apart they
-  do it on the spot (the step lands where the foot came from, the touch in front as far ahead as there is room). It starts one beat earlier than the triple steps, so that the first touch is seen going back, and the part's name is written all
-  through it; on a phone its box takes a third of the floor, so the camera keeps the feet below it for that time (`Scene.clear`, in `Floor.kt` and `FloorView.kt`). The Lindy Hop courses keep their two triple steps and the name in the last two beats: the user spoke of the Charleston only.
-  *History, so that nobody builds it again:* v66 to v68 had two rock triple triples instead (the user's first idea,
-  2026-11-19: "start by adding twice rock triple triple in place"): composed on their own from the part's start
-  position, moved and turned onto the part's place, each foot's last step bent to where the composition has it. The
-  user tried it for an hour and wrote: "There's a bug in the lead in rock triple triple. but I guess this lead in
-  rock triple is probably too complicated the way the code is made now, so I have a better idea" (which bug, they
-  did not say; with their face-to-face triple steps the counts read 1, 1&, 2). It is gone.
-  During the lead-in the title is "triple step — lead-in to " and the part's name (`Texts.leadIn`; since v67, so
-  that the screen says where a swipe went from its first moment) in the filler colour, no step is framed in the
-  bottom bar, and the part's big annotation comes up for the last 2 beats only, as any annotation does (it covers
-  the dancers), written and not read aloud; a swipe forward goes to the part after the one being approached, a
-  swipe back to the one before it; a pause stands on the part's first step. A tap on a step in the bottom bar goes
-  straight there, without a lead-in (the user, 2026-11-20). Elements and building blocks, which loop, jump as before
-  (a guess: the user spoke of compositions). **The lead-in can be switched off** (user 2026-11-21: "make this
-  feature toggleable in the settings so that it's possible to disable it"; v68): the first switch of the settings
-  page, "After a swipe while playing: two triple steps before the part, in the Charleston a basic" (the maintainer's words), on unless
-  switched off (`lead_in` in the preferences; `FloorHost.leadIn`, which the floor asks at every swipe). Off, a swipe
-  is what it was before v66 (`skipStraight`, which is also what elements and building blocks always do): it lands 2
-  beats before the part, in the composition's own last steps, with the part's name up at once. The switch is first
-  on the page because on a phone the page is a little longer than the screen. Top bar: play/pause, tempo (the 7 offsets
+  **In a composition the dancers get to the part by a lead-in: they step in place for 2 beats** (`jumpTo`, `makeLeadIn`, `stepsInto` and `leadScene` in `DanceFloor`; v94). The user, 2026-12-27: "When skipping in compositions, instead of the
+  filler between elements being basic step, make it just step in place over 2 beats", and "make this a setting, 0, 2, or 4 beats for these fillers". A step on each beat, counted 7, 8 (with 4 beats 5, 6, 7, 8; the maintainer's choice), first onto the
+  foot that is free there (the one the dancer takes the part's first step with), so that it is free again when the part starts. Both stand as the part's position has them, seen from the foot that carries the weight: a Charleston figure can leave the
+  free foot behind the other one, or across it. With 4 beats a dance that has triple steps in its data (the Lindy Hop courses) does **two triple steps** instead (`triplesInto`: 3 & 4, 5 & 6), which the user had asked for on 2026-11-21: "just 2 triple steps ...
+  completely in place. The legs don't need to move at all. So wherever the legs are at the beginning of the element that we just swiped to, in place ... It's more like a pause, and it's connected to the beat."
+  It is built without the composer: the weight changes are written as steps that land where the foot already stands, in a small `Timeline` on the clock's own beats, with the part's first element behind them, so that the foot of the part's first step is
+  seen leaving for it. A part nearer the beginning than these beats is entered 2 beats ahead, in the composition's own last steps.
+  Meanwhile the title is "step in place — lead-in to " and the part's name (`Texts.leadIn`) in the filler colour, no step is framed in the bottom bar, and the part's big annotation is up all the while (the user, 2026-12-26: "write the next element while the
+  touch step is going on"), written and not read aloud. Its box takes a third of a phone's floor, so the camera holds the feet below it (`Scene.clear`, `LeadIn.view`), and it does not travel to a part that is danced metres away: a skip is a cut
+  (`Floor.kt`, and the same in `FloorView.kt`). A swipe forward goes to the part after the one being approached, a swipe back to the one before it; a pause stands on the part's first step. A tap on a step in the bottom bar goes straight there, without a
+  lead-in (the user, 2026-11-20). Elements and building blocks, which loop, jump without one (a guess: the user spoke of compositions).
+  **The setting** is the first row of the settings page, "Skipping in a composition: beats in place before the next element", with 0, 2 and 4 (`DanceFloor.LEADS`, kept under `lead_beats`; `FloorHost.leadBeats`, which the floor asks at every swipe). 2 until
+  something is chosen; 0 for who had switched the lead-in off while it was a switch (`lead_in`, v68 to v93). With 0 a swipe is what it was before v66 (`skipStraight`, which is also what elements and building blocks do): it lands 2 beats before the part, in
+  the composition's own last steps, with the part's name up at once, because the user had decided so on 2026-11-16 (nothing is written once a part has started).
+  *History, so that nobody builds it again:* v66 to v68 had two rock triple triples in place, composed on their own and bent onto the part's place ("probably too complicated the way the code is made now", the user); v93 had the Charleston's basic there for a
+  day, a touch back and a touch forward, asked for on 2026-12-26 and taken back the next day. Top bar: play/pause, tempo (the 7 offsets
   of the song's variants, the same offset for every song), song (the menu: "Play all" first, each song in the stored
   order, "Shuffle play" last; the button shows the song that plays), mute (music,
   drums and voice; a change of any of these while playing is a stop and a play from the same beat), back. (The edit button, which only
@@ -547,7 +524,7 @@ commit (there is no diff step any more: the editor's file is the only version). 
   answer (section 10, "The voice").
   This was the fix for "the music and the annotations both go dim sometimes" (2026-10-19); the diagnosis also named the
   phone's output limiter reacting to music + voice + metronome at full scale, hence the headroom.
-- **Preferences** (`6step`): `lead_in`, `metronome_over_music`, `speak_annotations`, `snare_on`, `hihat_on` (the settings page);
+- **Preferences** (`6step`): `lead_beats` (before v94 the switch `lead_in`), `metronome_over_music`, `speak_annotations`, `snare_on`, `hihat_on` (the settings page);
   `hint_tap_pause`, `hint_tap_play`, `hint_bars`, `hint_swipe_side` (true once the user has done the thing: its hint never shows again; `hint_strip_tap` and `hint_strip_scroll`, kept by v71 to v77, are no longer read);
   `bpm_offset`, `song` (a track key, `all` (the default) or `shuffle`), `muted` (the dance floor's top bar; `strategic`, the schema mode, is no longer read since 2026-11-17);
   `explore_open_elements`, `explore_open_compositions`, `explore_open_blocks`, `explore_version_<kind>_<name>`. The web page keeps the same names in the browser's local storage (prefix `6step.`),
@@ -1109,7 +1086,7 @@ and what elements don't really interest us, and I can give them names."
   the hallelujahs removed, the spins and the jump set aside ("I will fix them later"); two compositions a course, no lesson dances. Kick throughs had 8 beats: the last kick and step were the maintainer's.
   `hand_to_hand` is the one with the left sides together since then (they start there and call it that), `reversed_hand_to_hand` the other one. The exercise: basic 5, kick the dog, its turn, kick throughs, Jockey, cutoff, send out and bring back 8 each, side to side 6, side to side into side by side 5.
 - **Their fifth round** (2026-12-26, v93), five messages while they danced with the app: the follower's right foot went up for a moment at the start of the basic (a curve that belonged to the figure before: `"leave"`, `dance/README.md`); after a swipe a basic instead of the
-  triple steps, with the next element's name written all the while (section 6); no touch step between two kick throughs (two versions: 6 beats from the left foot, 4 from the right one; 8 in a row are 34 beats); in the annotations the side to side in hand to hand is
+  triple steps, with the next element's name written all the while (for a day: since v94 they step in place, section 6); no touch step between two kick throughs (two versions: 6 beats from the left foot, 4 from the right one; 8 in a row are 34 beats); in the annotations the side to side in hand to hand is
   called **"hand to hand"**, and the one that ends side by side "hand to hand to side by side" (`say:` lines in the two dances; the element keeps its name); the bring back turns to the right, like their Lindy Hop one, in three steps on three beats.
   The exercise is still 360 beats: basic 5, kick the dog, its turn, kick throughs, hand to hand 8 each, hand to hand to side by side 7, Jockey, cutoff, send out and bring back 8 each.
 - **How the user sees the Charleston:** a side to side is **2 beats**, kick and step, and leads from one place into another: side by side or hand to hand, each also reversed. Whoever turns steps, whoever stays only touches: so from each

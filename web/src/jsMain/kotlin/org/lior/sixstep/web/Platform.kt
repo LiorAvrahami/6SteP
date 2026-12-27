@@ -4,6 +4,7 @@ import kotlinx.browser.document
 import kotlinx.browser.localStorage
 import kotlinx.browser.window
 import org.lior.sixstep.Colors
+import org.lior.sixstep.DanceFloor
 import org.lior.sixstep.Draw
 import org.lior.sixstep.FontWeight
 import org.lior.sixstep.TextAlign
@@ -271,6 +272,8 @@ object Prefs {
     fun bool(key: String, fallback: Boolean): Boolean = when (raw(key)) { "true" -> true; "false" -> false; else -> fallback }
     fun int(key: String, fallback: Int): Int = raw(key)?.toIntOrNull() ?: fallback
     fun str(key: String, fallback: String): String = raw(key) ?: fallback
+    /** the settings' choice for the beats in place before a part that a swipe went to */
+    val leadBeats: Int get() = DanceFloor.leadBeats(int(DanceFloor.LEAD_KEY, -1), bool("lead_in", true))
     fun put(key: String, value: Any) { try { localStorage.setItem(PREFIX + key, value.toString()) } catch (e: Throwable) {} }
     fun remove(key: String) { try { localStorage.removeItem(PREFIX + key) } catch (e: Throwable) {} }
 }

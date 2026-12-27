@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Settings (the draft leaves this page empty): the switch for the lead-in after a swipe, then the sound choices that
+<!-- Settings (the draft leaves this page empty): the beats in place after a swipe, then the sound choices that
      used to be on the old main screen and in the old player's bar. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/root"
@@ -23,20 +23,64 @@
             android:textSize="30sp"
             android:fontFamily="@font/inter_extrabold" />
 
-        <!-- first, where it is seen without scrolling: the rock triple triples after a swipe while a composition plays
-             (user 2026-11-21); the sound switches stand a little apart from it -->
-        <com.google.android.material.materialswitch.MaterialSwitch
+        <!-- first, where it is seen without scrolling: the beats in place before the part that a swipe went to while a
+             composition plays (user 2026-12-27); the sound switches stand a little apart from it -->
+        <LinearLayout
             android:id="@+id/setLeadIn"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
+            android:gravity="center_vertical"
             android:minHeight="56dp"
-            android:text="@string/set_lead_in"
-            android:textColor="#000000"
-            android:textSize="16sp"
-            android:fontFamily="@font/inter_semibold" />
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/set_lead_in"
+                android:textColor="#000000"
+                android:textSize="16sp"
+                android:fontFamily="@font/inter_semibold" />
+
+            <TextView
+                android:id="@+id/lead0"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:minWidth="48dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:textSize="16sp"
+                android:fontFamily="@font/inter_extrabold" />
+
+            <TextView
+                android:id="@+id/lead2"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:minWidth="48dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:textSize="16sp"
+                android:fontFamily="@font/inter_extrabold" />
+
+            <TextView
+                android:id="@+id/lead4"
+                android:layout_width="wrap_content"
+                android:layout_height="40dp"
+                android:layout_marginStart="8dp"
+                android:minWidth="48dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:textSize="16sp"
+                android:fontFamily="@font/inter_extrabold" />
+        </LinearLayout>
 
         <com.google.android.material.materialswitch.MaterialSwitch
             android:id="@+id/setOverlay"

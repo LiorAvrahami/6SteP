@@ -133,6 +133,8 @@ down without doing it. When one is finished, move it to "Done" with the date and
 
 ## Done
 
+- **2026-12-27, v94:** after a skip in a composition the dancers step in place, 0, 2 or 4 beats as the settings page says (2 to begin with), instead of the Charleston's basic
+  of v93 and the switch of v68 (handover section 6). The rounds v88 to v93 are in the handover, section 13.
 - **2026-12-25, v87:** the courses kept apart: a button with a graduation cap in the main page's top left corner chooses between Charleston, Lindy
   Hop and Lindy Hop course 2; the title smaller, with the course's name; each course has its own dances, daily exercise and quick recap; the
   drafts from the class videos are in the two new ones, marked "draft".

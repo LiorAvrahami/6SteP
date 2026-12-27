@@ -188,8 +188,7 @@ def build(course, data=None, doc=None):
     # the positions of the drafts only where the course dances them, also once they are the user's; theirs win
     new = positions(); used = {k for e in every for k in (e['start_state'], e['end_state'])}
     states = {k: v for k, v in {**new, **data['states']}.items() if k in used or k not in new}
-    lead = lead_in(course, every)
-    out = {**{k: v for k, v in data.items() if k != 'elements'}, **({'lead_in': lead} if lead else {}), 'states': states, 'elements': every}
+    out = {**{k: v for k, v in data.items() if k != 'elements'}, 'states': states, 'elements': every}
 
     wrong = []
     for c in [c for c in subs if not c.get('borrowed')] + comps:
@@ -209,27 +208,12 @@ def build(course, data=None, doc=None):
     return out, {**{k: v for k, v in doc.items() if k not in ('compositions', 'sub_compositions')}, 'compositions': comps + fit, 'sub_compositions': subs}, left, wrong
 
 
-def lead_in(course, elements):
-    """The name of the element with which a course's dancers come into a part that a swipe went to ("lead_in"), as it is called now; nothing when the
-    course names none. It has to fill the four beats before the part and to end as it begins, or the app could not use it."""
-    want = next(c for c in load()['courses'] if c['id'] == course).get('lead_in')
-    if not want: return None
-    for e in elements:
-        if want.lower() not in (e['name'].lower(), first_name(e)): continue
-        if e['beats'] == 4 and e['start_state'] == e['end_state'] and model.free_start(e) == model.element_free_feet_end(e): return e['name']
-    sys.exit(f'REFUSING: {FILE}: the lead-in of the course {course}, "{want}", is not an element of four beats that ends as it begins')
-
-def first_name(e):
-    """what an element was called as a draft, before the user took it over, in small letters"""
-    return str(e.get('taken_from', '')).split('__')[0].replace('_', ' ').lower()
-
-
 def picks(course, elements):
     """The rows of a course's Elements list for the app: the user's own list ("elements"), or every element of its own but for the building blocks
     that "blocks" names; nothing when the course says neither. course: its entry in courses.json; elements: as build() returns them."""
     if 'elements' in course or 'blocks' not in course: return course.get('elements')
     short, names = course['blocks'].get('beats', 1), {n.lower() for n in course['blocks'].get('names', [])}; own = [e for e in elements if not e.get('borrowed')]
-    block = lambda e: e['beats'] <= short or e['name'].lower() in names or first_name(e) in names; out = []
+    block = lambda e: e['beats'] <= short or e['name'].lower() in names or str(e.get('taken_from', '')).split('__')[0].replace('_', ' ').lower() in names; out = []
     for name in dict.fromkeys(e['name'] for e in own):
         its = [e for e in own if e['name'] == name]; yes = [e for e in its if not block(e)]
         if yes: out.append(name if len(yes) == len(its) else {'name': name, 'only': [[e['start_state'], e['end_state']] for e in yes]})

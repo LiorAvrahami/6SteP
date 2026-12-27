@@ -48,8 +48,9 @@ tap id:course; shot 02_courses
 tap text:Charleston; shot 03_charleston 2
 tap id:explore; shot 04_charleston_explore 3
 adb shell input swipe 1300 900 1300 250 400; adb shell input swipe 1300 900 1300 250 400; shot 05_charleston_explore_further 2
-back; tap id:daily; shot 06_charleston_floor 7
-# the way into the next part after a swipe (five beats: the basic, with the part's name over it), three times over: the emulator draws so slowly that
+back; tap id:gear; shot 05_settings; tap id:lead4; shot 05_settings_four_beats; tap id:lead2; back
+tap id:daily; shot 06_charleston_floor 7
+# the way into the next part after a swipe (two steps in place, with the part's name over them), three times over: the emulator draws so slowly that
 # not every swipe is taken as one (the finger seems to rest before it lifts; seen on 2026-12-26, only the first was)
 for k in 1 2 3; do adb shell input swipe 1700 700 700 700 150; for i in 1 2 3; do shot "06_charleston_swipe_${k}_$i" 0.1; done; done
 back; tap id:logo; tap "text:Lindy Hop course 2"; shot 07_course_2 2

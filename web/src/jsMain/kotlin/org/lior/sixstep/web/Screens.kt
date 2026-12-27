@@ -4,6 +4,7 @@ import kotlinx.browser.document
 import kotlinx.browser.window
 import org.lior.sixstep.Composer
 import org.lior.sixstep.CompositionStore
+import org.lior.sixstep.DanceFloor
 import org.lior.sixstep.ExploreModel
 import org.lior.sixstep.FloorPicture
 import org.lior.sixstep.MusicPlan
@@ -480,9 +481,9 @@ class Explore : Screen {
 
 // ------------------------------------------------------------------ settings and the heart page
 
-/** Settings (the app's activity_settings.xml). First, whether a swipe while a composition plays leads in with rock
- *  triple triples (user 2026-11-21: "make this feature toggleable in the settings so that it's possible to disable
- *  it"); then, a little apart, what is heard when the dance floor's mute button is off. */
+/** Settings (the app's activity_settings.xml). First, how many beats the dancers step in place before the part that a
+ *  swipe went to while a composition plays: 0, 2 or 4 (user 2026-12-27: "make this a setting"); then, a little apart,
+ *  what is heard when the dance floor's mute button is off. */
 class Settings : Screen {
     override val root: HTMLElement = el("div", "settings")
 
@@ -505,7 +506,15 @@ class Settings : Screen {
             var on = Prefs.bool(key, fallback)
             switch(label, { on }) { on = !on; Prefs.put(key, on) }
         }
-        bind(Texts.SET_LEAD_IN, "lead_in", true)   // first: on a phone the page is longer than the screen, and this one is looked for
+        // first: on a phone the page is longer than the screen, and this one is looked for
+        root.add(el("div", "setting box") {
+            setAttribute("role", "radiogroup"); setAttribute("aria-label", Texts.SET_LEAD_IN)
+            add(el("span", "label", Texts.SET_LEAD_IN))
+            val ways = DanceFloor.LEADS.map { n -> el("button", "way", n.toString()) { setAttribute("role", "radio") } }
+            fun show(n: Int) { for ((w, of) in ways.zip(DanceFloor.LEADS)) { if (of == n) w.classList.add("on") else w.classList.remove("on"); w.setAttribute("aria-checked", (of == n).toString()) } }
+            for ((w, n) in ways.zip(DanceFloor.LEADS)) { w.onclick = { Prefs.put(DanceFloor.LEAD_KEY, n); show(n); null }; add(w) }
+            show(Prefs.leadBeats)
+        })
         bind(Texts.SET_OVERLAY, "metronome_over_music", false)
         bind(Texts.SET_SNARE, "snare_on", true)
         bind(Texts.SET_HIHAT, "hihat_on", true)

@@ -349,7 +349,7 @@ class FloorScreen(kind: String, name: String, variant: Int, autoplay: Boolean) :
 
     override fun message(text: String) = toast(text)
     /** the settings page's switch for the lead-in after a swipe (on unless it was switched off) */
-    override val leadIn: Boolean get() = Prefs.bool("lead_in", true)
+    override val leadBeats: Int get() = Prefs.leadBeats
 
     // the hints: which one to show, and what this user has already done (kept in the browser's storage, so until that is cleared)
     /** the phone or computer asks for less motion: the hints are still pictures */
